@@ -1,43 +1,3 @@
-
-## 部署步骤
-
-1. **创建GitHub仓库**
-   - 仓库名必须为：`yourusername.github.io`
-   - 将yourusername替换为你的GitHub用户名
-
-2. **上传文件**
-   - 将本项目所有文件上传到仓库根目录
-
-3. **启用GitHub Pages**
-   - 进入仓库设置 → Pages
-   - Source选择：Deploy from a branch
-   - Branch选择：main，文件夹：/(root)
-   - 点击Save
-
-4. **访问网站**
-   - 访问：https://yourusername.github.io
-   - 等待1-2分钟生效
-
-## 自定义配置
-
-1. **修改个人信息**
-   - 在index.html和post.html中替换：
-     - 博客名称
-     - 作者头像和名称
-     - 社交媒体链接
-
-2. **修改Giscus配置**
-   - 在post.html中更新Giscus脚本的配置：
-     - data-repo: 你的GitHub仓库
-     - data-repo-id: 仓库ID
-     - data-category: 讨论分类
-     - data-category-id: 分类ID
-
-3. **添加新文章**
-   - 复制post.html模板
-   - 修改文章内容
-   - 在index.html中添加文章卡片
-
 ## 技术栈
 
 - HTML5
@@ -48,3 +8,21 @@
 ## 许可证
 
 MIT License
+
+<div align="center">
+
+  <a href="https://zhr-0731.github.io">zhr的博客</a> © 2026 by <a href="https://zhr-0731.github.io">zhr-0731</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>
+
+  <br>
+  <br>
+
+  <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
+    <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" width="24" height="24" style="margin: 0 4px;">
+    <img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="BY" width="24" height="24" style="margin: 0 4px;">
+    <img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="NC" width="24" height="24" style="margin: 0 4px;">
+  </a>
+
+  <p>作者依法保留保护作品完整权，被许可人不得以歪曲、篡改或其他方式改变作者原意。</p>
+  <p>本许可不适用于本博客中引用的第三方图片、视频等素材。</p>
+
+</div>
