@@ -134,16 +134,23 @@ def process_rss(new_articles):
             return item_block.replace('<item>', f'<item>\n        {cc_license_tag}', 1)
         return item_block
     
-    # 用正则匹配所有的 <item>...</item> 块并注入
     content = re.sub(r'<item>.*?</item>', add_license_to_item, content, flags=re.DOTALL)
 
-    # 5. 定义文章底部的人类可读版权文本（HTML格式）
+    # 5. 定义文章底部的人类可读版权文本（包含图标）
+    # 使用内联样式确保在大多数 RSS 阅读器中正常显示，filter: invert(0.6) 让图标在深浅背景下都可见
     human_readable_license = f"""
-    <hr style="margin-top: 30px; border: 0; border-top: 1px solid #eee;">
-    <div style="font-size: 0.85em; color: #666; text-align: center; margin-top: 20px;">
-        <p>本文由 <a href="{BLOG_URL}">zhr-0731</a> 创作，采用 <a href="{CC_URL}">CC BY-NC 4.0</a> 许可协议。</p>
-        <p>作者依法保留保护作品完整权，被许可人不得以歪曲、篡改或其他方式改变作者原意。</p>
-        <p>本许可不适用于本博客中引用的第三方图片、视频等素材。</p>
+    <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
+    <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
+        <p style="margin: 5px 0;">本文由 <a href="{BLOG_URL}" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="{CC_URL}" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <div style="margin: 10px 0;">
+            <a href="{CC_URL}" target="_blank" rel="noopener noreferrer">
+                <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
+                <img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="BY" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
+                <img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="NC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
+            </a>
+        </div>
+        <p style="margin: 5px 0;">作者依法保留保护作品完整权，被许可人不得以歪曲、篡改或其他方式改变作者原意。</p>
+        <p style="margin: 5px 0;">本许可不适用于本博客中引用的第三方图片、视频等素材。</p>
     </div>
     """
 
