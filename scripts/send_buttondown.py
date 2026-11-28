@@ -101,7 +101,7 @@ def send_buttondown_email(title, summary, body_html, article_url):
         'Content-Type': 'application/json',
     }
 
-    # 构建完整的邮件 HTML，添加阅读全文链接
+    # 构建完整的邮件 HTML，添加阅读全文链接和 CC 许可协议
     full_html = f"""
 {body_html}
 
@@ -109,7 +109,19 @@ def send_buttondown_email(title, summary, body_html, article_url):
 <p style="text-align: center;">
     <a href="{article_url}" style="background-color: #59c090; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">阅读全文</a>
 </p>
-<p style="color: #888; font-size: 0.9em;">如果无法显示图片，请点击阅读全文在浏览器中查看。</p>
+<p style="color: #888; font-size: 0.9em; text-align: center;">如果无法显示图片，请点击阅读全文在浏览器中查看。</p>
+
+<!-- 添加 CC BY-NC 许可声明（与 RSS 保持同步） -->
+<div style="text-align: center; margin-top: 30px; padding-top: 15px; border-top: 1px dashed #ddd;">
+    <p style="font-size: 0.85em; color: #666; margin-bottom: 5px;">
+        本文采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh" target="_blank" style="color: #59c090; text-decoration: underline;">知识共享 署名-非商业性使用 4.0 国际 (CC BY-NC 4.0)</a> 许可协议。
+    </p>
+    <p style="font-size: 0.8em; color: #999; margin-top: 0;">
+        <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" style="text-decoration: none;">
+            <img src="https://licensebuttons.net/l/by-nc/4.0/88x31.png" alt="CC BY-NC 4.0" style="border: 0; margin: 0 2px;">
+        </a>
+    </p>
+</div>
 """
 
     email_data = {
@@ -119,7 +131,7 @@ def send_buttondown_email(title, summary, body_html, article_url):
     }
 
     print("正在创建并发送邮件...", flush=True)
-    print(f"请求数据: {email_data}", flush=True)
+    # print(f"请求数据: {email_data}", flush=True) # 数据太长，可以注释掉
 
     try:
         resp = requests.post(f"{API_BASE}/emails", json=email_data, headers=headers)
