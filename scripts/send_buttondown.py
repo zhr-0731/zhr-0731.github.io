@@ -50,7 +50,7 @@ def extract_post_info(post_path):
         print("成功读取 HTML 内容", flush=True)
     except Exception as e:
         print(f"读取文件失败: {e}", flush=True)
-        return None, None, None
+        return None, None, None, None
 
     soup = BeautifulSoup(html, 'html.parser')
 
@@ -101,26 +101,28 @@ def send_buttondown_email(title, summary, body_html, article_url):
         'Content-Type': 'application/json',
     }
 
-    # 构建完整的邮件 HTML，添加阅读全文链接和 CC 许可协议
+    # 构建完整的邮件 HTML，添加阅读全文链接和你专属的 CC 许可协议
     full_html = f"""
 {body_html}
 
-<hr>
-<p style="text-align: center;">
-    <a href="{article_url}" style="background-color: #59c090; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">阅读全文</a>
+<hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
+<p style="text-align: center; margin: 20px 0;">
+    <a href="{article_url}" style="background-color: #59c090; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">阅读全文</a>
 </p>
-<p style="color: #888; font-size: 0.9em; text-align: center;">如果无法显示图片，请点击阅读全文在浏览器中查看。</p>
+<p style="color: #888; font-size: 0.9em; text-align: center;">如果邮件中图片无法显示，请点击阅读全文在浏览器中查看。</p>
 
-<!-- 添加 CC BY-NC 许可声明（与 RSS 保持同步） -->
-<div style="text-align: center; margin-top: 30px; padding-top: 15px; border-top: 1px dashed #ddd;">
-    <p style="font-size: 0.85em; color: #666; margin-bottom: 5px;">
-        本文采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh" target="_blank" style="color: #59c090; text-decoration: underline;">知识共享 署名-非商业性使用 4.0 国际 (CC BY-NC 4.0)</a> 许可协议。
-    </p>
-    <p style="font-size: 0.8em; color: #999; margin-top: 0;">
-        <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" style="text-decoration: none;">
-            <img src="https://licensebuttons.net/l/by-nc/4.0/88x31.png" alt="CC BY-NC 4.0" style="border: 0; margin: 0 2px;">
+<!-- 添加专属 CC BY-NC 许可声明（包含三张图标） -->
+<div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
+    <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr的博客</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+    <div style="margin: 10px 0;">
+        <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
+            <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
+            <img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="BY" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
+            <img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="NC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
         </a>
-    </p>
+    </div>
+    <p style="margin: 5px 0;">作者依法保留保护作品完整权，被许可人不得以歪曲、篡改或其他方式改变作者原意。</p>
+    <p style="margin: 5px 0;">本许可不适用于本博客中引用的第三方图片、视频等素材。</p>
 </div>
 """
 
@@ -131,7 +133,6 @@ def send_buttondown_email(title, summary, body_html, article_url):
     }
 
     print("正在创建并发送邮件...", flush=True)
-    # print(f"请求数据: {email_data}", flush=True) # 数据太长，可以注释掉
 
     try:
         resp = requests.post(f"{API_BASE}/emails", json=email_data, headers=headers)
