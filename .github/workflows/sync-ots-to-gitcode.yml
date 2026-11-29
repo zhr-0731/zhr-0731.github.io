@@ -17,7 +17,7 @@ jobs:
       - name: Checkout target (GitCode private repo)
         uses: actions/checkout@v4
         with:
-          repository: '<你的GitCode用户名>/zhr-blog-ots-archive'
+          repository: 'zhr-0731/zhr-0731-blog-ots-archive'
           token: ${{ secrets.GITCODE_TOKEN }}
           path: target-repo
 
