@@ -1,10 +1,5 @@
 <!-- Timestamp GIT Verification Badges -->
-[![Timestamp GIT](https://timestampgit.dev/api/statusSummary/zhr-0731/zhr-0731.github.io)](https://timestampgit.dev/status/zhr-0731/zhr-0731.github.io)
-[![Timestamp GIT](https://timestampgit.dev/api/statusCount/zhr-0731/zhr-0731.github.io)](https://timestampgit.dev/status/zhr-0731/zhr-0731.github.io)
-[![Timestamp GIT](https://timestampgit.dev/api/statusLast/zhr-0731/zhr-0731.github.io)](https://timestampgit.dev/status/zhr-0731/zhr-0731.github.io)
-[![Timestamp GIT](https://timestampgit.dev/api/statusBadge/zhr-0731/zhr-0731.github.io)](https://timestampgit.dev/status/zhr-0731/zhr-0731.github.io)
-
-[![Update RSS](https://img.shields.io/github/actions/workflow/status/zhr-0731/zhr-0731.github.io/check-new-posts-and-update-rss.yml?branch=main&label=RSS%20Updater&logo=githubactions&logoColor=white)](https://github.com/zhr-0731/zhr-0731.github.io/actions/workflows/check-new-posts-and-update-rss.yml)
+[![Timestamp GIT](https://timestampgit.dev/api/statusSummary/zhr-0731/zhr-0731.github.io)](https://timestampgit.dev/status/zhr-0731/zhr-0731.github.io)[![Timestamp GIT](https://timestampgit.dev/api/statusCount/zhr-0731/zhr-0731.github.io)](https://timestampgit.dev/status/zhr-0731/zhr-0731.github.io)[![Timestamp GIT](https://timestampgit.dev/api/statusLast/zhr-0731/zhr-0731.github.io)](https://timestampgit.dev/status/zhr-0731/zhr-0731.github.io)[![Timestamp GIT](https://timestampgit.dev/api/statusBadge/zhr-0731/zhr-0731.github.io)](https://timestampgit.dev/status/zhr-0731/zhr-0731.github.io)[![Update RSS](https://img.shields.io/github/actions/workflow/status/zhr-0731/zhr-0731.github.io/check-new-posts-and-update-rss.yml?branch=main&label=RSS%20Updater&logo=githubactions&logoColor=white)](https://github.com/zhr-0731/zhr-0731.github.io/actions/workflows/check-new-posts-and-update-rss.yml)[![RSS Subscribe](https://img.shields.io/badge/RSS-Subscribe-FFA500?style=flat&logo=rss&logoColor=white)](https://zhr-0731.github.io/rss.xml)
 
 ## 技术栈
 
@@ -34,5 +29,3 @@ MIT License
   <p>本许可不适用于本博客中引用的第三方图片、视频等素材。</p>
 
 </div>
-
-[![RSS Subscribe](https://img.shields.io/badge/RSS-Subscribe-FFA500?style=flat&logo=rss&logoColor=white)](https://zhr-0731.github.io/rss.xml)
