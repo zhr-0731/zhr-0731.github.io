@@ -2,7 +2,7 @@
 ![头像](https://s41.ax1x.com/2025/12/06/pZmaGuR.png)
 ## **zhr-0731**
 
-满天星光，终汇成璀璨星河
+> 满天星光，终汇成璀璨星河
 
 ## 社交媒体
 [![Bilibili](https://img.shields.io/badge/Bilibili-访问主页-ff69b4?style=flat-square&logo=bilibili&logoColor=white)](https://b23.tv/mzo38g5)
