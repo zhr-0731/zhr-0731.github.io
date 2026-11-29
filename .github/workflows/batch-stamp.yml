@@ -1,6 +1,6 @@
-name: Batch-stamp existing blog posts
+name: Batch-stamp existing posts to Native OTS
 on:
-  workflow_dispatch:   # 手动触发，只在你想补录时运行
+  workflow_dispatch:   # 依然保持手动触发
 
 jobs:
   batch-stamp:
@@ -9,41 +9,37 @@ jobs:
       - name: Checkout blog repo
         uses: actions/checkout@v4
 
-      - name: Stamp all HTML files in post/
-        run: |
-          mkdir -p /tmp/sigelith-proofs
-          count=0
-          # 遍历 post 目录下所有 html 文件
-          for f in post/*.html; do
-            if [ -f "$f" ]; then
-              # 计算哈希
-              hash=$(sha256sum "$f" | awk '{print $1}')
-              # 调用 Sigelith API，只发送哈希值
-              curl -s -X POST https://sigelith.org/api/proof/stamp \
-                -H "Content-Type: application/json" \
-                -d "{\"digest\":\"$hash\"}" \
-                -o "/tmp/sigelith-proofs/$(basename "$f" .html).json"
-              count=$((count+1))
-              # Sigelith 限制 20次/分钟，处理满20个休息60秒
-              if [ $((count % 20)) -eq 0 ]; then sleep 60; fi
-            fi
-          done
-          echo "Successfully stamped $count files."
+      - name: Install OpenTimestamps client
+        run: pip install opentimestamps-client
 
-      - name: Push proofs to GitCode empty repo
+      - name: Generate native .ots files
+        run: |
+          # 创建一个临时目录来存放证明，避免弄脏你的源码
+          mkdir -p /tmp/ots-proofs
+          # 把要盖章的 HTML 复制过去
+          cp post/*.html /tmp/ots-proofs/
+          
+          cd /tmp/ots-proofs
+          # 使用官方工具生成 .ots 文件 (这会为每个 html 生成对应的 html.ots)
+          ots stamp *.html
+          
+          # 删除临时的 HTML 文件，只保留 .ots 证明文件
+          rm *.html
+
+      - name: Push .ots proofs to GitCode private repo
         env:
           TOKEN: ${{ secrets.GITCODE_TOKEN }}
         run: |
-          # 克隆你的空仓库 (注意替换为你真实的 GitCode 用户名)
+          # 克隆你的私有仓库
           git clone https://zhr-0731:$TOKEN@gitcode.com/zhr-0731/zhr-0731-blog-ots-archive.git /tmp/target
-          # 将生成的证明文件复制进去
-          cp -r /tmp/sigelith-proofs/* /tmp/target/
+          
+          # 将生成的所有 .ots 文件复制到目标仓库
+          cp /tmp/ots-proofs/*.ots /tmp/target/
           
           cd /tmp/target
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .
-          git commit -m "Initial batch-stamp of existing posts" || echo "No changes to commit"
-          
-          # 空仓库首次推送，自动兼容 main 或 master 分支
+          # 提交并推送
+          git commit -m "Generate native .ots proofs for existing posts" || echo "No changes"
           git push origin HEAD:main || git push origin HEAD:master
