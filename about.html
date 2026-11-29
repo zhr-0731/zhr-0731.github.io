@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于 - zhr的博客</title>
+    <meta name="description" content="关于 zhr的博客">
+
+    <!-- 网页图标 -->
+    <link rel="icon" href="https://s41.ax1x.com/2025/12/07/pZnSiid.png" type="image/png">
+    <link rel="shortcut icon" href="https://s41.ax1x.com/2025/12/07/pZnSiid.png" type="image/png">
+    <link rel="apple-touch-icon" href="https://s41.ax1x.com/2025/12/07/pZnSiid.png">
+
+    <!-- 代码高亮 -->
+    <link rel="stylesheet" href="https://zhr-0731.github.io/css/html/prism-tomorrow.min.css">
+
+    <!-- 站点样式 -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/footer.css">
+
+    <!-- 关于页专属样式 -->
+    <style>
+        :root {
+            --md-bg: rgba(15, 15, 20, 0.75);
+            --md-border: rgba(255, 255, 255, 0.1);
+            --md-text: rgba(255, 255, 255, 0.92);
+            --md-muted: rgba(255, 255, 255, 0.6);
+            --md-accent: #6ea8fe;
+            --md-code-bg: rgba(255, 255, 255, 0.08);
+            --md-inline-code: rgba(255, 255, 255, 0.12);
+        }
+
+        .about-layout {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 90px 20px 60px 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* 卡片：与首页 window-box 一致的毛玻璃质感 */
+        .md-card {
+            position: relative;
+            background: var(--md-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--md-border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            color: var(--md-text);
+        }
+
+        /* 卡片顶部的文件标识 */
+        .md-card-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--md-muted);
+            border-bottom: 1px solid var(--md-border);
+            background: rgba(255, 255, 255, 0.02);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        .md-card-label::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--md-accent);
+            box-shadow: 0 0 8px var(--md-accent);
+            flex-shrink: 0;
+        }
+
+        .md-body {
+            padding: 8px 28px 28px 28px;
+            line-height: 1.75;
+            font-size: 0.97rem;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* ---------- Markdown 渲染样式 ---------- */
+        .md-body > :first-child { margin-top: 0; }
+        .md-body > :last-child { margin-bottom: 0; }
+
+        .md-body h1,
+        .md-body h2,
+        .md-body h3,
+        .md-body h4,
+        .md-body h5,
+        .md-body h6 {
+            line-height: 1.3;
+            font-weight: 600;
+            color: #fff;
+            margin: 2rem 0 0.9rem;
+        }
+
+        .md-body h1 {
+            font-size: 1.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--md-border);
+        }
+        .md-body h2 {
+            font-size: 1.38rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid var(--md-border);
+        }
+        .md-body h3 { font-size: 1.15rem; }
+        .md-body h4 { font-size: 1rem; }
+        .md-body h5,
+        .md-body h6 { font-size: 0.92rem; color: var(--md-muted); }
+
+        .md-body p { margin: 0.9rem 0; }
+
+        .md-body a {
+            color: var(--md-accent);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+        .md-body a:hover {
+            border-bottom-color: currentColor;
+        }
+
+        .md-body strong { color: #fff; font-weight: 600; }
+
+        .md-body ul,
+        .md-body ol {
+            padding-left: 1.5rem;
+            margin: 0.9rem 0;
+        }
+        .md-body li { margin: 0.35rem 0; }
+        .md-body li > ul,
+        .md-body li > ol { margin: 0.3rem 0; }
+
+        .md-body input[type="checkbox"] {
+            margin-right: 0.5rem;
+            accent-color: var(--md-accent);
+        }
+
+        .md-body blockquote {
+            margin: 1.1rem 0;
+            padding: 0.4rem 1rem;
+            border-left: 3px solid var(--md-accent);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 0 8px 8px 0;
+            color: var(--md-muted);
+        }
+        .md-body blockquote > :first-child { margin-top: 0; }
+        .md-body blockquote > :last-child { margin-bottom: 0; }
+
+        .md-body code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.87em;
+            background: var(--md-inline-code);
+            padding: 0.15em 0.42em;
+            border-radius: 5px;
+        }
+
+        .md-body pre {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--md-border);
+            border-radius: 10px;
+            padding: 1rem 1.1rem;
+            overflow-x: auto;
+            margin: 1.1rem 0;
+            line-height: 1.55;
+        }
+        .md-body pre code {
+            background: none;
+            padding: 0;
+            font-size: 0.86rem;
+            border-radius: 0;
+        }
+
+        .md-body img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            display: block;
+            margin: 1.1rem 0;
+        }
+
+        .md-body hr {
+            border: none;
+            border-top: 1px solid var(--md-border);
+            margin: 2rem 0;
+        }
+
+        .md-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.1rem 0;
+            font-size: 0.92rem;
+            display: block;
+            overflow-x: auto;
+        }
+        .md-body th,
+        .md-body td {
+            border: 1px solid var(--md-border);
+            padding: 0.55rem 0.8rem;
+            text-align: left;
+        }
+        .md-body th {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* 加载 / 错误状态 */
+        .md-state {
+            padding: 40px 28px;
+            text-align: center;
+            color: var(--md-muted);
+            font-size: 0.92rem;
+        }
+        .md-state.md-error { color: #ff8b8b; }
+
+        .md-loading-dots::after {
+            content: "";
+            animation: mdDots 1.4s steps(4, end) infinite;
+        }
+        @keyframes mdDots {
+            0%   { content: ""; }
+            25%  { content: "."; }
+            50%  { content: ".."; }
+            75%  { content: "..."; }
+            100% { content: ""; }
+        }
+
+        @media (max-width: 768px) {
+            .about-layout {
+                padding: 130px 14px 40px 14px;
+                gap: 18px;
+            }
+            .md-body {
+                padding: 6px 18px 22px 18px;
+                font-size: 0.93rem;
+            }
+            .md-card-label { padding: 10px 18px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container">
+            <div class="header-inner">
+                <div class="logo">
+                    <img src="https://s41.ax1x.com/2025/12/06/pZmaGuR.png" alt="zhr">
+                    <span class="logo-text">zhr的博客</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">文章|Article</a></li>
+                        <li><a href="about.html" aria-current="page">关于|About</a></li>
+                    </ul>
+                </nav>
+                <div class="header-search">
+                    <input type="text" id="searchQuery" placeholder="搜索文章..." autocomplete="off">
+                    <button id="searchSubmitBtn">🔍</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 关于内容 -->
+    <main class="about-layout">
+
+        <!-- README.md -->
+        <article class="md-card">
+            <div class="md-card-label">README.md</div>
+            <div class="md-body" id="readme-content">
+                <div class="md-state">正在加载 README<span class="md-loading-dots"></span></div>
+            </div>
+        </article>
+
+        <!-- LICENSE.md -->
+        <article class="md-card">
+            <div class="md-card-label">LICENSE.md</div>
+            <div class="md-body" id="license-content">
+                <div class="md-state">正在加载 LICENSE<span class="md-loading-dots"></span></div>
+            </div>
+        </article>
+
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-inner">
+                <nav class="footer-nav">
+                    <ul>
+                        <li><a href="https://bgithub.xyz/zhr-0731" target="_blank">GitHub</a></li>
+                    </ul>
+                </nav>
+                <div class="powered-by">基于 GitHub Pages</div>
+                <a href="https://zhr-0731.github.io/rss.xml" target="_blank" class="rss-subscribe" rel="noopener noreferrer">
+                    <span class="rss-icon">📡</span> RSS 订阅
+                </a>
+            </div>
+
+            <!-- 许可证信息 -->
+            <div class="footer-license" xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
+                <p class="license-line">
+                    <a property="dct:title" rel="cc:attributionURL" href="https://zhr-0731.github.io" target="_blank" rel="noopener noreferrer">zhr的博客</a>
+                    © 2026 by
+                    <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://zhr-0731.github.io" target="_blank" rel="noopener noreferrer">zhr-0731</a>
+                    is licensed under
+                    <a rel="license" class="license-link"
+                       href="https://creativecommons.org/licenses/by-nc/4.0/"
+                       target="_blank" rel="noopener noreferrer"
+                       title="Creative Commons Attribution-NonCommercial 4.0 International">CC BY-NC 4.0</a><a class="license-icons"
+                       href="https://creativecommons.org/licenses/by-nc/4.0/"
+                       target="_blank" rel="noopener noreferrer"
+                       aria-label="Creative Commons BY-NC 4.0"><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="BY"><img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="NC"></a>
+                </p>
+                <p class="license-note">作者依法保留保护作品完整权，被许可人不得以歪曲、篡改或其他方式改变作者原意。</p>
+                <p class="license-note">本许可不适用于本博客中引用的第三方图片、视频等素材。</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= 外部 JS 引用 ================= -->
+    <script src="/js/weather-background.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/search.js"></script>
+    <script src="/js/theme.js"></script>
+
+    <!-- Marked.js：Markdown 渲染 -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        var SOURCES = [
+            { url: 'README.md',  targetId: 'readme-content',  label: 'README.md'  },
+            { url: 'LICENSE.md', targetId: 'license-content', label: 'LICENSE.md' }
+        ];
+
+        if (typeof marked === 'undefined') {
+            SOURCES.forEach(function (s) {
+                var el = document.getElementById(s.targetId);
+                if (el) el.innerHTML = '<div class="md-state md-error">Marked.js 加载失败，无法渲染 ' + s.label + '。</div>';
+            });
+            return;
+        }
+
+        marked.setOptions({
+            gfm: true,
+            breaks: false
+        });
+
+        /* 外链统一在新标签页打开 */
+        function enhanceLinks(root) {
+            root.querySelectorAll('a[href]').forEach(function (a) {
+                var href = a.getAttribute('href') || '';
+                if (!/^https?:\/\//i.test(href)) return;
+                try {
+                    if (new URL(href).host !== location.host) {
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                    }
+                } catch (e) {
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                }
+            });
+        }
+
+        /* 为标题生成锚点 id（无第三方插件，简单去重） */
+        function addHeadingIds(root) {
+            var used = Object.create(null);
+            root.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(function (h) {
+                var base = (h.textContent || '')
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[^\w\u4e00-\u9fa5\s-]/g, '')
+                    .replace(/\s+/g, '-')
+                    .replace(/-+/g, '-')
+                    .replace(/^-|-$/g, '');
+                if (!base) return;
+                var id = base, i = 2;
+                while (used[id]) { id = base + '-' + i++; }
+                used[id] = true;
+                h.id = id;
+            });
+        }
+
+        /* 图片懒加载 */
+        function enhanceImages(root) {
+            root.querySelectorAll('img').forEach(function (img) {
+                img.loading = 'lazy';
+                img.decoding = 'async';
+            });
+        }
+
+        async function loadMarkdown(item) {
+            var el = document.getElementById(item.targetId);
+            if (!el) return;
+
+            try {
+                var res = await fetch(item.url, { cache: 'no-cache' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                var text = await res.text();
+                if (!text.trim()) throw new Error('文件内容为空');
+
+                el.innerHTML = marked.parse(text);
+                addHeadingIds(el);
+                enhanceLinks(el);
+                enhanceImages(el);
+            } catch (err) {
+                el.innerHTML =
+                    '<div class="md-state md-error">' +
+                    '无法加载 ' + item.label + '：' + err.message + '<br>' +
+                    '<span style="opacity:.7;font-size:.86em">请确认文件位于站点根目录，并通过 HTTP 服务访问本页面（file:// 协议下 fetch 会被浏览器拦截）。</span>' +
+                    '</div>';
+            }
+        }
+
+        SOURCES.forEach(loadMarkdown);
+    })();
+    </script>
+</body>
+</html>
