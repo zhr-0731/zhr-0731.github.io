@@ -31,11 +31,29 @@
             --md-inline-code: rgba(255, 255, 255, 0.12);
         }
 
+        /* 主容器：改为 Grid 左右两栏布局 */
         .about-layout {
-            max-width: 900px;
+            max-width: 1150px;
             margin: 0 auto;
             padding: 90px 20px 60px 20px;
             box-sizing: border-box;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            align-items: start; /* 确保左栏不会被强行拉伸至与右栏等高 */
+        }
+
+        /* 左侧：简介栏（支持滚动时吸附） */
+        .about-sidebar {
+            position: sticky;
+            top: 90px; /* 距离顶部导航栏的下方，可根据实际导航高度微调 */
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* 右侧：主内容区 */
+        .about-main {
             display: flex;
             flex-direction: column;
             gap: 24px;
@@ -236,10 +254,15 @@
             100% { content: ""; }
         }
 
-        @media (max-width: 768px) {
+        /* 响应式：移动端变为单列上下堆叠 */
+        @media (max-width: 900px) {
             .about-layout {
+                grid-template-columns: 1fr;
                 padding: 130px 14px 40px 14px;
                 gap: 18px;
+            }
+            .about-sidebar {
+                position: static; /* 移动端取消吸附 */
             }
             .md-body {
                 padding: 6px 18px 22px 18px;
@@ -272,24 +295,44 @@
         </div>
     </header>
 
-    <!-- 关于内容 -->
+    <!-- 关于内容（左右分栏） -->
     <main class="about-layout">
 
-        <!-- README.md -->
-        <article class="md-card">
-            <div class="md-card-label">README.md</div>
-            <div class="md-body" id="readme-content">
-                <div class="md-state">正在加载 README<span class="md-loading-dots"></span></div>
-            </div>
-        </article>
+        <!-- 左侧：简介 -->
+        <aside class="about-sidebar">
+            <article class="md-card">
+                <div class="md-card-label">简介 / Intro</div>
+                <div class="md-body" id="intro-content">
+                    <!-- 默认占位内容。如果仓库根目录有 intro.md，脚本会自动拉取并覆盖这里的内容 -->
+                    <p><strong>你好，我是 zhr。</strong></p>
+                    <p>欢迎来到我的个人博客。</p>
+                    <p>你可以在这里看到我的文章、生活感悟和旅行故事。如果你有任何问题或想交流的想法，欢迎通过页脚的联系方式找到我。</p>
+                    <hr>
+                    <p style="font-size: 0.85rem; color: var(--md-muted);">
+                        💡 <em>提示：你可以在项目根目录创建一个 <code>intro.md</code>，这里的内容会自动替换为你写的 Markdown。</em>
+                    </p>
+                </div>
+            </article>
+        </aside>
 
-        <!-- LICENSE.md -->
-        <article class="md-card">
-            <div class="md-card-label">LICENSE.md</div>
-            <div class="md-body" id="license-content">
-                <div class="md-state">正在加载 LICENSE<span class="md-loading-dots"></span></div>
-            </div>
-        </article>
+        <!-- 右侧：README 和 LICENSE -->
+        <div class="about-main">
+            <!-- README.md -->
+            <article class="md-card">
+                <div class="md-card-label">README.md</div>
+                <div class="md-body" id="readme-content">
+                    <div class="md-state">正在加载 README<span class="md-loading-dots"></span></div>
+                </div>
+            </article>
+
+            <!-- LICENSE.md -->
+            <article class="md-card">
+                <div class="md-card-label">LICENSE.md</div>
+                <div class="md-body" id="license-content">
+                    <div class="md-state">正在加载 LICENSE<span class="md-loading-dots"></span></div>
+                </div>
+            </article>
+        </div>
 
     </main>
 
@@ -342,14 +385,18 @@
         'use strict';
 
         var SOURCES = [
-            { url: 'README.md',  targetId: 'readme-content',  label: 'README.md'  },
-            { url: 'LICENSE.md', targetId: 'license-content', label: 'LICENSE.md' }
+            { url: 'intro.md',   targetId: 'intro-content',   label: '简介',       optional: true },
+            { url: 'README.md',  targetId: 'readme-content',  label: 'README.md',  optional: false },
+            { url: 'LICENSE.md', targetId: 'license-content', label: 'LICENSE.md', optional: false }
         ];
 
         if (typeof marked === 'undefined') {
             SOURCES.forEach(function (s) {
                 var el = document.getElementById(s.targetId);
-                if (el) el.innerHTML = '<div class="md-state md-error">Marked.js 加载失败，无法渲染 ' + s.label + '。</div>';
+                // 简介加载失败时保留 HTML 里的默认内容
+                if (el && !s.optional) {
+                    el.innerHTML = '<div class="md-state md-error">Marked.js 加载失败，无法渲染 ' + s.label + '。</div>';
+                }
             });
             return;
         }
@@ -376,7 +423,7 @@
             });
         }
 
-        /* 为标题生成锚点 id（无第三方插件，简单去重） */
+        /* 为标题生成锚点 id */
         function addHeadingIds(root) {
             var used = Object.create(null);
             root.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(function (h) {
@@ -419,6 +466,12 @@
                 enhanceLinks(el);
                 enhanceImages(el);
             } catch (err) {
+                // 如果是可选的简介文件加载失败，静默忽略并保留原有的默认 HTML 内容
+                if (item.optional) {
+                    console.log('未找到 ' + item.url + '，使用页面默认的简介内容。');
+                    return;
+                }
+                
                 el.innerHTML =
                     '<div class="md-state md-error">' +
                     '无法加载 ' + item.label + '：' + err.message + '<br>' +
