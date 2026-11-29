@@ -1,0 +1,39 @@
+name: Sync OTS proofs to GitCode
+on:
+  push:
+    branches:
+      - timestamps # 监听 Timestamp GIT 推送证明的分支
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source (proofs branch)
+        uses: actions/checkout@v4
+        with:
+          ref: timestamps
+          path: source-proofs
+
+      - name: Checkout target (GitCode private repo)
+        uses: actions/checkout@v4
+        with:
+          repository: '<你的GitCode用户名>/zhr-blog-ots-archive'
+          token: ${{ secrets.GITCODE_TOKEN }}
+          path: target-repo
+
+      - name: Copy new .ots files
+        run: |
+          # 例如，将 source-proofs 中所有 .ots 文件复制到 target-repo
+          rsync -av --include='*.ots' --include='*/' --exclude='*' source-proofs/ target-repo/
+
+      - name: Commit and push to GitCode
+        run: |
+          cd target-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          # 检查是否有变更，避免空提交
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync OTS proofs from GitHub [skip ci]"
+            git push
+          fi
