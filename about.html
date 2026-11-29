@@ -233,7 +233,7 @@
             font-weight: 600;
         }
 
-        /* 加载 / 错误状态 */
+        /* 加载 / 错误 / 无数据状态 */
         .md-state {
             padding: 40px 28px;
             text-align: center;
@@ -303,14 +303,8 @@
             <article class="md-card">
                 <div class="md-card-label">简介 / Intro</div>
                 <div class="md-body" id="intro-content">
-                    <!-- 默认占位内容。如果仓库根目录有 intro.md，脚本会自动拉取并覆盖这里的内容 -->
-                    <p><strong>你好，我是 zhr。</strong></p>
-                    <p>欢迎来到我的个人博客。</p>
-                    <p>你可以在这里看到我的文章、生活感悟和旅行故事。如果你有任何问题或想交流的想法，欢迎通过页脚的联系方式找到我。</p>
-                    <hr>
-                    <p style="font-size: 0.85rem; color: var(--md-muted);">
-                        💡 <em>提示：你可以在项目根目录创建一个 <code>intro.md</code>，这里的内容会自动替换为你写的 Markdown。</em>
-                    </p>
+                    <!-- 初始状态显示无简介，如果存在 intro.md 则会被脚本覆盖 -->
+                    <div class="md-state">无简介</div>
                 </div>
             </article>
         </aside>
@@ -393,9 +387,12 @@
         if (typeof marked === 'undefined') {
             SOURCES.forEach(function (s) {
                 var el = document.getElementById(s.targetId);
-                // 简介加载失败时保留 HTML 里的默认内容
-                if (el && !s.optional) {
-                    el.innerHTML = '<div class="md-state md-error">Marked.js 加载失败，无法渲染 ' + s.label + '。</div>';
+                if (el) {
+                    if (s.optional) {
+                        el.innerHTML = '<div class="md-state">无简介</div>';
+                    } else {
+                        el.innerHTML = '<div class="md-state md-error">Marked.js 加载失败，无法渲染 ' + s.label + '。</div>';
+                    }
                 }
             });
             return;
@@ -466,9 +463,9 @@
                 enhanceLinks(el);
                 enhanceImages(el);
             } catch (err) {
-                // 如果是可选的简介文件加载失败，静默忽略并保留原有的默认 HTML 内容
+                // 如果是可选的简介文件加载失败，直接显示“无简介”
                 if (item.optional) {
-                    console.log('未找到 ' + item.url + '，使用页面默认的简介内容。');
+                    el.innerHTML = '<div class="md-state">无简介</div>';
                     return;
                 }
                 
