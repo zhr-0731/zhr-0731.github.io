@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /.github/
+Disallow: /css/
+Disallow: /easter-egg/
+Disallow: /fonts/
+Disallow: /js/
+Disallow: /scripts/
+Disallow: /widget/
