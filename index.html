@@ -14,7 +14,7 @@
     <!-- 代码高亮 -->
     <link rel="stylesheet" href="https://zhr-0731.github.io/css/html/prism-tomorrow.min.css">
 
-    <!-- 引入你原有的基础样式 -->
+    <!-- 原版样式 -->
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/carousel.css">
@@ -22,9 +22,9 @@
     <link rel="stylesheet" href="css/newsletter.css">
     <link rel="stylesheet" href="css/footer.css">
 
-    <!-- 针对你的 JS 结构，进行精准“整容” -->
+    <!-- 终极暴力覆盖样式 -->
     <style>
-        /* ================= 1. 强制全局白底黑字，干掉光感 ================= */
+        /* ================= 1. 基础重置 ================= */
         * {
             box-shadow: none !important;
             backdrop-filter: none !important;
@@ -39,92 +39,56 @@
             padding: 0;
         }
 
-        /* ================= 2. 导航栏 ================= */
+        /* ================= 2. 导航栏与搜索框 ================= */
         header {
             background-color: #ffffff !important;
             border-bottom: 1px solid #eaeaea !important;
             position: fixed !important;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 70px;
-            z-index: 9999;
+            top: 0; left: 0; width: 100%; height: 70px; z-index: 9999;
         }
         header * { color: #1a1a1a !important; }
         header .container { height: 100%; display: flex; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-        
         .header-search { margin-left: auto; display: flex; align-items: center; height: 36px; }
-        .header-search input {
-            border: 1px solid #ccc !important; border-right: none !important;
-            padding: 0 12px; height: 100%; outline: none; width: 200px;
-            color: #333 !important; background: #fff !important; font-size: 0.9rem;
-        }
-        .header-search button {
-            background: #f5f5f5 !important; border: 1px solid #ccc !important;
-            height: 100%; padding: 0 12px; cursor: pointer; font-size: 1rem;
-        }
+        .header-search input { border: 1px solid #ccc !important; border-right: none !important; padding: 0 12px; height: 100%; outline: none; width: 200px; color: #333 !important; background: #fff !important; }
+        .header-search button { background: #f5f5f5 !important; border: 1px solid #ccc !important; height: 100%; padding: 0 12px; cursor: pointer; }
 
         /* ================= 3. 顶部 Banner 不拉伸 ================= */
-        .hero-banner {
-            width: 100%;
-            margin-top: 70px;
-            background: #f5f5f5;
-            display: block;
-        }
-        .hero-banner img {
-            width: 100% !important; 
-            height: auto !important; /* 绝对不拉伸，自适应高度 */
-            display: block;
-        }
+        .hero-banner { width: 100%; margin-top: 70px; background: #f5f5f5; display: block; }
+        .hero-banner img { width: 100% !important; height: auto !important; display: block; }
 
-        /* ================= 4. 主体双栏布局 ================= */
-        .page-wrapper {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 20px 60px 20px;
-        }
-        .main-grid {
-            display: grid !important;
-            grid-template-columns: 1fr 300px;
-            gap: 50px;
-            align-items: start;
-        }
+        /* ================= 4. 双栏布局 ================= */
+        .page-wrapper { max-width: 1200px; margin: 0 auto; padding: 40px 20px 60px 20px; }
+        .main-grid { display: grid !important; grid-template-columns: 1fr 300px; gap: 50px; align-items: start; }
 
-        /* ================= 5. 左侧文章列表“整容” ================= */
-        #postFeed {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-        }
+        /* ================= 5. 左侧文章（解决字看不清、图巨大） ================= */
+        #postFeed { display: flex; flex-direction: column; width: 100%; }
 
-        /* 兼容你可能渲染出来的各种类名，强制变成 flex 左右布局 */
-        #postFeed > div, 
-        #postFeed > a,
-        #postFeed .post-card {
+        /* 强行扭转每一篇文章为左右结构 */
+        #postFeed > a, #postFeed > article, #postFeed > div:not(.feed-status), .post-card {
             display: flex !important;
             flex-direction: row !important;
             justify-content: space-between !important;
-            align-items: center !important;
+            align-items: flex-start !important;
             padding: 30px 0 !important;
             border-bottom: 1px solid #eaeaea !important;
             text-decoration: none !important;
             background: transparent !important;
-            color: #1a1a1a !important;
+            width: 100% !important;
         }
 
-        /* 强制标题大字 */
+        /* 核心修复：标题强制黑色加粗 */
         #postFeed h1, #postFeed h2, #postFeed h3, #postFeed .post-title {
             font-size: 2rem !important;
             font-weight: 800 !important;
             margin: 0 0 12px 0 !important;
             line-height: 1.3 !important;
-            color: #000 !important;
+            color: #000 !important; /* 绝对纯黑 */
         }
 
-        /* 强制正文变摘要，最多 2 行 */
-        #postFeed p, #postFeed .post-desc, #postFeed .excerpt {
+        /* 核心修复：摘要强制深灰色，去掉白色隐形 */
+        #postFeed p, #postFeed span, #postFeed .post-desc, #postFeed .excerpt, #postFeed .meta {
             font-size: 1rem !important;
-            color: #666 !important;
+            color: #555 !important; /* 深灰，保证看得清 */
             line-height: 1.6 !important;
             margin: 0 !important;
             display: -webkit-box !important;
@@ -133,10 +97,12 @@
             overflow: hidden !important;
         }
 
-        /* 强制把文章里的图片变成右侧固定小方块 */
-        #postFeed img {
+        /* 核心修复：图片绝对限制死大小，不再巨大 */
+        #postFeed img, #postFeed .post-thumb, #postFeed [class*="cover"], #postFeed [class*="image"] {
             width: 140px !important;
             height: 100px !important;
+            max-width: 140px !important;
+            max-height: 100px !important;
             object-fit: cover !important; 
             flex-shrink: 0 !important;
             margin-left: 30px !important;
@@ -144,29 +110,43 @@
             display: block !important;
         }
 
-        /* ================= 6. 右侧侧边栏兼容 ================= */
+        /* ================= 6. 右侧侧边栏 ================= */
         .right-sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 40px;
-            position: sticky;
-            top: 110px;
-            border-left: 1px solid #eaeaea;
-            padding-left: 40px;
-            height: fit-content;
+            display: flex; flex-direction: column; gap: 40px;
+            position: sticky; top: 110px; border-left: 1px solid #eaeaea;
+            padding-left: 40px; height: fit-content;
         }
-        
         .sidebar-module { width: 100%; }
         .sidebar-module iframe { width: 100%; border: none; display: block; }
         
-        /* 恢复轮播图容器尺寸，但隐藏按钮和指示器，防止 JS 报错 */
+        /* 核心修复：彻底干掉轮播图里的所有文字和遮罩 */
         .carousel-module { height: 200px; background-color: #f0f0f0; position: relative; overflow: hidden; }
-        .carousel-container { width: 100%; height: 100%; }
+        #carouselContainer { width: 100%; height: 100%; }
         
-        /* 隐藏原有的翻页按钮和圆点指示器 */
-        .carousel-btn, .carousel-indicators { opacity: 0 !important; pointer-events: none !important; }
-        /* 隐藏轮播图内部可能存在的文字标签 */
-        .carousel-item div { color: transparent !important; }
+        /* 隐藏原版按钮和指示器 */
+        .carousel-btn, .carousel-indicators, .carousel-controls { opacity: 0 !important; pointer-events: none !important; }
+        
+        /* 暴力清理文字：任何不是 img 的标签，全部隐藏！ */
+        #carouselContainer div, 
+        #carouselContainer span, 
+        #carouselContainer p, 
+        #carouselContainer a,
+        #carouselContainer h1, 
+        #carouselContainer h2, 
+        #carouselContainer h3 {
+            color: transparent !important;
+            font-size: 0 !important;
+            background: transparent !important;
+            background-image: none !important;
+            text-shadow: none !important;
+        }
+        
+        /* 但图片必须保持可见 */
+        #carouselContainer img {
+            width: 100% !important; height: 100% !important; object-fit: cover !important;
+            display: block !important; opacity: 1 !important; visibility: visible !important;
+            font-size: 16px !important; /* 恢复 img 的基础尺寸 */
+        }
 
         .div2-module { height: 120px; }
         .player-module { height: 86px; }
@@ -178,11 +158,12 @@
                 position: static; border-left: none; padding-left: 0;
                 border-top: 1px solid #eaeaea; padding-top: 40px;
             }
-            #postFeed > div, #postFeed > a, #postFeed .post-card {
-                flex-direction: column-reverse !important;
-                align-items: flex-start !important;
+            #postFeed > a, #postFeed > article, #postFeed > div:not(.feed-status), .post-card {
+                flex-direction: column-reverse !important; align-items: flex-start !important;
             }
-            #postFeed img { margin-left: 0 !important; margin-bottom: 15px !important; }
+            #postFeed img, #postFeed .post-thumb {
+                margin-left: 0 !important; margin-bottom: 15px !important;
+            }
             #postFeed h1, #postFeed h2, #postFeed h3 { font-size: 1.5rem !important; }
             .header-search { display: none; }
         }
@@ -204,7 +185,6 @@
                     </ul>
                 </nav>
                 
-                <!-- 搜索框，保留原 ID 让 search.js 生效 -->
                 <div class="header-search">
                     <input type="text" id="searchQuery" placeholder="搜索文章..." autocomplete="off">
                     <button id="searchSubmitBtn">🔍</button>
@@ -213,29 +193,27 @@
         </div>
     </header>
 
-    <!-- 全宽 Banner（高度自适应，不变形） -->
+    <!-- Banner -->
     <div class="hero-banner">
         <img src="https://s41.ax1x.com/2026/11/30/pnjX5dO.jpg" alt="Banner">
     </div>
 
-    <!-- 主布局 -->
+    <!-- 主体 -->
     <div class="page-wrapper">
         <div class="main-grid">
             
-            <!-- 左侧：完全交给你的 index.js -->
+            <!-- 左侧交给 JS -->
             <div class="left-content">
                 <div class="post-feed" id="postFeed">
                     <div class="feed-status" style="color:#999; padding:20px 0;">正在加载文章...</div>
                 </div>
             </div>
 
-            <!-- 右侧：侧边栏 -->
+            <!-- 右侧 -->
             <aside class="right-sidebar">
-                
-                <!-- 恢复轮播图的原始 DOM，让 JS 可以正常初始化，但通过 CSS 隐藏按钮 -->
+                <!-- 恢复轮播图原版结构 -->
                 <div class="sidebar-module carousel-module">
                     <div class="carousel-container" id="carouselContainer">
-                        <!-- 你的轮播 JS 依赖这两个内部容器，千万别删 -->
                         <div class="carousel-controls">
                             <button class="carousel-btn prev-btn">❮</button>
                             <button class="carousel-btn next-btn">❯</button>
@@ -258,10 +236,10 @@
         </div>
     </div>
 
-    <!-- Newsletter -->
+    <!-- 订阅 -->
     <section class="newsletter-section container" style="border-top: 1px solid #eaeaea; padding: 40px 20px; text-align: center;">
-        <h2 style="font-size: 1.5rem; margin-bottom: 10px;">订阅我的 newsletter</h2>
-        <p style="color: #666; margin-bottom: 20px;">每周精选文章、生活感悟、旅行故事。</p>
+        <h2 style="font-size: 1.5rem; margin-bottom: 10px; color: #000 !important;">订阅我的 newsletter</h2>
+        <p style="color: #666 !important; margin-bottom: 20px;">每周精选文章、生活感悟、旅行故事。</p>
         <form action="https://buttondown.com/api/emails/embed-subscribe/zhr-0731" method="post" style="display: flex; justify-content: center; gap: 10px;">
             <input type="email" name="email" placeholder="your@email.com" required style="padding: 10px; border: 1px solid #ccc; width: 250px; outline: none;">
             <button type="submit" style="padding: 10px 20px; background: #000; color: #fff; border: none; cursor: pointer;">订阅</button>
@@ -274,7 +252,7 @@
         <p style="font-size: 0.8rem; margin-top: 10px;">© 2026 zhr的博客. CC BY-NC 4.0.</p>
     </footer>
 
-    <!-- ================= 原封不动引入你的所有 JS ================= -->
+    <!-- 引入原来的 JS -->
     <script src="js/utils.js"></script>
     <script src="js/articles.js"></script>
     <script src="js/carousel.js"></script>
