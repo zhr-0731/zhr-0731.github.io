@@ -14,7 +14,7 @@
     <!-- 代码高亮 -->
     <link rel="stylesheet" href="https://zhr-0731.github.io/css/html/prism-tomorrow.min.css">
 
-    <!-- 站点基础样式（保留原有引用） -->
+    <!-- 基础样式 -->
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/carousel.css">
@@ -22,28 +22,35 @@
     <link rel="stylesheet" href="css/newsletter.css">
     <link rel="stylesheet" href="css/footer.css">
 
-    <!-- 极致扁平化布局样式 -->
+    <!-- 极简无光感布局 -->
     <style>
-        /* ================= 全局覆盖 ================= */
+        /* ================= 彻底去光感、去卡片化 ================= */
         body {
-            background-color: #ffffff; /* 纯白背景，拒绝卡片底色 */
-            color: #333333;
+            background-color: #ffffff !important;
+            color: #1a1a1a;
         }
 
-        /* ================= 布局容器 ================= */
+        /* 强制移除所有元素的阴影、毛玻璃和圆角 */
+        * {
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-radius: 0 !important;
+        }
+
         .page-wrapper {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 90px 20px 60px 20px; /* 顶部留出导航栏高度 */
+            padding: 100px 20px 60px 20px;
             box-sizing: border-box;
         }
 
-        /* 1. 顶部图片横幅 */
+        /* 顶部横幅 */
         .hero-banner {
             width: 100%;
             height: 300px;
-            margin-bottom: 40px; /* 增加图片下方留白 */
-            background: #f0f0f0;
+            margin-bottom: 40px;
+            background: #f5f5f5;
         }
         .hero-banner img {
             width: 100%;
@@ -52,159 +59,118 @@
             display: block;
         }
 
-        /* 2. 主体分栏 */
+        /* 主体左右分栏 */
         .main-grid {
             display: grid;
-            grid-template-columns: 1fr 300px; /* 左侧自适应，右侧固定宽度 */
-            gap: 40px; /* 两栏间距 */
+            grid-template-columns: 1fr 300px;
+            gap: 40px;
             align-items: start;
         }
 
-        /* --- 左侧：文章列表（完全去卡片化） --- */
+        /* ================= 左侧：文章列表 ================= */
         .left-content {
-            /* 移除所有背景、阴影、内边距 */
-            min-height: 500px;
+            background: transparent;
         }
 
-        /* 强制覆盖原有 post-feed 的卡片样式 */
+        /* 文章条目：左边大字+摘要，右边固定小图 */
         .post-feed .post-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 24px 0;
-            border-bottom: 1px solid #eaeaea; /* 只用线条分割 */
+            padding: 30px 0;
+            border-bottom: 1px solid #eaeaea; /* 只有横线分割 */
             text-decoration: none;
             color: inherit;
             background: transparent !important;
-            box-shadow: none !important;
-            border-radius: 0 !important;
-            transition: opacity 0.2s;
         }
-        .post-feed .post-item:hover {
-            opacity: 0.6;
-        }
+
         .post-feed .post-info {
             flex: 1;
-            padding-right: 24px;
+            padding-right: 30px;
         }
+
+        /* 大字号标题，匹配草图的粗体大号字 */
         .post-feed .post-title {
-            font-size: 1.3rem;
-            font-weight: 600;
+            font-size: 2rem; 
+            font-weight: 800;
             margin: 0 0 12px 0;
-            color: #111;
+            line-height: 1.3;
+            letter-spacing: -0.02em;
+            color: #000;
         }
+
         .post-feed .post-desc {
-            font-size: 0.95rem;
+            font-size: 1rem;
             color: #666;
-            margin: 0;
             line-height: 1.6;
+            margin: 0;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-        /* 右侧缩略图方块 */
+
+        /* 右侧固定的方块小图 */
         .post-feed .post-thumb {
-            width: 120px;
-            height: 80px;
-            background-color: #f5f5f5;
+            width: 140px;   /* 固定宽度 */
+            height: 100px;  /* 固定高度 */
+            background-color: #f0f0f0;
             background-size: cover;
             background-position: center;
-            flex-shrink: 0;
-            /* 如果你希望连图片的圆角也不要，可以把下面这行删掉 */
-            border-radius: 4px; 
+            flex-shrink: 0; /* 防止被挤压 */
+            border: 1px solid #eaeaea; /* 用细边框代替光感 */
         }
 
-        .feed-status {
-            text-align: center;
-            color: #999;
-            padding: 40px 0;
-        }
-
-        /* --- 右侧：侧边栏（去卡片化） --- */
+        /* ================= 右侧：侧边栏 ================= */
         .right-sidebar {
             display: flex;
             flex-direction: column;
-            gap: 30px;
+            gap: 40px;
             position: sticky;
-            top: 90px;
-            /* 用左侧边框作为两栏的视觉分割线（如草图所示） */
+            top: 100px;
+            /* 左侧垂直分割线 */
             border-left: 1px solid #eaeaea;
             padding-left: 40px;
-            box-sizing: border-box;
         }
 
-        /* 侧边栏内部组件：去掉背景和阴影 */
         .sidebar-module {
             width: 100%;
             background: transparent;
-            box-shadow: none;
-            border-radius: 0;
         }
 
-        /* 轮播图 */
-        .sidebar-module.carousel-module {
-            height: 200px;
-            position: relative;
-        }
+        .sidebar-module.carousel-module { height: 200px; position: relative; }
+        .sidebar-module.div2-module { height: 120px; }
+        .sidebar-module.player-module { height: 86px; }
+
+        .sidebar-module iframe,
         .carousel-container {
-            width: 100%;
-            height: 100%;
-        }
-
-        /* div-2 */
-        .sidebar-module.div2-module {
-            height: 120px;
-        }
-
-        /* 播放器 */
-        .sidebar-module.player-module {
-            height: 86px;
-        }
-
-        .sidebar-module iframe {
             width: 100%;
             height: 100%;
             border: none;
             display: block;
         }
 
-        .player-module .music-iframe {
-            border-radius: 0; /* 播放器也不加圆角了 */
-        }
-
-        /* ================= 响应式（移动端单列适配） ================= */
+        /* ================= 移动端适配 ================= */
         @media (max-width: 860px) {
-            .page-wrapper {
-                padding-top: 120px;
-            }
-
-            .hero-banner {
-                height: 200px;
-                margin-bottom: 30px;
-            }
-
-            .main-grid {
-                grid-template-columns: 1fr; /* 单列 */
-                gap: 40px;
-            }
-
-            /* 移动端去掉垂直分割线 */
+            .page-wrapper { padding-top: 120px; }
+            .hero-banner { height: 200px; }
+            .main-grid { grid-template-columns: 1fr; gap: 40px; }
+            
+            /* 移动端侧边栏分割线改为顶部横线 */
             .right-sidebar {
                 position: static;
                 border-left: none;
                 padding-left: 0;
-                border-top: 1px solid #eaeaea; /* 改用水平分割线 */
+                border-top: 1px solid #eaeaea;
                 padding-top: 40px;
             }
 
+            /* 移动端文章缩略图稍微缩小 */
             .post-feed .post-thumb {
-                width: 90px;
-                height: 70px;
+                width: 100px;
+                height: 75px;
             }
-            .post-feed .post-title {
-                font-size: 1.15rem;
-            }
+            .post-feed .post-title { font-size: 1.5rem; }
         }
     </style>
 </head>
@@ -231,7 +197,7 @@
         </div>
     </header>
 
-    <!-- 页面主体 -->
+    <!-- 页面内容 -->
     <div class="page-wrapper">
 
         <!-- 1. 顶部横幅 -->
@@ -239,17 +205,26 @@
             <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1200&auto=format&fit=crop" alt="Banner">
         </div>
 
-        <!-- 2. 主体分栏 -->
+        <!-- 2. 主体网格 -->
         <div class="main-grid">
             
-            <!-- 左侧：文章列表区 -->
+            <!-- 左侧：文章列表 -->
             <div class="left-content">
                 <div class="post-feed" id="postFeed">
+                    <!-- 这里的内容由 js/index.js 动态渲染，请确保渲染出的 DOM 包含以下结构：
+                         <a class="post-item" href="...">
+                             <div class="post-info">
+                                 <h2 class="post-title">标题</h2>
+                                 <p class="post-desc">摘要...</p>
+                             </div>
+                             <div class="post-thumb" style="background-image:url(...)"></div>
+                         </a>
+                    -->
                     <div class="feed-status">正在加载文章…</div>
                 </div>
             </div>
 
-            <!-- 右侧：侧边栏区（带左侧分割线） -->
+            <!-- 右侧：侧边栏 -->
             <aside class="right-sidebar">
                 
                 <!-- 轮播图 -->
@@ -263,12 +238,12 @@
                     </div>
                 </div>
 
-                <!-- div-2（每日一言等） -->
+                <!-- div-2 -->
                 <div class="sidebar-module div2-module">
                     <iframe src="widget/div-2.html" scrolling="no"></iframe>
                 </div>
 
-                <!-- 网易云播放器 -->
+                <!-- 播放器 -->
                 <div class="sidebar-module player-module">
                     <iframe class="music-iframe" frameborder="no" border="0" marginwidth="0" marginheight="0" 
                             src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86">
@@ -280,7 +255,7 @@
         </div>
     </div>
 
-    <!-- Newsletter (保留原样) -->
+    <!-- Newsletter -->
     <section class="newsletter-section container">
         <div class="newsletter-card">
             <h2 class="newsletter-title">订阅我的 newsletter</h2>
