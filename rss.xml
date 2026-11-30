@@ -229,7 +229,7 @@
 <h2>📱 移动端订阅指南</h2>
 <p><strong>Android 和 iOS</strong> 上的阅读器同样丰富：</p>
 <ul>
-<li><strong>Android:</strong> <a href="https://bgithub.xyz/spacecowboy/Feeder" target="_blank">Feeder</a> (开源轻量)、<a href="https://f-droid.org/packages/com.nononsenseapps.feeder/" target="_blank">Readrops</a> 或 <a href="https://play.google.com/store/apps/details?id=com.seazon.feedme" target="_blank">FeedMe</a> (功能强大)。</li>
+<li><strong>Android:</strong> <a href="https://github.com/spacecowboy/Feeder" target="_blank">Feeder</a> (开源轻量)、<a href="https://f-droid.org/packages/com.nononsenseapps.feeder/" target="_blank">Readrops</a> 或 <a href="https://play.google.com/store/apps/details?id=com.seazon.feedme" target="_blank">FeedMe</a> (功能强大)。</li>
 <li><strong>iOS/iPadOS:</strong> <a href="https://netnewswire.com/" target="_blank">NetNewsWire</a> (免费)、<a href="https://reederapp.com/" target="_blank">Reeder</a> (通用购买) 或 <a href="https://fieryfeeds.com/" target="_blank">Fiery Feeds</a> (高度自定义)。</li>
 </ul>
 <p>操作示例：在 Reeder 中添加订阅，选择「Add Feed」，输入上面的 RSS 地址即可。</p>
@@ -247,7 +247,7 @@
 <h2>⌨️ 命令行与极客方式</h2>
 <p>如果你经常在终端工作，可以试试 <a href="https://newsboat.org/" target="_blank">Newsboat</a> – 一个终端下的 RSS 阅读器，快速、轻量、可脚本化。配置只需将 RSS 链接加入 urls 文件。</p>
 <pre><code># 在 ~/.newsboat/urls 中添加一行
-https://raw.bgithub.xyz/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code></pre>
+https://raw.github.com/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code></pre>
 <h2>🔁 更新频率与内容</h2>
 <p>本博客 RSS 会同步发布所有文章（包括这篇指南），包含完整全文，不截断。大约每月更新 1-4 次，你可以在阅读器中设置检查间隔（例如每 6 小时）。</p>
 <!-- 原视频容器已删除，替换为一个简单的提示块 -->
