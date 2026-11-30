@@ -14,119 +14,50 @@
     <!-- 代码高亮 -->
     <link rel="stylesheet" href="https://zhr-0731.github.io/css/html/prism-tomorrow.min.css">
 
-    <!-- 基础样式 -->
+    <!-- 只保留最基础的全局样式 -->
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/header.css">
-    <link rel="stylesheet" href="css/carousel.css">
-    <link rel="stylesheet" href="css/post-feed.css">
     <link rel="stylesheet" href="css/newsletter.css">
     <link rel="stylesheet" href="css/footer.css">
 
-    <!-- 暴力覆盖原有样式，强制实现纯白极简 -->
     <style>
-        /* ================= 1. 强制全局亮色，干掉深色残留 ================= */
-        body, html {
-            background-color: #ffffff !important;
-            color: #1a1a1a !important;
-        }
-
+        /* ================= 1. 终极暴力重置 ================= */
         * {
             box-shadow: none !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
             border-radius: 0 !important;
+            box-sizing: border-box;
+        }
+        body, html {
+            background-color: #ffffff !important;
+            color: #1a1a1a !important;
+            margin: 0;
+            padding: 0;
         }
 
-        /* ================= 2. 强制导航栏变白，去掉黑边 ================= */
+        /* ================= 2. 强制导航栏白底黑字 ================= */
         header {
             background-color: #ffffff !important;
             border-bottom: 1px solid #eaeaea !important;
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px; /* 固定高度 */
+            z-index: 9999;
         }
-        header * {
-            color: #1a1a1a !important;
-        }
+        header * { color: #1a1a1a !important; }
+        header .container { height: 100%; display: flex; align-items: center; }
+        header input { border: 1px solid #ccc !important; color: #333 !important; padding: 5px 10px; }
 
-        /* ================= 3. 彻底清理轮播图的文字、遮罩、光感 ================= */
-        .sidebar-module.carousel-module {
-            overflow: hidden !important;
-            position: relative;
-        }
-        /* 干掉所有绝对定位的文字层、渐变遮罩和按钮 */
-        .sidebar-module.carousel-module * {
-            background-image: none !important; /* 去除线性渐变 */
-            text-shadow: none !important;
-        }
-        /* 把文字颜色变透明来隐藏，同时隐藏非图片的 div */
-        .carousel-container div:not([style*="background-image"]) {
-            color: transparent !important;
-            border: none !important;
-        }
-        .carousel-controls, .carousel-indicators, .carousel-btn {
-            display: none !important;
-        }
-
-        /* ================= 4. 强制左侧文章列表显示，解决隐形问题 ================= */
-        #postFeed {
-            display: block !important;
-            min-height: 400px;
-        }
-        
-        /* 强制所有文章内的文字变黑 */
-        #postFeed * {
-            color: #1a1a1a !important;
-        }
-        #postFeed .post-desc, 
-        #postFeed .post-date, 
-        #postFeed .post-meta {
-            color: #666 !important; /* 摘要和时间稍浅 */
-        }
-
-        /* 兼容你原有的结构，将其改造为大字排版 */
-        #postFeed > a, 
-        #postFeed > article, 
-        #postFeed > div:not(.feed-status) {
-            display: flex !important;
-            justify-content: space-between !important;
-            align-items: center !important;
-            padding: 30px 0 !important;
-            border-bottom: 1px solid #eaeaea !important;
-            text-decoration: none !important;
-            background: transparent !important;
-        }
-
-        /* 尝试调整原结构中的图片或缩略图 */
-        #postFeed img {
-            width: 140px !important;
-            height: 100px !important;
-            object-fit: cover !important;
-            flex-shrink: 0 !important;
-            margin-left: 30px !important;
-            border: 1px solid #eaeaea !important;
-        }
-        
-        /* 如果原文章没有图片，我们也没法无中生有，只能把文字放大 */
-        #postFeed h1, #postFeed h2, #postFeed h3 {
-            font-size: 2rem !important;
-            font-weight: 800 !important;
-            margin: 0 0 12px 0 !important;
-            line-height: 1.3 !important;
-        }
-        #postFeed p {
-            font-size: 1rem !important;
-            line-height: 1.6 !important;
-            margin: 0 !important;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        /* ================= 5. 页面基础布局 ================= */
+        /* ================= 3. 顶部全宽大图 ================= */
         .hero-banner {
             width: 100%;
-            height: 320px;
-            margin-top: 80px; /* 避开导航栏 */
+            height: 350px;
+            margin-top: 70px; /* 让出导航栏高度 */
             background: #f5f5f5;
+            display: block;
         }
         .hero-banner img {
             width: 100%;
@@ -135,88 +66,108 @@
             display: block;
         }
 
+        /* ================= 4. 主体布局 ================= */
         .page-wrapper {
             max-width: 1200px;
             margin: 0 auto;
             padding: 40px 20px 60px 20px;
-            box-sizing: border-box;
         }
-
         .main-grid {
-            display: grid;
+            display: grid !important;
             grid-template-columns: 1fr 300px;
-            gap: 40px;
+            gap: 50px;
             align-items: start;
         }
 
-        /* 右侧侧边栏 */
+        /* ================= 5. 左侧：文章列表（绝对干净） ================= */
+        .post-feed {
+            width: 100%;
+        }
+        .post-item {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 30px 0 !important;
+            border-bottom: 1px solid #eaeaea !important;
+            text-decoration: none !important;
+            background: transparent !important;
+            color: #000 !important;
+        }
+        .post-info {
+            flex: 1;
+            padding-right: 30px;
+        }
+        .post-title {
+            font-size: 2rem !important;
+            font-weight: 800 !important;
+            margin: 0 0 12px 0 !important;
+            line-height: 1.3 !important;
+            color: #000 !important;
+        }
+        .post-desc {
+            font-size: 1rem !important;
+            color: #666 !important;
+            line-height: 1.6 !important;
+            margin: 0 !important;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        /* 右侧固定小图 */
+        .post-thumb {
+            width: 140px !important;
+            height: 100px !important;
+            background-color: #f0f0f0;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0 !important;
+            border: 1px solid #eaeaea !important;
+        }
+
+        /* ================= 6. 右侧侧边栏 ================= */
         .right-sidebar {
             display: flex;
             flex-direction: column;
             gap: 40px;
             position: sticky;
-            top: 100px;
+            top: 110px;
             border-left: 1px solid #eaeaea;
             padding-left: 40px;
+            height: fit-content;
         }
+        .sidebar-module {
+            width: 100%;
+        }
+        .sidebar-module iframe {
+            width: 100%; border: none; display: block;
+        }
+        
+        /* 极简轮播图，绝不带文字和按钮 */
+        .carousel-module {
+            height: 200px;
+            background-color: #f0f0f0;
+            background-image: url('https://s41.ax1x.com/2026/11/30/pnjX5dO.jpg'); /* 用你的图代替 */
+            background-size: cover;
+            background-position: center;
+        }
+        .div2-module { height: 120px; }
+        .player-module { height: 86px; }
 
-        .sidebar-module { width: 100%; background: transparent; }
-        .sidebar-module.carousel-module { height: 200px; }
-        .sidebar-module.div2-module { height: 120px; }
-        .sidebar-module.player-module { height: 86px; }
-
-        .sidebar-module iframe, .carousel-container {
-            width: 100%; height: 100%; border: none; display: block;
-        }
-
-        /* ================= 6. 修复订阅表单样式 ================= */
-        .newsletter-section {
-            background: #ffffff !important;
-            border-top: 1px solid #eaeaea;
-            padding: 60px 20px;
-        }
-        .newsletter-card {
-            background: #ffffff !important;
-            max-width: 600px;
-            margin: 0 auto;
-            text-align: center;
-        }
-        .newsletter-title { color: #1a1a1a !important; }
-        .newsletter-description { color: #666 !important; }
-        .newsletter-form input[type="email"] {
-            border: 1px solid #ccc !important;
-            padding: 10px 15px !important;
-            background: #fff !important;
-            color: #333 !important;
-            width: 250px;
-        }
-        .newsletter-button {
-            background: #1a1a1a !important;
-            color: #fff !important;
-            border: none !important;
-            padding: 11px 20px !important;
-            cursor: pointer;
-        }
-
-        /* ================= 移动端适配 ================= */
+        /* ================= 7. 移动端适配 ================= */
         @media (max-width: 860px) {
-            .hero-banner { height: 200px; margin-top: 70px; }
+            .hero-banner { height: 200px; }
             .main-grid { grid-template-columns: 1fr; gap: 40px; }
             .right-sidebar {
                 position: static; border-left: none; padding-left: 0;
                 border-top: 1px solid #eaeaea; padding-top: 40px;
             }
-            #postFeed > a, #postFeed > article, #postFeed > div:not(.feed-status) {
+            .post-item {
                 flex-direction: column-reverse !important;
                 align-items: flex-start !important;
             }
-            #postFeed img {
-                margin-left: 0 !important;
-                margin-bottom: 15px !important;
-                width: 100px !important;
-                height: 75px !important;
-            }
-            #postFeed h1, #postFeed h2, #postFeed h3 { font-size: 1.5rem !important; }
+            .post-thumb { margin-bottom: 15px !important; width: 100px !important; height: 75px !important; }
+            .post-title { font-size: 1.5rem !important; }
         }
     </style>
 </head>
@@ -226,46 +177,42 @@
         <div class="container">
             <div class="header-inner">
                 <div class="logo">
-                    <img src="https://s41.ax1x.com/2025/12/06/pZmaGuR.png" alt="zhr">
-                    <span class="logo-text">zhr的博客</span>
+                    <img src="https://s41.ax1x.com/2025/12/06/pZmaGuR.png" alt="zhr" style="height: 40px;">
+                    <span class="logo-text" style="font-weight: bold; font-size: 1.2rem;">zhr的博客</span>
                 </div>
-                <nav>
-                    <ul>
-                        <li><a href="index.html">文章|Article</a></li>
-                        <li><a href="about.html">关于|About</a></li>
+                <nav style="margin-left: 20px;">
+                    <ul style="display: flex; gap: 20px; list-style: none; padding: 0; margin: 0;">
+                        <li><a href="index.html" style="text-decoration: none;">文章|Article</a></li>
+                        <li><a href="about.html" style="text-decoration: none;">关于|About</a></li>
                     </ul>
                 </nav>
-                <div class="header-search">
+                <div class="header-search" style="margin-left: auto;">
                     <input type="text" id="searchQuery" placeholder="搜索文章..." autocomplete="off">
-                    <button id="searchSubmitBtn">🔍</button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- 顶部横幅（全宽顶格） -->
+    <!-- 全宽顶格图 -->
     <div class="hero-banner">
         <img src="https://s41.ax1x.com/2026/11/30/pnjX5dO.jpg" alt="Banner">
     </div>
 
-    <!-- 页面内容 -->
+    <!-- 主布局 -->
     <div class="page-wrapper">
         <div class="main-grid">
             
-            <!-- 左侧：文章列表（由 JS 渲染） -->
+            <!-- 左侧：纯 JS 渲染列表 -->
             <div class="left-content">
                 <div class="post-feed" id="postFeed">
-                    <div class="feed-status">正在加载文章…</div>
+                    <div style="color:#999; padding:20px 0;">正在加载文章列表...</div>
                 </div>
             </div>
 
             <!-- 右侧：侧边栏 -->
             <aside class="right-sidebar">
-                
-                <!-- 轮播图容器 -->
-                <div class="sidebar-module carousel-module">
-                    <div class="carousel-container" id="carouselContainer"></div>
-                </div>
+                <!-- 极简轮播图（纯背景图，无按钮无文字） -->
+                <div class="sidebar-module carousel-module"></div>
 
                 <!-- div-2 -->
                 <div class="sidebar-module div2-module">
@@ -278,73 +225,77 @@
                             src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86">
                     </iframe>
                 </div>
-
             </aside>
 
         </div>
     </div>
 
-    <!-- Newsletter -->
-    <section class="newsletter-section container">
-        <div class="newsletter-card">
-            <h2 class="newsletter-title">订阅我的 newsletter</h2>
-            <p class="newsletter-description">每周精选文章、生活感悟、旅行故事，直接发送到你的邮箱。随时可以退订。</p>
-            <form action="https://buttondown.com/api/emails/embed-subscribe/zhr-0731" method="post" class="embeddable-buttondown-form newsletter-form">
-                <div class="form-row">
-                    <label for="newsletter-email" class="sr-only">电子邮箱</label>
-                    <input type="email" name="email" id="newsletter-email" class="newsletter-input" placeholder="your@email.com" required>
-                    <input type="hidden" name="embed" value="1">
-                    <button type="submit" class="newsletter-button">订阅</button>
-                </div>
-                <p class="newsletter-footnote">
-                    <a href="https://buttondown.com" target="_blank">Powered by Buttondown.</a>
-                    尊重你的隐私，不发送垃圾邮件。
-                </p>
-            </form>
-        </div>
+    <!-- Newsletter (稍微美化一下) -->
+    <section class="newsletter-section container" style="border-top: 1px solid #eaeaea; padding: 40px 20px; text-align: center;">
+        <h2 style="font-size: 1.5rem; margin-bottom: 10px;">订阅我的 newsletter</h2>
+        <p style="color: #666; margin-bottom: 20px;">每周精选文章、生活感悟、旅行故事。</p>
+        <form action="https://buttondown.com/api/emails/embed-subscribe/zhr-0731" method="post" style="display: flex; justify-content: center; gap: 10px;">
+            <input type="email" name="email" placeholder="your@email.com" required style="padding: 10px; border: 1px solid #ccc; width: 250px;">
+            <button type="submit" style="padding: 10px 20px; background: #000; color: #fff; border: none; cursor: pointer;">订阅</button>
+        </form>
     </section>
 
     <!-- 页脚 -->
-    <footer>
-        <div class="container">
-            <div class="footer-inner">
-                <nav class="footer-nav">
-                    <ul>
-                        <li><a href="https://github.com/zhr-0731" target="_blank">GitHub</a></li>
-                    </ul>
-                </nav>
-                <div class="powered-by">基于 GitHub Pages</div>
-                <a href="https://zhr-0731.github.io/rss.xml" target="_blank" class="rss-subscribe" rel="noopener noreferrer">
-                    <span class="rss-icon">📡</span> RSS 订阅
-                </a>
-            </div>
-
-            <!-- 许可证信息 -->
-            <div class="footer-license" xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
-                <p class="license-line">
-                    <a property="dct:title" rel="cc:attributionURL" href="https://zhr-0731.github.io" target="_blank" rel="noopener noreferrer">zhr的博客</a>
-                    © 2026 by
-                    <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://zhr-0731.github.io" target="_blank" rel="noopener noreferrer">zhr-0731</a>
-                    is licensed under
-                    <a rel="license" class="license-link"
-                       href="https://creativecommons.org/licenses/by-nc/4.0/"
-                       target="_blank" rel="noopener noreferrer"
-                       title="Creative Commons Attribution-NonCommercial 4.0 International">CC BY-NC 4.0</a><a class="license-icons"
-                       href="https://creativecommons.org/licenses/by-nc/4.0/"
-                       target="_blank" rel="noopener noreferrer"
-                       aria-label="Creative Commons BY-NC 4.0"><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="BY"><img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="NC"></a>
-                </p>
-                <p class="license-note">作者依法保留保护作品完整权，被许可人不得以歪曲、篡改或其他方式改变作者原意。</p>
-                <p class="license-note">本许可不适用于本博客中引用的第三方图片、视频等素材。</p>
-            </div>
-        </div>
+    <footer style="padding: 40px 0; text-align: center; border-top: 1px solid #eaeaea; color: #666;">
+        <p>基于 GitHub Pages · <a href="https://github.com/zhr-0731" target="_blank" style="color: #0066cc; text-decoration: none;">GitHub</a></p>
+        <p style="font-size: 0.8rem; margin-top: 10px;">© 2026 zhr的博客. CC BY-NC 4.0.</p>
     </footer>
 
-    <!-- ================= 外部 JS 引用 ================= -->
-    <script src="js/utils.js"></script>
-    <script src="js/articles.js"></script>
-    <script src="js/carousel.js"></script>
-    <script src="js/search.js"></script>
-    <script src="js/index.js"></script>
+    <!-- ================= 手写极简渲染逻辑，拯救错乱的列表 ================= -->
+    <script>
+        // 我们直接去 fetch 你的 articles.json 数据
+        fetch('articles.json')
+            .then(res => {
+                if(!res.ok) throw new Error('No JSON');
+                return res.json();
+            })
+            .then(data => {
+                const feed = document.getElementById('postFeed');
+                feed.innerHTML = ''; // 清空加载提示
+                
+                // 假设你的 JSON 是一个包含文章对象的数组
+                const articles = Array.isArray(data) ? data : (data.articles || []);
+                
+                if(articles.length === 0) {
+                    feed.innerHTML = '<div style="color:#999">暂无文章</div>';
+                    return;
+                }
+
+                // 只取前 10 篇作为列表
+                articles.slice(0, 10).forEach(article => {
+                    const title = article.title || '无标题';
+                    const desc = article.description || article.summary || '暂无摘要...';
+                    // 如果你的 json 里没有图片，就用个默认灰色方块
+                    const imgUrl = article.image || article.cover || ''; 
+                    const link = article.url || `post.html?id=${article.id || ''}`;
+
+                    // 拼装 DOM
+                    const item = document.createElement('a');
+                    item.className = 'post-item';
+                    item.href = link;
+                    item.innerHTML = `
+                        <div class="post-info">
+                            <h2 class="post-title">${title}</h2>
+                            <p class="post-desc">${desc}</p>
+                        </div>
+                        <div class="post-thumb" style="background-image: url('${imgUrl}');"></div>
+                    `;
+                    feed.appendChild(item);
+                });
+            })
+            .catch(err => {
+                // 如果获取 json 失败，显示错误提示（因为老代码坏了）
+                document.getElementById('postFeed').innerHTML = 
+                    '<div style="color:#f00; padding:20px 0;">' +
+                    '<h2 style="font-size:1.2rem; margin-bottom:10px;">文章列表加载失败</h2>' +
+                    '<p style="color:#666;">读取 articles.json 失败，请检查文件是否存在或格式是否正确。</p>' +
+                    '</div>';
+            });
+    </script>
 </body>
 </html>
