@@ -17,18 +17,13 @@ jobs:
       - name: Replace bgithub.xyz in tracked text files
         run: |
           set -e
-
-          # 找出所有包含 bgithub.xyz 的、被 git 跟踪的文本文件
           files=$(git ls-files -z | xargs -0 grep -Il 'bgithub\.xyz' || true)
-
           if [ -z "$files" ]; then
             echo "没有找到包含 bgithub.xyz 的文件。"
             exit 0
           fi
-
           echo "以下文件将被修改："
           echo "$files"
-
           echo "$files" | while IFS= read -r file; do
             sed -i 's/bgithub\.xyz/github\.com/g' "$file"
           done
@@ -37,13 +32,10 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-
           git add -A
-
           if git diff --cached --quiet; then
             echo "没有需要提交的改动。"
             exit 0
           fi
-
           git commit -m "chore: replace bgithub.xyz with github.com"
           git push
