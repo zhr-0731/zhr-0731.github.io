@@ -22,12 +22,12 @@
     <link rel="stylesheet" href="css/newsletter.css">
     <link rel="stylesheet" href="css/footer.css">
 
-    <!-- 极简无光感布局 -->
+    <!-- 暴力覆盖原有样式，强制实现纯白极简 -->
     <style>
-        /* ================= 彻底去光感、去卡片化 ================= */
-        body {
+        /* ================= 1. 强制全局亮色，干掉深色残留 ================= */
+        body, html {
             background-color: #ffffff !important;
-            color: #1a1a1a;
+            color: #1a1a1a !important;
         }
 
         * {
@@ -37,19 +37,96 @@
             border-radius: 0 !important;
         }
 
-        .carousel-controls,
-        .carousel-indicators,
-        .carousel-btn {
+        /* ================= 2. 强制导航栏变白，去掉黑边 ================= */
+        header {
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #eaeaea !important;
+        }
+        header * {
+            color: #1a1a1a !important;
+        }
+
+        /* ================= 3. 彻底清理轮播图的文字、遮罩、光感 ================= */
+        .sidebar-module.carousel-module {
+            overflow: hidden !important;
+            position: relative;
+        }
+        /* 干掉所有绝对定位的文字层、渐变遮罩和按钮 */
+        .sidebar-module.carousel-module * {
+            background-image: none !important; /* 去除线性渐变 */
+            text-shadow: none !important;
+        }
+        /* 把文字颜色变透明来隐藏，同时隐藏非图片的 div */
+        .carousel-container div:not([style*="background-image"]) {
+            color: transparent !important;
+            border: none !important;
+        }
+        .carousel-controls, .carousel-indicators, .carousel-btn {
             display: none !important;
         }
 
-        /* ================= 顶部横幅：全宽顶格 ================= */
+        /* ================= 4. 强制左侧文章列表显示，解决隐形问题 ================= */
+        #postFeed {
+            display: block !important;
+            min-height: 400px;
+        }
+        
+        /* 强制所有文章内的文字变黑 */
+        #postFeed * {
+            color: #1a1a1a !important;
+        }
+        #postFeed .post-desc, 
+        #postFeed .post-date, 
+        #postFeed .post-meta {
+            color: #666 !important; /* 摘要和时间稍浅 */
+        }
+
+        /* 兼容你原有的结构，将其改造为大字排版 */
+        #postFeed > a, 
+        #postFeed > article, 
+        #postFeed > div:not(.feed-status) {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 30px 0 !important;
+            border-bottom: 1px solid #eaeaea !important;
+            text-decoration: none !important;
+            background: transparent !important;
+        }
+
+        /* 尝试调整原结构中的图片或缩略图 */
+        #postFeed img {
+            width: 140px !important;
+            height: 100px !important;
+            object-fit: cover !important;
+            flex-shrink: 0 !important;
+            margin-left: 30px !important;
+            border: 1px solid #eaeaea !important;
+        }
+        
+        /* 如果原文章没有图片，我们也没法无中生有，只能把文字放大 */
+        #postFeed h1, #postFeed h2, #postFeed h3 {
+            font-size: 2rem !important;
+            font-weight: 800 !important;
+            margin: 0 0 12px 0 !important;
+            line-height: 1.3 !important;
+        }
+        #postFeed p {
+            font-size: 1rem !important;
+            line-height: 1.6 !important;
+            margin: 0 !important;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ================= 5. 页面基础布局 ================= */
         .hero-banner {
-            width: 100%; /* 铺满全屏 */
+            width: 100%;
             height: 320px;
-            margin-top: 80px; /* 给顶部固定导航栏留出空间（假设导航高80px，如高度不同请微调） */
+            margin-top: 80px; /* 避开导航栏 */
             background: #f5f5f5;
-            display: block;
         }
         .hero-banner img {
             width: 100%;
@@ -58,15 +135,13 @@
             display: block;
         }
 
-        /* ================= 内容容器 ================= */
         .page-wrapper {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 40px 20px 60px 20px; /* 顶部间距由于横幅移出，这里只需留出内容间距 */
+            padding: 40px 20px 60px 20px;
             box-sizing: border-box;
         }
 
-        /* 主体左右分栏 */
         .main-grid {
             display: grid;
             grid-template-columns: 1fr 300px;
@@ -74,58 +149,7 @@
             align-items: start;
         }
 
-        /* ================= 左侧：文章列表 ================= */
-        .left-content {
-            background: transparent;
-        }
-
-        .post-feed .post-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 30px 0;
-            border-bottom: 1px solid #eaeaea;
-            text-decoration: none;
-            color: inherit;
-            background: transparent !important;
-        }
-
-        .post-feed .post-info {
-            flex: 1;
-            padding-right: 30px;
-        }
-
-        .post-feed .post-title {
-            font-size: 2rem; 
-            font-weight: 800;
-            margin: 0 0 12px 0;
-            line-height: 1.3;
-            letter-spacing: -0.02em;
-            color: #000;
-        }
-
-        .post-feed .post-desc {
-            font-size: 1rem;
-            color: #666;
-            line-height: 1.6;
-            margin: 0;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .post-feed .post-thumb {
-            width: 140px;
-            height: 100px;
-            background-color: #f0f0f0;
-            background-size: cover;
-            background-position: center;
-            flex-shrink: 0;
-            border: 1px solid #eaeaea;
-        }
-
-        /* ================= 右侧：侧边栏 ================= */
+        /* 右侧侧边栏 */
         .right-sidebar {
             display: flex;
             flex-direction: column;
@@ -136,52 +160,63 @@
             padding-left: 40px;
         }
 
-        .sidebar-module {
-            width: 100%;
-            background: transparent;
-        }
-
-        .sidebar-module.carousel-module { height: 200px; position: relative; }
+        .sidebar-module { width: 100%; background: transparent; }
+        .sidebar-module.carousel-module { height: 200px; }
         .sidebar-module.div2-module { height: 120px; }
         .sidebar-module.player-module { height: 86px; }
 
-        .sidebar-module iframe,
-        .carousel-container {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
+        .sidebar-module iframe, .carousel-container {
+            width: 100%; height: 100%; border: none; display: block;
+        }
+
+        /* ================= 6. 修复订阅表单样式 ================= */
+        .newsletter-section {
+            background: #ffffff !important;
+            border-top: 1px solid #eaeaea;
+            padding: 60px 20px;
+        }
+        .newsletter-card {
+            background: #ffffff !important;
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .newsletter-title { color: #1a1a1a !important; }
+        .newsletter-description { color: #666 !important; }
+        .newsletter-form input[type="email"] {
+            border: 1px solid #ccc !important;
+            padding: 10px 15px !important;
+            background: #fff !important;
+            color: #333 !important;
+            width: 250px;
+        }
+        .newsletter-button {
+            background: #1a1a1a !important;
+            color: #fff !important;
+            border: none !important;
+            padding: 11px 20px !important;
+            cursor: pointer;
         }
 
         /* ================= 移动端适配 ================= */
         @media (max-width: 860px) {
-            .hero-banner { 
-                height: 200px; 
-                margin-top: 70px; /* 移动端导航栏高度微调 */
-            }
-            
-            .page-wrapper { 
-                padding-top: 30px; 
-            }
-
-            .main-grid { 
-                grid-template-columns: 1fr; 
-                gap: 40px; 
-            }
-            
+            .hero-banner { height: 200px; margin-top: 70px; }
+            .main-grid { grid-template-columns: 1fr; gap: 40px; }
             .right-sidebar {
-                position: static;
-                border-left: none;
-                padding-left: 0;
-                border-top: 1px solid #eaeaea;
-                padding-top: 40px;
+                position: static; border-left: none; padding-left: 0;
+                border-top: 1px solid #eaeaea; padding-top: 40px;
             }
-
-            .post-feed .post-thumb {
-                width: 100px;
-                height: 75px;
+            #postFeed > a, #postFeed > article, #postFeed > div:not(.feed-status) {
+                flex-direction: column-reverse !important;
+                align-items: flex-start !important;
             }
-            .post-feed .post-title { font-size: 1.5rem; }
+            #postFeed img {
+                margin-left: 0 !important;
+                margin-bottom: 15px !important;
+                width: 100px !important;
+                height: 75px !important;
+            }
+            #postFeed h1, #postFeed h2, #postFeed h3 { font-size: 1.5rem !important; }
         }
     </style>
 </head>
@@ -208,16 +243,16 @@
         </div>
     </header>
 
-    <!-- 1. 顶部横幅（移出容器，实现全宽贴边顶格） -->
+    <!-- 顶部横幅（全宽顶格） -->
     <div class="hero-banner">
         <img src="https://s41.ax1x.com/2026/11/30/pnjX5dO.jpg" alt="Banner">
     </div>
 
-    <!-- 2. 内容区域（限制最大宽度） -->
+    <!-- 页面内容 -->
     <div class="page-wrapper">
         <div class="main-grid">
             
-            <!-- 左侧：文章列表 -->
+            <!-- 左侧：文章列表（由 JS 渲染） -->
             <div class="left-content">
                 <div class="post-feed" id="postFeed">
                     <div class="feed-status">正在加载文章…</div>
@@ -227,7 +262,7 @@
             <!-- 右侧：侧边栏 -->
             <aside class="right-sidebar">
                 
-                <!-- 轮播图 -->
+                <!-- 轮播图容器 -->
                 <div class="sidebar-module carousel-module">
                     <div class="carousel-container" id="carouselContainer"></div>
                 </div>
