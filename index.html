@@ -80,16 +80,18 @@
             font-size: 1rem;
         }
 
-        /* ================= 3. 顶部全宽 Banner ================= */
+        /* ================= 3. 顶部全宽 Banner (严格禁止拉伸) ================= */
         .hero-banner {
             width: 100%;
-            height: 350px;
-            margin-top: 70px;
+            margin-top: 70px; /* 让出固定导航栏的高度 */
             background: #f5f5f5;
             display: block;
+            /* 移除固定的 height，让图片自适应撑开 */
         }
         .hero-banner img {
-            width: 100%; height: 100%; object-fit: cover; display: block;
+            width: 100% !important; 
+            height: auto !important; /* 核心修改：高度自动，绝不拉伸变形 */
+            display: block;
         }
 
         /* ================= 4. 双栏布局网格 ================= */
@@ -112,7 +114,6 @@
             width: 100%;
         }
 
-        /* 针对 index.js 渲染出的各种可能的 DOM 结构做强力约束 */
         #postFeed > a, 
         #postFeed > article, 
         #postFeed > div:not(.feed-status),
@@ -128,7 +129,6 @@
             color: #1a1a1a !important;
         }
 
-        /* 强行把正文文字限制在左侧，标题放大 */
         #postFeed h1, #postFeed h2, #postFeed h3, #postFeed h4, .post-title {
             font-size: 2rem !important;
             font-weight: 800 !important;
@@ -137,7 +137,6 @@
             color: #000 !important;
         }
 
-        /* 截断长篇大论的正文，最多显示 2 行，防止它占满屏幕 */
         #postFeed p, #postFeed .post-desc, #postFeed .excerpt {
             font-size: 1rem !important;
             color: #666 !important;
@@ -150,11 +149,11 @@
             text-overflow: ellipsis !important;
         }
 
-        /* 强制把图片变成右侧固定小方块 */
+        /* 强行把文章图片变成右侧固定小方块 */
         #postFeed img {
             width: 140px !important;
             height: 100px !important;
-            object-fit: cover !important;
+            object-fit: cover !important; /* 缩略图可以裁剪以保持方块 */
             flex-shrink: 0 !important;
             margin-left: 30px !important;
             border: 1px solid #eaeaea !important;
@@ -186,7 +185,6 @@
 
         /* ================= 7. 移动端适配 ================= */
         @media (max-width: 860px) {
-            .hero-banner { height: 200px; }
             .main-grid { grid-template-columns: 1fr; gap: 40px; }
             .right-sidebar {
                 position: static; border-left: none; padding-left: 0;
@@ -218,7 +216,6 @@
                     </ul>
                 </nav>
                 
-                <!-- 搜索框复活，严格使用你的 searchQuery ID -->
                 <div class="header-search">
                     <input type="text" id="searchQuery" placeholder="搜索文章..." autocomplete="off">
                     <button id="searchSubmitBtn">🔍</button>
@@ -227,7 +224,7 @@
         </div>
     </header>
 
-    <!-- 全宽顶格图 -->
+    <!-- 全宽顶格图 (宽度撑满，高度自适应不变形) -->
     <div class="hero-banner">
         <img src="https://s41.ax1x.com/2026/11/30/pnjX5dO.jpg" alt="Banner">
     </div>
@@ -236,7 +233,7 @@
     <div class="page-wrapper">
         <div class="main-grid">
             
-            <!-- 左侧：保留空容器，交给 index.js 渲染 -->
+            <!-- 左侧：交给你的 index.js 渲染 -->
             <div class="left-content">
                 <div class="post-feed" id="postFeed">
                     <div class="feed-status" style="color:#999; padding:20px 0;">正在加载文章...</div>
@@ -245,17 +242,14 @@
 
             <!-- 右侧：侧边栏 -->
             <aside class="right-sidebar">
-                <!-- 轮播图容器（JS 会往里塞东西，但我们的 CSS 会让它只剩图） -->
                 <div class="sidebar-module carousel-module">
                     <div class="carousel-container" id="carouselContainer"></div>
                 </div>
 
-                <!-- div-2 -->
                 <div class="sidebar-module div2-module">
                     <iframe src="widget/div-2.html" scrolling="no"></iframe>
                 </div>
 
-                <!-- 播放器 -->
                 <div class="sidebar-module player-module">
                     <iframe class="music-iframe" frameborder="no" border="0" marginwidth="0" marginheight="0" 
                             src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86">
