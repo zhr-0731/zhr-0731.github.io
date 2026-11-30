@@ -14,7 +14,7 @@
     <!-- 代码高亮 -->
     <link rel="stylesheet" href="https://zhr-0731.github.io/css/html/prism-tomorrow.min.css">
 
-    <!-- 站点样式 -->
+    <!-- 站点基础样式（如果原 base.css 包含深色模式，请自行在 base.css 中移除深色相关变量） -->
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/carousel.css">
@@ -22,115 +22,194 @@
     <link rel="stylesheet" href="css/newsletter.css">
     <link rel="stylesheet" href="css/footer.css">
 
-    <!-- 首页专属布局样式 -->
+    <!-- 首页专属重构布局样式 -->
     <style>
-        /* 主容器：不做高度限制，内容自然撑开 */
-        .hero-layout {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            padding: 85px 20px 10px 20px;
-            max-width: 1200px; 
+        /* ================= 全局浅色主题覆盖 ================= */
+        body {
+            background-color: #f5f6f8; /* 浅灰背景，凸显卡片 */
+            color: #333;
+        }
+
+        /* ================= 布局容器 ================= */
+        .page-wrapper {
+            max-width: 1200px;
             margin: 0 auto;
+            padding: 90px 20px 40px 20px; /* 顶部留出导航栏高度 */
             box-sizing: border-box;
         }
 
-        /* 上半部分：固定高度 500px，保证日历和轮播的显示空间 */
-        .hero-top {
+        /* 1. 顶部图片横幅 */
+        .hero-banner {
+            width: 100%;
+            height: 280px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            background: #eaeaea;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        .hero-banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* 2. 主体分栏：左文章，右侧栏 */
+        .main-grid {
             display: grid;
-            grid-template-columns: 1fr 2.2fr;
-            gap: 15px;
-            height: 500px; 
+            grid-template-columns: 1fr 340px; /* 左侧自适应，右侧固定 340px */
+            gap: 24px;
+            align-items: start;
         }
 
-        /* 左侧：窗口 1 和 2 */
-        .hero-left {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            height: 100%;
-        }
-
-        /* ==========================================
-           核心修改：调深背景板颜色 + 增加毛玻璃效果
-           ========================================== */
-        .window-box {
-            background: rgba(15, 15, 20, 0.75); /* 调深：深色半透明背景 */
-            backdrop-filter: blur(12px);        /* 增加背景模糊，提高文字对比度 */
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1); /* 边框改为实线，稍微提亮边缘 */
+        /* --- 左侧：文章列表 --- */
+        .left-content {
+            /* 使用白色的卡片背景 */
+            background: #ffffff;
             border-radius: 16px;
-            overflow: hidden;
-            position: relative;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            min-height: 500px;
+        }
+
+        /* 预设文章列表样式（根据草图带右侧小方块） */
+        .post-feed .post-item {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); /* 加一点阴影更有质感 */
+            padding: 20px 0;
+            border-bottom: 1px solid #edf2f7;
+            text-decoration: none;
+            color: inherit;
+            transition: opacity 0.2s;
         }
-
-        /* 窗口 1 & 2 黄金分割比例 */
-        #window-1 { flex: 0.618; }
-        #window-2 { flex: 0.382; }
-
-        /* 右侧轮播图 */
-        .hero-right {
-            position: relative;
-            border-radius: 16px;
+        .post-feed .post-item:hover {
+            opacity: 0.7;
+        }
+        .post-feed .post-item:last-child {
+            border-bottom: none;
+        }
+        .post-feed .post-info {
+            flex: 1;
+            padding-right: 20px;
+        }
+        .post-feed .post-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            color: #1a202c;
+        }
+        .post-feed .post-desc {
+            font-size: 0.9rem;
+            color: #718096;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
             overflow: hidden;
-            border: 2px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255,255,255,0.02);
         }
-
-        .hero-right .carousel-container {
-            width: 100%;
-            height: 100%;
-            position: relative;
-        }
-
-        /* 内嵌网页样式 */
-        .window-box iframe:not(.music-iframe) {
-            width: 100%;
-            height: 100%;
-            border: none;
-            background: transparent;
-        }
-
-        /* 下半部分：播放器容器，给足 110px 防止被切边 */
-        .hero-bottom {
-            height: 110px; 
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .post-feed .post-thumb {
+            width: 100px;
+            height: 80px;
+            border-radius: 8px;
+            background-color: #e2e8f0; /* 草图中的右侧小方块 */
+            background-size: cover;
+            background-position: center;
             flex-shrink: 0;
         }
 
-        /* 网易云播放器 */
-        .music-iframe {
+        /* 加载状态 */
+        .feed-status {
+            text-align: center;
+            color: #a0aec0;
+            padding: 40px 0;
+        }
+
+        /* --- 右侧：侧边栏 --- */
+        .right-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 90px; /* 吸附效果 */
+        }
+
+        .sidebar-card {
+            background: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        /* 轮播图容器 */
+        .sidebar-card.carousel-card {
+            height: 220px;
+            position: relative;
+        }
+        .carousel-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* div-2 容器 */
+        .sidebar-card.div2-card {
+            height: 140px;
+        }
+
+        /* 播放器容器 */
+        .sidebar-card.player-card {
+            height: 110px;
+            padding: 10px;
+            box-sizing: border-box;
+            background: transparent; /* 播放器自带白底，容器透明即可 */
+            box-shadow: none;
+        }
+
+        /* iframe 通用样式 */
+        .sidebar-card iframe {
             width: 100%;
             height: 100%;
             border: none;
-            border-radius: 12px; 
+            display: block;
+        }
+
+        .player-card .music-iframe {
+            border-radius: 12px;
             background: #fff;
-            display: block; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
         }
 
-        /* 让文章卡片贴紧播放器 */
-        .main-content {
-            padding-top: 20px !important; 
-        }
+        /* ================= 响应式适配（针对 HarmonyOS 等移动设备） ================= */
+        @media (max-width: 860px) {
+            .page-wrapper {
+                padding-top: 130px; /* 移动端导航栏通常更高 */
+            }
 
-        /* 响应式适配 */
-        @media (max-width: 768px) {
-            .hero-layout {
-                padding-top: 130px;
+            .hero-banner {
+                height: 180px;
             }
-            .hero-top {
-                grid-template-columns: 1fr;
-                height: auto; 
+
+            .main-grid {
+                grid-template-columns: 1fr; /* 变为单列 */
+                gap: 20px;
             }
-            .hero-left { height: 400px; }
-            .hero-right { height: 400px; }
+
+            .right-sidebar {
+                position: static; /* 取消移动端吸附 */
+            }
+
+            /* 移动端文章方块变小一点 */
+            .post-feed .post-thumb {
+                width: 80px;
+                height: 80px;
+            }
+            .post-feed .post-title {
+                font-size: 1.1rem;
+            }
+            .left-content {
+                padding: 16px;
+            }
         }
     </style>
 </head>
@@ -157,50 +236,57 @@
         </div>
     </header>
 
-    <!-- 主视觉区域 -->
-    <section class="hero-layout">
+    <!-- 页面主要内容 -->
+    <div class="page-wrapper">
 
-        <!-- 上半部分：左右分栏 -->
-        <div class="hero-top">
-            <!-- 左侧：日历与每日一言 -->
-            <div class="hero-left">
-                <div id="window-1" class="window-box">
-                    <iframe src="widget/div-1.html" scrolling="no"></iframe>
+        <!-- 1. 顶部横幅图片 -->
+        <div class="hero-banner">
+            <!-- 替换为你想要的顶部图片地址 -->
+            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1200&auto=format&fit=crop" alt="Banner Image">
+        </div>
+
+        <!-- 2. 主体网格布局 -->
+        <div class="main-grid">
+            
+            <!-- 左侧：文章列表 -->
+            <div class="left-content">
+                <div class="post-feed" id="postFeed">
+                    <div class="feed-status">正在加载文章…</div>
                 </div>
-                <div id="window-2" class="window-box">
+            </div>
+
+            <!-- 右侧：侧边栏 -->
+            <aside class="right-sidebar">
+                
+                <!-- 轮播图 -->
+                <div class="sidebar-card carousel-card">
+                    <div class="carousel-container" id="carouselContainer">
+                        <div class="carousel-controls">
+                            <button class="carousel-btn prev-btn">❮</button>
+                            <button class="carousel-btn next-btn">❯</button>
+                        </div>
+                        <div class="carousel-indicators"></div>
+                    </div>
+                </div>
+
+                <!-- div-2（每日一言等） -->
+                <div class="sidebar-card div2-card">
                     <iframe src="widget/div-2.html" scrolling="no"></iframe>
                 </div>
-            </div>
 
-            <!-- 右侧：轮播图 -->
-            <div class="hero-right">
-                <div class="carousel-container" id="carouselContainer">
-                    <div class="carousel-controls">
-                        <button class="carousel-btn prev-btn">❮</button>
-                        <button class="carousel-btn next-btn">❯</button>
-                    </div>
-                    <div class="carousel-indicators"></div>
+                <!-- 网易云播放器 -->
+                <div class="sidebar-card player-card">
+                    <iframe class="music-iframe" frameborder="no" border="0" marginwidth="0" marginheight="0" 
+                            src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86">
+                    </iframe>
                 </div>
-            </div>
+
+            </aside>
+
         </div>
+    </div>
 
-        <!-- 下半部分：网易云播放器 -->
-        <div class="hero-bottom">
-            <iframe class="music-iframe" frameborder="no" border="0" marginwidth="0" marginheight="0" 
-                    src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86">
-            </iframe>
-        </div>
-
-    </section>
-
-    <!-- 文章列表 -->
-    <main class="main-content container">
-        <div class="post-feed" id="postFeed">
-            <div class="feed-status">正在加载文章…</div>
-        </div>
-    </main>
-
-    <!-- Newsletter -->
+    <!-- Newsletter (保留原样) -->
     <section class="newsletter-section container">
         <div class="newsletter-card">
             <h2 class="newsletter-title">订阅我的 newsletter</h2>
@@ -226,7 +312,7 @@
             <div class="footer-inner">
                 <nav class="footer-nav">
                     <ul>
-                        <li><a href="https://github.com/zhr-0731" target="_blank">GitHub</a></li>
+                        <li><a href="https://bgithub.xyz/zhr-0731" target="_blank">GitHub</a></li>
                     </ul>
                 </nav>
                 <div class="powered-by">基于 GitHub Pages</div>
@@ -257,12 +343,11 @@
     </footer>
 
     <!-- ================= 外部 JS 引用 ================= -->
-    <script src="/js/weather-background.js"></script>
+    <!-- 移除天气背景和主题切换，保留核心逻辑 -->
     <script src="js/utils.js"></script>
     <script src="js/articles.js"></script>
     <script src="js/carousel.js"></script>
     <script src="js/search.js"></script>
     <script src="js/index.js"></script>
-    <script src="/js/theme.js"></script>
 </body>
 </html>
