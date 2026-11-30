@@ -4,8 +4,8 @@
 ## 技术栈
 
 - HTML5
-- CSS3 (原生，无框架)
-- JavaScript (仅Giscus评论)
+- CSS3
+- JavaScript
 - GitHub Pages
 
 ## 许可证
