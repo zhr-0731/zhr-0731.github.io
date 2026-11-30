@@ -30,7 +30,6 @@
             color: #1a1a1a;
         }
 
-        /* 强制移除所有元素的阴影、毛玻璃和圆角 */
         * {
             box-shadow: none !important;
             backdrop-filter: none !important;
@@ -38,25 +37,33 @@
             border-radius: 0 !important;
         }
 
-        .page-wrapper {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 100px 20px 60px 20px;
-            box-sizing: border-box;
+        .carousel-controls,
+        .carousel-indicators,
+        .carousel-btn {
+            display: none !important;
         }
 
-        /* 顶部横幅 */
+        /* ================= 顶部横幅：全宽顶格 ================= */
         .hero-banner {
-            width: 100%;
-            height: 300px;
-            margin-bottom: 40px;
+            width: 100%; /* 铺满全屏 */
+            height: 320px;
+            margin-top: 80px; /* 给顶部固定导航栏留出空间（假设导航高80px，如高度不同请微调） */
             background: #f5f5f5;
+            display: block;
         }
         .hero-banner img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
+        }
+
+        /* ================= 内容容器 ================= */
+        .page-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px 60px 20px; /* 顶部间距由于横幅移出，这里只需留出内容间距 */
+            box-sizing: border-box;
         }
 
         /* 主体左右分栏 */
@@ -72,13 +79,12 @@
             background: transparent;
         }
 
-        /* 文章条目：左边大字+摘要，右边固定小图 */
         .post-feed .post-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 30px 0;
-            border-bottom: 1px solid #eaeaea; /* 只有横线分割 */
+            border-bottom: 1px solid #eaeaea;
             text-decoration: none;
             color: inherit;
             background: transparent !important;
@@ -89,7 +95,6 @@
             padding-right: 30px;
         }
 
-        /* 大字号标题，匹配草图的粗体大号字 */
         .post-feed .post-title {
             font-size: 2rem; 
             font-weight: 800;
@@ -110,15 +115,14 @@
             overflow: hidden;
         }
 
-        /* 右侧固定的方块小图 */
         .post-feed .post-thumb {
-            width: 140px;   /* 固定宽度 */
-            height: 100px;  /* 固定高度 */
+            width: 140px;
+            height: 100px;
             background-color: #f0f0f0;
             background-size: cover;
             background-position: center;
-            flex-shrink: 0; /* 防止被挤压 */
-            border: 1px solid #eaeaea; /* 用细边框代替光感 */
+            flex-shrink: 0;
+            border: 1px solid #eaeaea;
         }
 
         /* ================= 右侧：侧边栏 ================= */
@@ -128,7 +132,6 @@
             gap: 40px;
             position: sticky;
             top: 100px;
-            /* 左侧垂直分割线 */
             border-left: 1px solid #eaeaea;
             padding-left: 40px;
         }
@@ -152,11 +155,20 @@
 
         /* ================= 移动端适配 ================= */
         @media (max-width: 860px) {
-            .page-wrapper { padding-top: 120px; }
-            .hero-banner { height: 200px; }
-            .main-grid { grid-template-columns: 1fr; gap: 40px; }
+            .hero-banner { 
+                height: 200px; 
+                margin-top: 70px; /* 移动端导航栏高度微调 */
+            }
             
-            /* 移动端侧边栏分割线改为顶部横线 */
+            .page-wrapper { 
+                padding-top: 30px; 
+            }
+
+            .main-grid { 
+                grid-template-columns: 1fr; 
+                gap: 40px; 
+            }
+            
             .right-sidebar {
                 position: static;
                 border-left: none;
@@ -165,7 +177,6 @@
                 padding-top: 40px;
             }
 
-            /* 移动端文章缩略图稍微缩小 */
             .post-feed .post-thumb {
                 width: 100px;
                 height: 75px;
@@ -197,29 +208,18 @@
         </div>
     </header>
 
-    <!-- 页面内容 -->
+    <!-- 1. 顶部横幅（移出容器，实现全宽贴边顶格） -->
+    <div class="hero-banner">
+        <img src="https://s41.ax1x.com/2026/11/30/pnjX5dO.jpg" alt="Banner">
+    </div>
+
+    <!-- 2. 内容区域（限制最大宽度） -->
     <div class="page-wrapper">
-
-        <!-- 1. 顶部横幅 -->
-        <div class="hero-banner">
-            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1200&auto=format&fit=crop" alt="Banner">
-        </div>
-
-        <!-- 2. 主体网格 -->
         <div class="main-grid">
             
             <!-- 左侧：文章列表 -->
             <div class="left-content">
                 <div class="post-feed" id="postFeed">
-                    <!-- 这里的内容由 js/index.js 动态渲染，请确保渲染出的 DOM 包含以下结构：
-                         <a class="post-item" href="...">
-                             <div class="post-info">
-                                 <h2 class="post-title">标题</h2>
-                                 <p class="post-desc">摘要...</p>
-                             </div>
-                             <div class="post-thumb" style="background-image:url(...)"></div>
-                         </a>
-                    -->
                     <div class="feed-status">正在加载文章…</div>
                 </div>
             </div>
@@ -229,13 +229,7 @@
                 
                 <!-- 轮播图 -->
                 <div class="sidebar-module carousel-module">
-                    <div class="carousel-container" id="carouselContainer">
-                        <div class="carousel-controls">
-                            <button class="carousel-btn prev-btn">❮</button>
-                            <button class="carousel-btn next-btn">❯</button>
-                        </div>
-                        <div class="carousel-indicators"></div>
-                    </div>
+                    <div class="carousel-container" id="carouselContainer"></div>
                 </div>
 
                 <!-- div-2 -->
@@ -281,7 +275,7 @@
             <div class="footer-inner">
                 <nav class="footer-nav">
                     <ul>
-                        <li><a href="https://bgithub.xyz/zhr-0731" target="_blank">GitHub</a></li>
+                        <li><a href="https://github.com/zhr-0731" target="_blank">GitHub</a></li>
                     </ul>
                 </nav>
                 <div class="powered-by">基于 GitHub Pages</div>
