@@ -71,8 +71,7 @@
             display: grid !important; 
             grid-template-columns: 1fr 300px; 
             gap: 50px; 
-            /* 核心修改：让左右两侧自然撑开父容器高度 */
-            align-items: stretch; 
+            align-items: stretch; /* 强制两侧同高，撑开天花板 */
         }
 
         /* 5. 左侧文章列表 */
@@ -93,12 +92,15 @@
         .post-card:hover .post-media img { transform: none !important; }
         .post-author { display: none !important; }
 
-        /* 6. 右侧侧边栏（取消粘性悬浮，自然撑开） */
+        /* 6. 右侧侧边栏（拉长父容器） */
         .right-sidebar {
             display: flex; flex-direction: column; gap: 30px;
+            position: sticky; top: 90px;
             border-left: 1px solid #eaeaea;
             padding-left: 30px; 
-            /* 删除了 position: sticky，让它跟随文档流 */
+            height: fit-content;
+            /* 核心修复：强行加大底部 Padding 拉长容器，让播放器有足够的物理落脚点 */
+            padding-bottom: 150px !important; 
         }
         .sidebar-module { width: 100%; overflow: hidden; }
         .sidebar-module iframe { width: 100%; height: 100%; border: none; display: block; }
@@ -108,7 +110,15 @@
         .carousel-controls, .carousel-indicators, .carousel-caption { display: none !important; }
         .carousel-slide img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         .div2-module { height: 120px; }
-        .music-iframe { width: 100%; height: 86px; border: none; display: block; }
+        
+        /* 播放器固定高度 86px，同时给个底部外距防止贴边被切 */
+        .music-iframe { 
+            width: 100%; 
+            height: 86px !important; 
+            border: none; 
+            display: block; 
+            margin-bottom: 10px !important;
+        }
 
         /* ================= 7. Newsletter 区域 ================= */
         .newsletter-section {
@@ -134,8 +144,8 @@
         @media (max-width: 860px) {
             .main-grid { grid-template-columns: 1fr; gap: 40px; }
             .right-sidebar { 
-                border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; 
-                padding-top: 40px;
+                position: static; border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; 
+                padding-top: 40px; padding-bottom: 40px !important; /* 移动端减小底部留白 */
             }
             .header-search { display: none; }
             
