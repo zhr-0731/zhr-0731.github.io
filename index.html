@@ -61,7 +61,7 @@
         .hero-banner { width: 100%; margin-top: 70px; background: #f5f5f5; display: block; }
         .hero-banner img { width: 100% !important; height: auto !important; display: block; }
 
-        /* 4. 页面主体分栏 (核心修复：给整个网格加巨大底部留白) */
+        /* 4. 页面主体分栏 */
         .page-wrapper { 
             max-width: 1200px; 
             margin: 0 auto; 
@@ -72,8 +72,6 @@
             grid-template-columns: 1fr 300px; 
             gap: 50px; 
             align-items: start; 
-            /* 关键：让父容器强制多出 200px 的底部空间，天花板彻底拉高 */
-            padding-bottom: 200px !important;
         }
 
         /* 5. 左侧文章列表 */
@@ -94,13 +92,15 @@
         .post-card:hover .post-media img { transform: none !important; }
         .post-author { display: none !important; }
 
-        /* 6. 右侧侧边栏（有足够的天花板了，可以放心 sticky） */
+        /* 6. 右侧侧边栏（给足 2.3 米） */
         .right-sidebar {
             display: flex; flex-direction: column; gap: 30px;
             position: sticky; top: 90px;
             border-left: 1px solid #eaeaea;
             padding-left: 30px; 
             height: fit-content;
+            /* 强行增加 400px 的物理高度，绝对保证空间充足 */
+            padding-bottom: 400px !important; 
         }
         .sidebar-module { width: 100%; overflow: hidden; }
         .sidebar-module iframe { width: 100%; height: 100%; border: none; display: block; }
@@ -110,7 +110,15 @@
         .carousel-controls, .carousel-indicators, .carousel-caption { display: none !important; }
         .carousel-slide img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         .div2-module { height: 120px; }
-        .music-iframe { width: 100%; height: 86px; border: none; display: block; }
+        
+        /* 强制让播放器以及后续内容有足够的外边距，不被截断 */
+        .music-iframe { 
+            width: 100%; 
+            height: 86px !important; 
+            border: none; 
+            display: block; 
+            margin-bottom: 20px !important; 
+        }
 
         /* ================= 7. Newsletter 区域 ================= */
         .newsletter-section {
@@ -118,7 +126,7 @@
             padding: 40px 0 60px 0 !important; 
             border-top: 1px solid #eaeaea !important; 
             position: relative;
-            z-index: 10; /* 防止被上面巨大的 padding 遮挡 */
+            z-index: 10; 
         }
         .newsletter-card {
             background: #f8f9fa !important; 
@@ -136,14 +144,10 @@
 
         /* ================= 8. 移动端适配 ================= */
         @media (max-width: 860px) {
-            .main-grid { 
-                grid-template-columns: 1fr; 
-                gap: 40px; 
-                padding-bottom: 0 !important; /* 移动端不需要这巨大的留白 */
-            }
+            .main-grid { grid-template-columns: 1fr; gap: 40px; }
             .right-sidebar { 
                 position: static; border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; 
-                padding-top: 40px;
+                padding-top: 40px; padding-bottom: 40px !important; 
             }
             .header-search { display: none; }
             
