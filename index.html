@@ -14,7 +14,7 @@
     <!-- 代码高亮 -->
     <link rel="stylesheet" href="https://zhr-0731.github.io/css/html/prism-tomorrow.min.css">
 
-    <!-- 引入原有样式（不用动它们，下面会暴力覆盖） -->
+    <!-- 引入原有样式 -->
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/carousel.css">
@@ -61,9 +61,8 @@
         .main-grid { display: grid !important; grid-template-columns: 1fr 300px; gap: 50px; align-items: start; }
 
         /* =========================================================
-           5. 核心改造：把你原来的卡片列表，变成纯白极简的左右列表
+           5. 左侧文章列表
            ========================================================= */
-        /* 干掉原本的 4 列网格，变单列 */
         .post-feed {
             display: flex !important;
             flex-direction: column !important;
@@ -71,10 +70,8 @@
             padding: 0 !important;
         }
 
-        /* 隐藏悬浮动画 */
         .card-wrapper:hover { transform: none !important; }
 
-        /* 卡片外壳去掉所有背景边框，只留底部横线 */
         .post-card {
             background: transparent !important;
             border: none !important;
@@ -87,7 +84,6 @@
             box-shadow: none !important;
         }
 
-        /* 用 Grid 把卡片内部强制分成左右两栏 */
         .post-card a {
             display: grid !important;
             grid-template-columns: 1fr 160px !important;
@@ -109,7 +105,6 @@
             align-items: center !important; 
         }
 
-        /* 文字强制变黑，标题放大 */
         .post-title {
             font-size: 2rem !important;
             font-weight: 800 !important;
@@ -137,7 +132,6 @@
         }
         .post-more { color: #0066cc !important; font-size: 0.9rem !important; }
 
-        /* 限制右侧图片大小 */
         .post-media img {
             width: 160px !important;
             height: 110px !important;
@@ -147,31 +141,30 @@
         }
         .post-card:hover .post-media img { transform: none !important; }
 
-        /* 隐藏那个巨大的作者头像（或者你想保留可以调小） */
+        /* 隐藏作者头像 */
         .post-author { display: none !important; }
 
 
         /* =========================================================
-           6. 右侧侧边栏 + 彻底杀光轮播图文字
+           6. 右侧侧边栏 + 纯净化轮播图
            ========================================================= */
         .right-sidebar {
             display: flex; flex-direction: column; gap: 40px;
             position: sticky; top: 110px; border-left: 1px solid #eaeaea;
             padding-left: 40px; height: fit-content;
         }
+        
+        /* 只针对包裹了 div 的模块限制宽度，播放器没包 div 所以不受影响 */
         .sidebar-module { width: 100%; overflow: hidden; }
         .sidebar-module iframe { width: 100%; border: none; display: block; }
         .sidebar-module img { max-width: 100% !important; max-height: 200px !important; object-fit: cover !important; }
 
-        /* 轮播图容器限高 */
+        /* 轮播图容器 */
         .carousel-module { height: 200px; background-color: #f0f0f0; }
-        
-        /* 杀掉所有控制按钮、圆点、文字说明！ */
         .carousel-controls, .carousel-indicators, .carousel-caption { display: none !important; }
         .carousel-slide img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
 
         .div2-module { height: 120px; }
-        .player-module { height: 86px; }
 
         /* ================= 7. 移动端适配 ================= */
         @media (max-width: 860px) {
@@ -179,7 +172,6 @@
             .right-sidebar { position: static; border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; padding-top: 40px; }
             .header-search { display: none; }
             
-            /* 手机端变回上图下文 */
             .post-card a {
                 grid-template-columns: 1fr !important;
                 grid-template-areas: 
@@ -229,6 +221,7 @@
             </div>
 
             <aside class="right-sidebar">
+                <!-- 轮播图容器 -->
                 <div class="sidebar-module carousel-module">
                     <div class="carousel-container" id="carouselContainer">
                         <div class="carousel-controls">
@@ -239,15 +232,16 @@
                     </div>
                 </div>
 
+                <!-- 每日一句 div-2 -->
                 <div class="sidebar-module div2-module">
                     <iframe src="widget/div-2.html" scrolling="no"></iframe>
                 </div>
 
-                <div class="sidebar-module player-module">
-                    <iframe class="music-iframe" frameborder="no" border="0" marginwidth="0" marginheight="0" 
-                            src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86">
-                    </iframe>
-                </div>
+                <!-- 播放器：直接使用官方 iframe，去掉 div 包裹，固定官方高度 -->
+                <iframe class="music-iframe" frameborder="no" border="0" marginwidth="0" marginheight="0" 
+                        src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86"
+                        style="width: 100%; height: 86px; border: none; display: block;">
+                </iframe>
             </aside>
 
         </div>
