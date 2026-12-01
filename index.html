@@ -61,17 +61,18 @@
         .hero-banner { width: 100%; margin-top: 70px; background: #f5f5f5; display: block; }
         .hero-banner img { width: 100% !important; height: auto !important; display: block; }
 
-        /* 4. 页面主体分栏 (增加主父容器的底部安全距离) */
+        /* 4. 页面主体分栏 */
         .page-wrapper { 
             max-width: 1200px; 
             margin: 0 auto; 
-            padding: 40px 20px 100px 20px; /* 底部留出 100px 空间，彻底包容播放器 */
+            padding: 40px 20px 40px 20px; 
         }
         .main-grid { 
             display: grid !important; 
             grid-template-columns: 1fr 300px; 
             gap: 50px; 
-            align-items: start; 
+            /* 核心修改：让左右两侧自然撑开父容器高度 */
+            align-items: stretch; 
         }
 
         /* 5. 左侧文章列表 */
@@ -92,24 +93,22 @@
         .post-card:hover .post-media img { transform: none !important; }
         .post-author { display: none !important; }
 
-        /* 6. 右侧侧边栏 (纯粹自然高度) */
+        /* 6. 右侧侧边栏（取消粘性悬浮，自然撑开） */
         .right-sidebar {
             display: flex; flex-direction: column; gap: 30px;
-            position: sticky; top: 90px;
             border-left: 1px solid #eaeaea;
             padding-left: 30px; 
-            /* 去掉多余强制，完全依赖 page-wrapper 的底部空间 */
+            /* 删除了 position: sticky，让它跟随文档流 */
         }
         .sidebar-module { width: 100%; overflow: hidden; }
         .sidebar-module iframe { width: 100%; height: 100%; border: none; display: block; }
         .sidebar-module img { max-width: 100% !important; max-height: 200px !important; object-fit: cover !important; }
         
-        /* 保证各个组件有正确的占位 */
         .carousel-module { height: 200px; background-color: #f0f0f0; }
         .carousel-controls, .carousel-indicators, .carousel-caption { display: none !important; }
         .carousel-slide img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         .div2-module { height: 120px; }
-        .music-iframe { width: 100%; height: 86px; border: none; display: block; margin-bottom: 10px;} /* 留出一点点底部缓冲 */
+        .music-iframe { width: 100%; height: 86px; border: none; display: block; }
 
         /* ================= 7. Newsletter 区域 ================= */
         .newsletter-section {
@@ -133,10 +132,9 @@
 
         /* ================= 8. 移动端适配 ================= */
         @media (max-width: 860px) {
-            .page-wrapper { padding-bottom: 40px; }
             .main-grid { grid-template-columns: 1fr; gap: 40px; }
             .right-sidebar { 
-                position: static; border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; 
+                border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; 
                 padding-top: 40px;
             }
             .header-search { display: none; }
