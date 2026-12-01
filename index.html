@@ -32,14 +32,10 @@
             border-radius: 0 !important;
             box-sizing: border-box;
         }
-        /* 针对 Newsletter 解除部分重置，恢复圆角 */
-        .newsletter-card, .newsletter-input, .newsletter-button {
-            border-radius: revert !important;
-            border-radius: 30px !important;
-        }
-        .newsletter-card {
-            border-radius: 24px !important;
-        }
+        
+        /* 恢复 Newsletter 原版的圆角特征 */
+        .newsletter-card { border-radius: 24px !important; }
+        .newsletter-input, .newsletter-button { border-radius: 30px !important; }
 
         body, html {
             background-color: #ffffff !important;
@@ -65,22 +61,25 @@
         .hero-banner { width: 100%; margin-top: 70px; background: #f5f5f5; display: block; }
         .hero-banner img { width: 100% !important; height: auto !important; display: block; }
 
-        /* 4. 页面主体分栏 */
+        /* 4. 页面主体分栏（去除多余的底部留白） */
         .page-wrapper { 
             max-width: 1200px; 
             margin: 0 auto; 
-            padding: 40px 20px 80px 20px; /* 底部拉大间距，防遮挡 */
+            padding: 40px 20px 40px 20px; /* 只保留 40px 正常间距，底部不再强留空白 */
+            min-height: 0 !important; 
         }
         .main-grid { 
             display: grid !important; 
             grid-template-columns: 1fr 300px; 
             gap: 50px; 
             align-items: start; 
+            min-height: 0 !important;
         }
 
         /* 5. 左侧文章列表 */
         .post-feed { display: flex !important; flex-direction: column !important; gap: 0 !important; padding: 0 !important; }
         .card-wrapper:hover { transform: none !important; }
+        
         .post-card { background: transparent !important; border: none !important; border-bottom: 1px solid #eaeaea !important; padding: 30px 0 !important; }
         .post-card:hover { transform: none !important; background: transparent !important; box-shadow: none !important; }
         .post-card a { display: grid !important; grid-template-columns: 1fr 160px !important; grid-template-areas: "content media" "footer media" !important; gap: 0 30px !important; align-items: start !important; text-decoration: none !important; }
@@ -111,38 +110,23 @@
         .carousel-slide img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         .div2-module { height: 120px; }
 
-        /* ================= 7. 兼容原版 Newsletter 并在白底显形 ================= */
+        /* ================= 7. Newsletter 浅色适配 ================= */
         .newsletter-section {
-            position: relative !important;
-            z-index: 99 !important;
-            background: #ffffff !important; /* 纯白背景防止视觉穿透 */
-            border-top: 1px solid #eaeaea !important;
-            margin-top: 20px !important;
+            background: #ffffff !important;
+            padding: 20px 0 60px 0 !important; 
+            margin-top: 0 !important; /* 确保不受上方影响 */
         }
-        
-        /* 覆盖你原本 CSS 里的暗色属性，适配现在的白底 */
         .newsletter-card {
-            background: #f8f9fa !important; /* 浅灰卡片底 */
+            background: #f8f9fa !important; 
             border: 1px solid #eaeaea !important;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.03) !important; /* 给卡片一点点极浅的阴影 */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03) !important; 
         }
         .newsletter-title { color: #1a1a1a !important; }
         .newsletter-description { color: #555 !important; }
-        
-        .newsletter-input {
-            background: #ffffff !important;
-            border: 1px solid #ccc !important;
-            color: #333 !important;
-        }
+        .newsletter-input { background: #ffffff !important; border: 1px solid #ccc !important; color: #333 !important; }
         .newsletter-input::placeholder { color: #999 !important; }
-        
-        .newsletter-button {
-            background: #000 !important; /* 黑色胶囊按钮 */
-            color: #fff !important;
-            border: none !important;
-        }
+        .newsletter-button { background: #000 !important; color: #fff !important; border: none !important; }
         .newsletter-button:hover { background: #333 !important; }
-        
         .newsletter-footnote { color: #888 !important; }
         .newsletter-footnote a { color: #0066cc !important; }
 
@@ -221,7 +205,7 @@
         </div>
     </div>
 
-    <!-- 恢复为你原版的结构，CSS 已在上面完成浅色适配 -->
+    <!-- Newsletter -->
     <section class="newsletter-section container">
         <div class="newsletter-card">
             <h2 class="newsletter-title">订阅我的 newsletter</h2>
