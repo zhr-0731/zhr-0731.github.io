@@ -61,7 +61,7 @@
         .hero-banner { width: 100%; margin-top: 70px; background: #f5f5f5; display: block; }
         .hero-banner img { width: 100% !important; height: auto !important; display: block; }
 
-        /* 4. 页面主体分栏（恢复正常底部留白） */
+        /* 4. 页面主体分栏 */
         .page-wrapper { 
             max-width: 1200px; 
             margin: 0 auto; 
@@ -92,15 +92,15 @@
         .post-card:hover .post-media img { transform: none !important; }
         .post-author { display: none !important; }
 
-        /* 6. 右侧侧边栏（核心修复：直接拉大父容器长度） */
+        /* 6. 右侧侧边栏（核心修复：暴力拉长父容器，给足 300px 空间） */
         .right-sidebar {
             display: flex; flex-direction: column; gap: 30px;
             position: sticky; top: 90px;
             border-left: 1px solid #eaeaea;
             padding-left: 30px; 
             height: fit-content;
-            /* 核心：给播放器所在的父容器底部增加留白，拉长整体容器，防止被切断 */
-            padding-bottom: 80px; 
+            /* 直接加上 300px 的底部留白，强制撑开父容器，让播放器无死角展示 */
+            padding-bottom: 300px !important; 
         }
         .sidebar-module { width: 100%; overflow: hidden; }
         .sidebar-module iframe { width: 100%; border: none; display: block; }
@@ -114,6 +114,8 @@
         .newsletter-section {
             background: #ffffff !important;
             padding: 30px 0 60px 0 !important; 
+            position: relative;
+            z-index: 10;
         }
         .newsletter-card {
             background: #f8f9fa !important; 
@@ -134,7 +136,7 @@
             .main-grid { grid-template-columns: 1fr; gap: 40px; }
             .right-sidebar { 
                 position: static; border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; 
-                padding-top: 40px; padding-bottom: 20px; /* 手机端不需要那么大的底部留白 */
+                padding-top: 40px; padding-bottom: 20px !important; /* 手机端恢复正常 */
             }
             .header-search { display: none; }
             
