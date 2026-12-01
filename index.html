@@ -65,7 +65,7 @@
         .page-wrapper { 
             max-width: 1200px; 
             margin: 0 auto; 
-            padding: 40px 20px 20px 20px; 
+            padding: 40px 20px 80px 20px; /* 底部给出 80px 的正常缓冲，防止最边缘太挤 */
         }
         .main-grid { 
             display: grid !important; 
@@ -92,30 +92,29 @@
         .post-card:hover .post-media img { transform: none !important; }
         .post-author { display: none !important; }
 
-        /* 6. 右侧侧边栏（核心修复：暴力拉长父容器，给足 300px 空间） */
+        /* 6. 右侧侧边栏（去掉所有花里胡哨的强制撑高，纯净回归） */
         .right-sidebar {
             display: flex; flex-direction: column; gap: 30px;
-            position: sticky; top: 90px;
+            position: sticky; top: 90px; /* 保持吸附效果，但不影响底部高度 */
             border-left: 1px solid #eaeaea;
             padding-left: 30px; 
-            height: fit-content;
-            /* 直接加上 300px 的底部留白，强制撑开父容器，让播放器无死角展示 */
-            padding-bottom: 300px !important; 
         }
         .sidebar-module { width: 100%; overflow: hidden; }
-        .sidebar-module iframe { width: 100%; border: none; display: block; }
+        .sidebar-module iframe { width: 100%; height: 100%; border: none; display: block; }
         .sidebar-module img { max-width: 100% !important; max-height: 200px !important; object-fit: cover !important; }
+        
+        /* 保证各个组件能按预期占位并显示 */
         .carousel-module { height: 200px; background-color: #f0f0f0; }
         .carousel-controls, .carousel-indicators, .carousel-caption { display: none !important; }
         .carousel-slide img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         .div2-module { height: 120px; }
+        .music-iframe { width: 100%; height: 86px; border: none; display: block; }
 
-        /* ================= 7. Newsletter 浅色适配 ================= */
+        /* ================= 7. Newsletter 区域 ================= */
         .newsletter-section {
             background: #ffffff !important;
-            padding: 30px 0 60px 0 !important; 
-            position: relative;
-            z-index: 10;
+            padding: 40px 0 60px 0 !important; 
+            border-top: 1px solid #eaeaea !important; /* 给上下内容加一条明显的分界线 */
         }
         .newsletter-card {
             background: #f8f9fa !important; 
@@ -136,7 +135,7 @@
             .main-grid { grid-template-columns: 1fr; gap: 40px; }
             .right-sidebar { 
                 position: static; border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; 
-                padding-top: 40px; padding-bottom: 20px !important; /* 手机端恢复正常 */
+                padding-top: 40px;
             }
             .header-search { display: none; }
             
@@ -186,6 +185,7 @@
             </div>
 
             <aside class="right-sidebar">
+                <!-- 轮播图 -->
                 <div class="sidebar-module carousel-module">
                     <div class="carousel-container" id="carouselContainer">
                         <div class="carousel-controls">
@@ -196,21 +196,21 @@
                     </div>
                 </div>
 
+                <!-- 每日一句 -->
                 <div class="sidebar-module div2-module">
                     <iframe src="widget/div-2.html" scrolling="no"></iframe>
                 </div>
 
                 <!-- 网易云播放器 -->
                 <iframe class="music-iframe" frameborder="no" border="0" marginwidth="0" marginheight="0" 
-                        src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86"
-                        style="width: 100%; height: 86px; border: none; display: block;">
+                        src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86">
                 </iframe>
             </aside>
 
         </div>
     </div>
 
-    <!-- Newsletter -->
+    <!-- Newsletter 增加顶部分界线 -->
     <section class="newsletter-section container">
         <div class="newsletter-card">
             <h2 class="newsletter-title">订阅我的 newsletter</h2>
