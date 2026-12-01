@@ -24,7 +24,7 @@
 
     <!-- ================= 强力覆盖 ================= -->
     <style>
-        /* 1. 全局暴力重置：干掉光感、阴影、圆角和深色 */
+        /* 1. 全局暴力重置 */
         * {
             box-shadow: none !important;
             backdrop-filter: none !important;
@@ -32,13 +32,22 @@
             border-radius: 0 !important;
             box-sizing: border-box;
         }
+        /* 针对 Newsletter 解除部分重置，恢复圆角 */
+        .newsletter-card, .newsletter-input, .newsletter-button {
+            border-radius: revert !important;
+            border-radius: 30px !important;
+        }
+        .newsletter-card {
+            border-radius: 24px !important;
+        }
+
         body, html {
             background-color: #ffffff !important;
             color: #1a1a1a !important;
             margin: 0; padding: 0;
         }
 
-        /* 2. 导航栏强制变白 */
+        /* 2. 导航栏 */
         header {
             background-color: #ffffff !important;
             border-bottom: 1px solid #eaeaea !important;
@@ -52,121 +61,92 @@
         .header-search input { border: 1px solid #ccc !important; border-right: none !important; padding: 0 12px; height: 100%; outline: none; width: 200px; color: #333 !important; background: #fff !important; }
         .header-search button { background: #f5f5f5 !important; border: 1px solid #ccc !important; height: 100%; padding: 0 12px; cursor: pointer; }
 
-        /* 3. Banner 不拉伸 */
+        /* 3. Banner */
         .hero-banner { width: 100%; margin-top: 70px; background: #f5f5f5; display: block; }
         .hero-banner img { width: 100% !important; height: auto !important; display: block; }
 
         /* 4. 页面主体分栏 */
-        .page-wrapper { max-width: 1200px; margin: 0 auto; padding: 40px 20px 60px 20px; }
-        .main-grid { display: grid !important; grid-template-columns: 1fr 300px; gap: 50px; align-items: start; }
-
-        /* =========================================================
-           5. 左侧文章列表
-           ========================================================= */
-        .post-feed {
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 0 !important; 
-            padding: 0 !important;
+        .page-wrapper { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 40px 20px 80px 20px; /* 底部拉大间距，防遮挡 */
+        }
+        .main-grid { 
+            display: grid !important; 
+            grid-template-columns: 1fr 300px; 
+            gap: 50px; 
+            align-items: start; 
         }
 
+        /* 5. 左侧文章列表 */
+        .post-feed { display: flex !important; flex-direction: column !important; gap: 0 !important; padding: 0 !important; }
         .card-wrapper:hover { transform: none !important; }
-
-        .post-card {
-            background: transparent !important;
-            border: none !important;
-            border-bottom: 1px solid #eaeaea !important;
-            padding: 30px 0 !important;
-        }
-        .post-card:hover {
-            transform: none !important;
-            background: transparent !important;
-            box-shadow: none !important;
-        }
-
-        .post-card a {
-            display: grid !important;
-            grid-template-columns: 1fr 160px !important;
-            grid-template-areas: 
-                "content media"
-                "footer media" !important;
-            gap: 0 30px !important;
-            align-items: start !important;
-            text-decoration: none !important;
-        }
-
+        .post-card { background: transparent !important; border: none !important; border-bottom: 1px solid #eaeaea !important; padding: 30px 0 !important; }
+        .post-card:hover { transform: none !important; background: transparent !important; box-shadow: none !important; }
+        .post-card a { display: grid !important; grid-template-columns: 1fr 160px !important; grid-template-areas: "content media" "footer media" !important; gap: 0 30px !important; align-items: start !important; text-decoration: none !important; }
         .post-content { grid-area: content !important; padding: 0 !important; }
         .post-media { grid-area: media !important; margin: 0 !important; }
-        .post-footer { 
-            grid-area: footer !important; 
-            border: none !important; 
-            padding: 10px 0 0 0 !important; 
-            display: flex !important; 
-            align-items: center !important; 
-        }
-
-        .post-title {
-            font-size: 2rem !important;
-            font-weight: 800 !important;
-            color: #000 !important;
-            margin: 0 0 12px 0 !important;
-            text-shadow: none !important;
-            line-height: 1.3 !important;
-        }
-        .post-excerpt {
-            font-size: 1rem !important;
-            color: #666 !important;
-            text-shadow: none !important;
-            line-height: 1.6 !important;
-            margin-bottom: 15px !important;
-        }
-        .post-tag {
-            background: #f5f5f5 !important;
-            color: #333 !important;
-            border: none !important;
-            padding: 4px 10px !important;
-            margin-right: 8px !important;
-            margin-bottom: 10px !important;
-            display: inline-block !important;
-            font-size: 0.85rem !important;
-        }
+        .post-footer { grid-area: footer !important; border: none !important; padding: 10px 0 0 0 !important; display: flex !important; align-items: center !important; }
+        .post-title { font-size: 2rem !important; font-weight: 800 !important; color: #000 !important; margin: 0 0 12px 0 !important; text-shadow: none !important; line-height: 1.3 !important; }
+        .post-excerpt { font-size: 1rem !important; color: #666 !important; text-shadow: none !important; line-height: 1.6 !important; margin-bottom: 15px !important; }
+        .post-tag { background: #f5f5f5 !important; color: #333 !important; border: none !important; padding: 4px 10px !important; margin-right: 8px !important; margin-bottom: 10px !important; display: inline-block !important; font-size: 0.85rem !important; border-radius: 0 !important; }
         .post-more { color: #0066cc !important; font-size: 0.9rem !important; }
-
-        .post-media img {
-            width: 160px !important;
-            height: 110px !important;
-            object-fit: cover !important;
-            border: 1px solid #eaeaea !important;
-            display: block;
-        }
+        .post-media img { width: 160px !important; height: 110px !important; object-fit: cover !important; border: 1px solid #eaeaea !important; display: block; }
         .post-card:hover .post-media img { transform: none !important; }
-
-        /* 隐藏作者头像 */
         .post-author { display: none !important; }
 
-
-        /* =========================================================
-           6. 右侧侧边栏 + 纯净化轮播图
-           ========================================================= */
+        /* 6. 右侧侧边栏 */
         .right-sidebar {
-            display: flex; flex-direction: column; gap: 40px;
-            position: sticky; top: 110px; border-left: 1px solid #eaeaea;
-            padding-left: 40px; height: fit-content;
+            display: flex; flex-direction: column; gap: 30px;
+            position: sticky; top: 90px;
+            border-left: 1px solid #eaeaea;
+            padding-left: 30px; 
+            height: fit-content;
         }
-        
-        /* 只针对包裹了 div 的模块限制宽度，播放器没包 div 所以不受影响 */
         .sidebar-module { width: 100%; overflow: hidden; }
         .sidebar-module iframe { width: 100%; border: none; display: block; }
         .sidebar-module img { max-width: 100% !important; max-height: 200px !important; object-fit: cover !important; }
-
-        /* 轮播图容器 */
         .carousel-module { height: 200px; background-color: #f0f0f0; }
         .carousel-controls, .carousel-indicators, .carousel-caption { display: none !important; }
         .carousel-slide img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
-
         .div2-module { height: 120px; }
 
-        /* ================= 7. 移动端适配 ================= */
+        /* ================= 7. 兼容原版 Newsletter 并在白底显形 ================= */
+        .newsletter-section {
+            position: relative !important;
+            z-index: 99 !important;
+            background: #ffffff !important; /* 纯白背景防止视觉穿透 */
+            border-top: 1px solid #eaeaea !important;
+            margin-top: 20px !important;
+        }
+        
+        /* 覆盖你原本 CSS 里的暗色属性，适配现在的白底 */
+        .newsletter-card {
+            background: #f8f9fa !important; /* 浅灰卡片底 */
+            border: 1px solid #eaeaea !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03) !important; /* 给卡片一点点极浅的阴影 */
+        }
+        .newsletter-title { color: #1a1a1a !important; }
+        .newsletter-description { color: #555 !important; }
+        
+        .newsletter-input {
+            background: #ffffff !important;
+            border: 1px solid #ccc !important;
+            color: #333 !important;
+        }
+        .newsletter-input::placeholder { color: #999 !important; }
+        
+        .newsletter-button {
+            background: #000 !important; /* 黑色胶囊按钮 */
+            color: #fff !important;
+            border: none !important;
+        }
+        .newsletter-button:hover { background: #333 !important; }
+        
+        .newsletter-footnote { color: #888 !important; }
+        .newsletter-footnote a { color: #0066cc !important; }
+
+        /* ================= 8. 移动端适配 ================= */
         @media (max-width: 860px) {
             .main-grid { grid-template-columns: 1fr; gap: 40px; }
             .right-sidebar { position: static; border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; padding-top: 40px; }
@@ -174,10 +154,7 @@
             
             .post-card a {
                 grid-template-columns: 1fr !important;
-                grid-template-areas: 
-                    "media"
-                    "content"
-                    "footer" !important;
+                grid-template-areas: "media" "content" "footer" !important;
                 gap: 15px 0 !important;
             }
             .post-title { font-size: 1.5rem !important; }
@@ -221,7 +198,6 @@
             </div>
 
             <aside class="right-sidebar">
-                <!-- 轮播图容器 -->
                 <div class="sidebar-module carousel-module">
                     <div class="carousel-container" id="carouselContainer">
                         <div class="carousel-controls">
@@ -232,12 +208,10 @@
                     </div>
                 </div>
 
-                <!-- 每日一句 div-2 -->
                 <div class="sidebar-module div2-module">
                     <iframe src="widget/div-2.html" scrolling="no"></iframe>
                 </div>
 
-                <!-- 播放器：直接使用官方 iframe，去掉 div 包裹，固定官方高度 -->
                 <iframe class="music-iframe" frameborder="no" border="0" marginwidth="0" marginheight="0" 
                         src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86"
                         style="width: 100%; height: 86px; border: none; display: block;">
@@ -247,13 +221,24 @@
         </div>
     </div>
 
-    <section class="newsletter-section container" style="border-top: 1px solid #eaeaea; padding: 40px 20px; text-align: center;">
-        <h2 style="font-size: 1.5rem; margin-bottom: 10px; color: #000 !important;">订阅我的 newsletter</h2>
-        <p style="color: #666 !important; margin-bottom: 20px;">每周精选文章、生活感悟、旅行故事。</p>
-        <form action="https://buttondown.com/api/emails/embed-subscribe/zhr-0731" method="post" style="display: flex; justify-content: center; gap: 10px;">
-            <input type="email" name="email" placeholder="your@email.com" required style="padding: 10px; border: 1px solid #ccc; width: 250px; outline: none;">
-            <button type="submit" style="padding: 10px 20px; background: #000; color: #fff; border: none; cursor: pointer;">订阅</button>
-        </form>
+    <!-- 恢复为你原版的结构，CSS 已在上面完成浅色适配 -->
+    <section class="newsletter-section container">
+        <div class="newsletter-card">
+            <h2 class="newsletter-title">订阅我的 newsletter</h2>
+            <p class="newsletter-description">每周精选文章、生活感悟、旅行故事，直接发送到你的邮箱。随时可以退订。</p>
+            <form action="https://buttondown.com/api/emails/embed-subscribe/zhr-0731" method="post" class="embeddable-buttondown-form newsletter-form">
+                <div class="form-row">
+                    <label for="newsletter-email" class="sr-only">电子邮箱</label>
+                    <input type="email" name="email" id="newsletter-email" class="newsletter-input" placeholder="your@email.com" required>
+                    <input type="hidden" name="embed" value="1">
+                    <button type="submit" class="newsletter-button">订阅</button>
+                </div>
+                <p class="newsletter-footnote">
+                    <a href="https://buttondown.com" target="_blank">Powered by Buttondown.</a>
+                    尊重你的隐私，不发送垃圾邮件。
+                </p>
+            </form>
+        </div>
     </section>
 
     <footer style="padding: 40px 0; text-align: center; border-top: 1px solid #eaeaea; color: #666;">
@@ -261,7 +246,6 @@
         <p style="font-size: 0.8rem; margin-top: 10px;">© 2026 zhr的博客. CC BY-NC 4.0.</p>
     </footer>
 
-    <!-- ================= 原封不动引入 JS ================= -->
     <script src="js/utils.js"></script>
     <script src="js/articles.js"></script>
     <script src="js/carousel.js"></script>
