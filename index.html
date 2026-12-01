@@ -61,19 +61,17 @@
         .hero-banner { width: 100%; margin-top: 70px; background: #f5f5f5; display: block; }
         .hero-banner img { width: 100% !important; height: auto !important; display: block; }
 
-        /* 4. 页面主体分栏（去除多余的底部留白） */
+        /* 4. 页面主体分栏（恢复正常底部留白） */
         .page-wrapper { 
             max-width: 1200px; 
             margin: 0 auto; 
-            padding: 40px 20px 40px 20px; /* 只保留 40px 正常间距，底部不再强留空白 */
-            min-height: 0 !important; 
+            padding: 40px 20px 20px 20px; 
         }
         .main-grid { 
             display: grid !important; 
             grid-template-columns: 1fr 300px; 
             gap: 50px; 
             align-items: start; 
-            min-height: 0 !important;
         }
 
         /* 5. 左侧文章列表 */
@@ -94,13 +92,15 @@
         .post-card:hover .post-media img { transform: none !important; }
         .post-author { display: none !important; }
 
-        /* 6. 右侧侧边栏 */
+        /* 6. 右侧侧边栏（核心修复：直接拉大父容器长度） */
         .right-sidebar {
             display: flex; flex-direction: column; gap: 30px;
             position: sticky; top: 90px;
             border-left: 1px solid #eaeaea;
             padding-left: 30px; 
             height: fit-content;
+            /* 核心：给播放器所在的父容器底部增加留白，拉长整体容器，防止被切断 */
+            padding-bottom: 80px; 
         }
         .sidebar-module { width: 100%; overflow: hidden; }
         .sidebar-module iframe { width: 100%; border: none; display: block; }
@@ -113,8 +113,7 @@
         /* ================= 7. Newsletter 浅色适配 ================= */
         .newsletter-section {
             background: #ffffff !important;
-            padding: 20px 0 60px 0 !important; 
-            margin-top: 0 !important; /* 确保不受上方影响 */
+            padding: 30px 0 60px 0 !important; 
         }
         .newsletter-card {
             background: #f8f9fa !important; 
@@ -133,7 +132,10 @@
         /* ================= 8. 移动端适配 ================= */
         @media (max-width: 860px) {
             .main-grid { grid-template-columns: 1fr; gap: 40px; }
-            .right-sidebar { position: static; border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; padding-top: 40px; }
+            .right-sidebar { 
+                position: static; border-left: none; padding-left: 0; border-top: 1px solid #eaeaea; 
+                padding-top: 40px; padding-bottom: 20px; /* 手机端不需要那么大的底部留白 */
+            }
             .header-search { display: none; }
             
             .post-card a {
@@ -196,6 +198,7 @@
                     <iframe src="widget/div-2.html" scrolling="no"></iframe>
                 </div>
 
+                <!-- 网易云播放器 -->
                 <iframe class="music-iframe" frameborder="no" border="0" marginwidth="0" marginheight="0" 
                         src="https://music.163.com/outchain/player?type=0&id=8597656203&auto=0&height=86"
                         style="width: 100%; height: 86px; border: none; display: block;">
