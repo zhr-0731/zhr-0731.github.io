@@ -14,261 +14,214 @@
     <!-- 代码高亮 -->
     <link rel="stylesheet" href="https://zhr-0731.github.io/css/html/prism-tomorrow.min.css">
 
-    <!-- 站点样式 -->
+    <!-- 基础样式 -->
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/header.css">
     <link rel="stylesheet" href="css/footer.css">
 
-    <!-- 关于页专属样式 -->
+    <!-- 极简白底专属样式 -->
     <style>
-        :root {
-            --md-bg: rgba(15, 15, 20, 0.75);
-            --md-border: rgba(255, 255, 255, 0.1);
-            --md-text: rgba(255, 255, 255, 0.92);
-            --md-muted: rgba(255, 255, 255, 0.6);
-            --md-accent: #6ea8fe;
-            --md-code-bg: rgba(255, 255, 255, 0.08);
-            --md-inline-code: rgba(255, 255, 255, 0.12);
-        }
-
-        /* 主容器：改为 Grid 左右两栏布局 */
-        .about-layout {
-            max-width: 1150px;
-            margin: 0 auto;
-            padding: 90px 20px 60px 20px;
+        /* ================= 1. 全局暴力重置 ================= */
+        * {
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-radius: 0 !important;
             box-sizing: border-box;
-            display: grid;
-            grid-template-columns: 320px 1fr;
-            gap: 24px;
-            align-items: start; /* 确保左栏不会被强行拉伸至与右栏等高 */
+        }
+        body, html {
+            background-color: #ffffff !important;
+            color: #1a1a1a !important;
+            margin: 0; padding: 0;
         }
 
-        /* 左侧：简介栏（支持滚动时吸附） */
+        /* ================= 2. 强制导航栏白底 ================= */
+        header {
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #eaeaea !important;
+            position: fixed !important;
+            top: 0; left: 0; width: 100%; height: 70px; z-index: 9999;
+        }
+        header * { color: #1a1a1a !important; }
+        header .container { height: 100%; display: flex; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        .header-search { margin-left: auto; display: flex; align-items: center; height: 36px; }
+        .header-search input { border: 1px solid #ccc !important; border-right: none !important; padding: 0 12px; height: 100%; outline: none; width: 200px; color: #333 !important; background: #fff !important; }
+        .header-search button { background: #f5f5f5 !important; border: 1px solid #ccc !important; height: 100%; padding: 0 12px; cursor: pointer; }
+
+        /* ================= 3. 页面布局：左简介，右内容 ================= */
+        .about-layout {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 110px 20px 80px 20px; /* 顶部留出导航高度 */
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 50px;
+            align-items: start;
+        }
+
+        /* 左侧：简介（悬浮吸附） */
         .about-sidebar {
             position: sticky;
-            top: 90px; /* 距离顶部导航栏的下方，可根据实际导航高度微调 */
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
+            top: 90px;
         }
 
-        /* 右侧：主内容区 */
+        /* 右侧：主内容 */
         .about-main {
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 40px;
         }
 
-        /* 卡片：与首页 window-box 一致的毛玻璃质感 */
+        /* ================= 4. 扁平化卡片与标题 ================= */
         .md-card {
-            position: relative;
-            background: var(--md-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--md-border);
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
-            color: var(--md-text);
+            background: transparent !important; /* 取消背景 */
+            border: none !important;
+            border-bottom: 1px solid #eaeaea !important; /* 只用底部横线分割 */
+            padding-bottom: 40px;
+        }
+        .md-card:last-child {
+            border-bottom: none !important;
         }
 
-        /* 卡片顶部的文件标识 */
         .md-card-label {
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 12px 24px;
-            font-size: 0.78rem;
-            letter-spacing: 0.06em;
+            font-size: 0.85rem;
+            font-weight: bold;
+            letter-spacing: 0.05em;
             text-transform: uppercase;
-            color: var(--md-muted);
-            border-bottom: 1px solid var(--md-border);
-            background: rgba(255, 255, 255, 0.02);
+            color: #666 !important;
+            margin-bottom: 20px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         }
-
+        /* 去掉之前的蓝点，改成黑色方块 */
         .md-card-label::before {
             content: "";
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--md-accent);
-            box-shadow: 0 0 8px var(--md-accent);
+            width: 6px;
+            height: 6px;
+            background: #000;
             flex-shrink: 0;
         }
 
+        /* ================= 5. Markdown 内容排版 ================= */
         .md-body {
-            padding: 8px 28px 28px 28px;
-            line-height: 1.75;
-            font-size: 0.97rem;
+            line-height: 1.8;
+            font-size: 1rem;
             word-wrap: break-word;
-            overflow-wrap: break-word;
         }
 
-        /* ---------- Markdown 渲染样式 ---------- */
         .md-body > :first-child { margin-top: 0; }
         .md-body > :last-child { margin-bottom: 0; }
 
-        .md-body h1,
-        .md-body h2,
-        .md-body h3,
-        .md-body h4,
-        .md-body h5,
-        .md-body h6 {
-            line-height: 1.3;
-            font-weight: 600;
-            color: #fff;
-            margin: 2rem 0 0.9rem;
+        /* 标题强制变黑 */
+        .md-body h1, .md-body h2, .md-body h3, 
+        .md-body h4, .md-body h5, .md-body h6 {
+            line-height: 1.4;
+            font-weight: 700;
+            color: #000 !important;
+            margin: 2rem 0 1rem;
         }
+        .md-body h1 { font-size: 1.8rem; border-bottom: 1px solid #eaeaea; padding-bottom: 10px; }
+        .md-body h2 { font-size: 1.5rem; }
+        .md-body h3 { font-size: 1.25rem; }
 
-        .md-body h1 {
-            font-size: 1.75rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid var(--md-border);
-        }
-        .md-body h2 {
-            font-size: 1.38rem;
-            padding-bottom: 0.4rem;
-            border-bottom: 1px solid var(--md-border);
-        }
-        .md-body h3 { font-size: 1.15rem; }
-        .md-body h4 { font-size: 1rem; }
-        .md-body h5,
-        .md-body h6 { font-size: 0.92rem; color: var(--md-muted); }
-
-        .md-body p { margin: 0.9rem 0; }
-
+        .md-body p { margin: 1rem 0; color: #333 !important; }
+        
         .md-body a {
-            color: var(--md-accent);
+            color: #0066cc !important;
             text-decoration: none;
             border-bottom: 1px solid transparent;
-            transition: border-color 0.15s ease, color 0.15s ease;
         }
-        .md-body a:hover {
-            border-bottom-color: currentColor;
-        }
+        .md-body a:hover { border-bottom-color: #0066cc; }
 
-        .md-body strong { color: #fff; font-weight: 600; }
+        .md-body strong { color: #000 !important; font-weight: bold; }
 
-        .md-body ul,
-        .md-body ol {
-            padding-left: 1.5rem;
-            margin: 0.9rem 0;
-        }
-        .md-body li { margin: 0.35rem 0; }
-        .md-body li > ul,
-        .md-body li > ol { margin: 0.3rem 0; }
-
-        .md-body input[type="checkbox"] {
-            margin-right: 0.5rem;
-            accent-color: var(--md-accent);
-        }
+        .md-body ul, .md-body ol { padding-left: 1.5rem; margin: 1rem 0; color: #333 !important; }
+        .md-body li { margin: 0.5rem 0; }
 
         .md-body blockquote {
-            margin: 1.1rem 0;
-            padding: 0.4rem 1rem;
-            border-left: 3px solid var(--md-accent);
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 0 8px 8px 0;
-            color: var(--md-muted);
+            margin: 1.5rem 0;
+            padding: 10px 15px;
+            border-left: 3px solid #000;
+            background: #f9f9f9;
+            color: #555 !important;
         }
-        .md-body blockquote > :first-child { margin-top: 0; }
-        .md-body blockquote > :last-child { margin-bottom: 0; }
 
+        /* 代码块白底黑字 */
         .md-body code {
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 0.87em;
-            background: var(--md-inline-code);
-            padding: 0.15em 0.42em;
-            border-radius: 5px;
+            font-size: 0.9em;
+            background: #f0f0f0;
+            color: #d32f2f;
+            padding: 2px 6px;
         }
 
         .md-body pre {
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--md-border);
-            border-radius: 10px;
-            padding: 1rem 1.1rem;
+            background: #f5f5f5 !important;
+            border: 1px solid #eaeaea !important;
+            padding: 15px;
             overflow-x: auto;
-            margin: 1.1rem 0;
-            line-height: 1.55;
+            margin: 1.5rem 0;
         }
         .md-body pre code {
-            background: none;
+            background: none !important;
+            color: #333 !important;
             padding: 0;
-            font-size: 0.86rem;
-            border-radius: 0;
         }
 
         .md-body img {
             max-width: 100%;
             height: auto;
-            border-radius: 10px;
             display: block;
-            margin: 1.1rem 0;
+            margin: 1.5rem 0;
+            border: 1px solid #eaeaea;
         }
 
         .md-body hr {
             border: none;
-            border-top: 1px solid var(--md-border);
+            border-top: 1px solid #eaeaea;
             margin: 2rem 0;
         }
 
+        /* 表格 */
         .md-body table {
             width: 100%;
             border-collapse: collapse;
-            margin: 1.1rem 0;
-            font-size: 0.92rem;
+            margin: 1.5rem 0;
+            font-size: 0.95rem;
             display: block;
             overflow-x: auto;
         }
-        .md-body th,
-        .md-body td {
-            border: 1px solid var(--md-border);
-            padding: 0.55rem 0.8rem;
+        .md-body th, .md-body td {
+            border: 1px solid #eaeaea;
+            padding: 10px 15px;
             text-align: left;
         }
         .md-body th {
-            background: rgba(255, 255, 255, 0.05);
-            color: #fff;
-            font-weight: 600;
+            background: #f9f9f9;
+            color: #000 !important;
+            font-weight: bold;
         }
 
-        /* 加载 / 错误 / 无数据状态 */
+        /* 状态文字 */
         .md-state {
-            padding: 40px 28px;
-            text-align: center;
-            color: var(--md-muted);
-            font-size: 0.92rem;
+            padding: 20px 0;
+            color: #999 !important;
+            font-size: 0.95rem;
         }
-        .md-state.md-error { color: #ff8b8b; }
+        .md-state.md-error { color: #e53e3e !important; }
 
-        .md-loading-dots::after {
-            content: "";
-            animation: mdDots 1.4s steps(4, end) infinite;
-        }
-        @keyframes mdDots {
-            0%   { content: ""; }
-            25%  { content: "."; }
-            50%  { content: ".."; }
-            75%  { content: "..."; }
-            100% { content: ""; }
-        }
-
-        /* 响应式：移动端变为单列上下堆叠 */
-        @media (max-width: 900px) {
+        /* ================= 6. 移动端适配 ================= */
+        @media (max-width: 860px) {
             .about-layout {
                 grid-template-columns: 1fr;
-                padding: 130px 14px 40px 14px;
-                gap: 18px;
+                padding-top: 100px;
+                gap: 40px;
             }
-            .about-sidebar {
-                position: static; /* 移动端取消吸附 */
-            }
-            .md-body {
-                padding: 6px 18px 22px 18px;
-                font-size: 0.93rem;
-            }
-            .md-card-label { padding: 10px 18px; }
+            .about-sidebar { position: static; }
+            .md-body h1 { font-size: 1.5rem; }
         }
     </style>
 </head>
@@ -276,15 +229,15 @@
     <!-- 导航栏 -->
     <header>
         <div class="container">
-            <div class="header-inner">
-                <div class="logo">
-                    <img src="https://s41.ax1x.com/2025/12/06/pZmaGuR.png" alt="zhr">
-                    <span class="logo-text">zhr的博客</span>
+            <div class="header-inner" style="display: flex; align-items: center; width: 100%;">
+                <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+                    <img src="https://s41.ax1x.com/2025/12/06/pZmaGuR.png" alt="zhr" style="height: 40px;">
+                    <span class="logo-text" style="font-weight: bold; font-size: 1.2rem;">zhr的博客</span>
                 </div>
-                <nav>
-                    <ul>
-                        <li><a href="index.html">文章|Article</a></li>
-                        <li><a href="about.html" aria-current="page">关于|About</a></li>
+                <nav style="margin-left: 30px;">
+                    <ul style="display: flex; gap: 20px; list-style: none; padding: 0; margin: 0;">
+                        <li><a href="index.html" style="text-decoration: none; font-weight: 500;">文章|Article</a></li>
+                        <li><a href="about.html" style="text-decoration: none; color: #666 !important;">关于|About</a></li>
                     </ul>
                 </nav>
                 <div class="header-search">
@@ -295,7 +248,7 @@
         </div>
     </header>
 
-    <!-- 关于内容（左右分栏） -->
+    <!-- 关于内容 -->
     <main class="about-layout">
 
         <!-- 左侧：简介 -->
@@ -303,7 +256,6 @@
             <article class="md-card">
                 <div class="md-card-label">简介 / Intro</div>
                 <div class="md-body" id="intro-content">
-                    <!-- 初始状态显示无简介，如果存在 intro.md 则会被脚本覆盖 -->
                     <div class="md-state">无简介</div>
                 </div>
             </article>
@@ -311,19 +263,17 @@
 
         <!-- 右侧：README 和 LICENSE -->
         <div class="about-main">
-            <!-- README.md -->
             <article class="md-card">
                 <div class="md-card-label">README.md</div>
                 <div class="md-body" id="readme-content">
-                    <div class="md-state">正在加载 README<span class="md-loading-dots"></span></div>
+                    <div class="md-state">正在加载 README...</div>
                 </div>
             </article>
 
-            <!-- LICENSE.md -->
             <article class="md-card">
                 <div class="md-card-label">LICENSE.md</div>
                 <div class="md-body" id="license-content">
-                    <div class="md-state">正在加载 LICENSE<span class="md-loading-dots"></span></div>
+                    <div class="md-state">正在加载 LICENSE...</div>
                 </div>
             </article>
         </div>
@@ -331,46 +281,15 @@
     </main>
 
     <!-- 页脚 -->
-    <footer>
-        <div class="container">
-            <div class="footer-inner">
-                <nav class="footer-nav">
-                    <ul>
-                        <li><a href="https://github.com/zhr-0731" target="_blank">GitHub</a></li>
-                    </ul>
-                </nav>
-                <div class="powered-by">基于 GitHub Pages</div>
-                <a href="https://zhr-0731.github.io/rss.xml" target="_blank" class="rss-subscribe" rel="noopener noreferrer">
-                    <span class="rss-icon">📡</span> RSS 订阅
-                </a>
-            </div>
-
-            <!-- 许可证信息 -->
-            <div class="footer-license" xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
-                <p class="license-line">
-                    <a property="dct:title" rel="cc:attributionURL" href="https://zhr-0731.github.io" target="_blank" rel="noopener noreferrer">zhr的博客</a>
-                    © 2026 by
-                    <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://zhr-0731.github.io" target="_blank" rel="noopener noreferrer">zhr-0731</a>
-                    is licensed under
-                    <a rel="license" class="license-link"
-                       href="https://creativecommons.org/licenses/by-nc/4.0/"
-                       target="_blank" rel="noopener noreferrer"
-                       title="Creative Commons Attribution-NonCommercial 4.0 International">CC BY-NC 4.0</a><a class="license-icons"
-                       href="https://creativecommons.org/licenses/by-nc/4.0/"
-                       target="_blank" rel="noopener noreferrer"
-                       aria-label="Creative Commons BY-NC 4.0"><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="BY"><img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="NC"></a>
-                </p>
-                <p class="license-note">作者依法保留保护作品完整权，被许可人不得以歪曲、篡改或其他方式改变作者原意。</p>
-                <p class="license-note">本许可不适用于本博客中引用的第三方图片、视频等素材。</p>
-            </div>
-        </div>
+    <footer style="padding: 40px 0; text-align: center; border-top: 1px solid #eaeaea; color: #666;">
+        <p>基于 GitHub Pages · <a href="https://github.com/zhr-0731" target="_blank" style="color: #0066cc; text-decoration: none;">GitHub</a></p>
+        <p style="font-size: 0.8rem; margin-top: 10px;">© 2026 zhr的博客. CC BY-NC 4.0.</p>
     </footer>
 
     <!-- ================= 外部 JS 引用 ================= -->
-    <script src="/js/weather-background.js"></script>
+    <!-- 移除了 weather-background.js 和 theme.js -->
     <script src="js/utils.js"></script>
     <script src="js/search.js"></script>
-    <script src="/js/theme.js"></script>
 
     <!-- Marked.js：Markdown 渲染 -->
     <script src="https://cdn.bootcdn.net/ajax/libs/marked/18.1.1/lib/marked.umd.min.js"></script>
@@ -403,7 +322,6 @@
             breaks: false
         });
 
-        /* 外链统一在新标签页打开 */
         function enhanceLinks(root) {
             root.querySelectorAll('a[href]').forEach(function (a) {
                 var href = a.getAttribute('href') || '';
@@ -420,7 +338,6 @@
             });
         }
 
-        /* 为标题生成锚点 id */
         function addHeadingIds(root) {
             var used = Object.create(null);
             root.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(function (h) {
@@ -439,7 +356,6 @@
             });
         }
 
-        /* 图片懒加载 */
         function enhanceImages(root) {
             root.querySelectorAll('img').forEach(function (img) {
                 img.loading = 'lazy';
@@ -463,16 +379,15 @@
                 enhanceLinks(el);
                 enhanceImages(el);
             } catch (err) {
-                // 如果是可选的简介文件加载失败，直接显示“无简介”
                 if (item.optional) {
                     el.innerHTML = '<div class="md-state">无简介</div>';
                     return;
                 }
-                
+
                 el.innerHTML =
                     '<div class="md-state md-error">' +
                     '无法加载 ' + item.label + '：' + err.message + '<br>' +
-                    '<span style="opacity:.7;font-size:.86em">请确认文件位于站点根目录，并通过 HTTP 服务访问本页面（file:// 协议下 fetch 会被浏览器拦截）。</span>' +
+                    '<span style="opacity:.7;font-size:.86em">请确认文件位于站点根目录，并通过 HTTP 服务访问本页面。</span>' +
                     '</div>';
             }
         }
