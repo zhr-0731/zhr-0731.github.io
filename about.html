@@ -43,7 +43,6 @@
             top: 0; left: 0; width: 100%; height: 70px; z-index: 9999;
         }
         
-        /* 干掉 header 里所有 a 标签的默认下划线、边框和访问后颜色 */
         header a,
         header a:link,
         header a:visited,
@@ -54,16 +53,14 @@
             border-bottom: none !important;
             outline: none !important;
             box-shadow: none !important;
-            color: #555 !important; /* 默认字体颜色设为深灰 */
+            color: #555 !important;
         }
 
-        /* 强制当前激活的页面（带 aria-current="page" 的链接）变成纯黑加粗 */
         header a[aria-current="page"] {
             color: #000000 !important;
             font-weight: 800 !important;
         }
 
-        /* 悬停时稍微加深 */
         header a:hover {
             color: #000000 !important;
         }
@@ -123,7 +120,6 @@
         .md-body > :first-child { margin-top: 0; }
         .md-body > :last-child { margin-bottom: 0; }
 
-        /* 强制所有文本变黑 */
         .md-body h1, .md-body h2, .md-body h3, 
         .md-body h4, .md-body h5, .md-body h6,
         .md-body p, .md-body li, .md-body span {
@@ -138,7 +134,6 @@
         .md-body a { color: #0066cc !important; text-decoration: none; border-bottom: 1px solid transparent; }
         .md-body a:hover { border-bottom-color: #0066cc; }
 
-        /* 图片强制显示 */
         .md-body img {
             max-width: 100%; height: auto; display: block;
             margin: 1.5rem 0; border: 1px solid #eaeaea;
@@ -193,7 +188,6 @@
                 <nav style="margin-left: 30px;">
                     <ul style="display: flex; gap: 20px; list-style: none; padding: 0; margin: 0;">
                         <li><a href="index.html">文章|Article</a></li>
-                        <!-- 这里加上了 aria-current="page" 属性，供 CSS 精准高亮 -->
                         <li><a href="about.html" aria-current="page">关于|About</a></li>
                     </ul>
                 </nav>
@@ -252,8 +246,10 @@
     <script src="js/utils.js"></script>
     <script src="js/search.js"></script>
 
-    <!-- Marked.js：Markdown 渲染 -->
-    <script src="https://cdn.bootcdn.net/ajax/libs/marked/18.1.1/lib/marked.umd.min.js"></script>
+    <!-- 1. 本地化官方 Tarball 提取的库 -->
+    <script src="js/about/marked.min.js"></script>
+    <script src="js/about/purify.min.js"></script>
+    
     <script>
     (function () {
         'use strict';
@@ -264,6 +260,7 @@
             { url: 'LICENSE.md', targetId: 'license-content', label: 'LICENSE.md', optional: false }
         ];
 
+        // 检查依赖是否加载成功
         if (typeof marked === 'undefined') {
             SOURCES.forEach(function (s) {
                 var el = document.getElementById(s.targetId);
@@ -279,6 +276,19 @@
         }
 
         marked.setOptions({ gfm: true, breaks: false });
+
+        // 2. 安全净化函数（必须存在）
+        function renderMarkdown(text) {
+            var html = marked.parse(text);
+            if (window.DOMPurify) {
+                html = DOMPurify.sanitize(html, {
+                    USE_PROFILES: { html: true },
+                    FORBID_TAGS:  ['style', 'iframe', 'form', 'meta', 'link', 'base'],
+                    FORBID_ATTR:  ['srcset']
+                });
+            }
+            return html;
+        }
 
         function enhanceLinks(root) {
             root.querySelectorAll('a[href]').forEach(function (a) {
@@ -327,7 +337,9 @@
                 var text = await res.text();
                 if (!text.trim()) throw new Error('文件内容为空');
 
-                el.innerHTML = marked.parse(text);
+                // 3. 调用净化函数注入
+                el.innerHTML = renderMarkdown(text);
+                
                 addHeadingIds(el);
                 enhanceLinks(el);
                 enhanceImages(el);
