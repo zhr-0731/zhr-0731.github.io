@@ -1,0 +1,34 @@
+name: vendor-about-libs
+
+on:
+  workflow_dispatch:        # 只在手动点击时运行，避免每次 push 都触发
+
+permissions:
+  contents: write           # 需要写权限来提交下载结果
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download from official npm registry
+        run: bash scripts/download-about-libs.sh
+
+      - name: Show SRI
+        run: cat js/about/sri.txt
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/about/
+          if git diff --cached --quiet; then
+            echo "内容无变化，跳过提交"
+          else
+            git commit -m "chore(vendor): refresh marked & dompurify from official npm"
+            git push
+          fi
