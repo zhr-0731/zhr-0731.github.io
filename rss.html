@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSS 订阅 - zhr的博客</title>
+
+    <!-- 网页图标 -->
+    <link rel="icon" href="https://s41.ax1x.com/2025/12/07/pZnSiid.png" type="image/png">
+    <link rel="shortcut icon" href="https://s41.ax1x.com/2025/12/07/pZnSiid.png" type="image/png">
+    <link rel="apple-touch-icon" href="https://s41.ax1x.com/2025/12/07/pZnSiid.png">
+
+    <style>
+        /* ================= 1. 全局暴力重置 ================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-radius: 0 !important;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #1a1a1a;
+            background-color: #ffffff !important;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: #0066cc;
+            transition: opacity 0.2s;
+        }
+        a:hover { opacity: 0.7; }
+
+        img { max-width: 100%; display: block; }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px 60px 20px;
+        }
+
+        /* ================= 2. 顶部固定导航 ================= */
+        .site-header {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 70px;
+            background: #ffffff;
+            border-bottom: 1px solid #eaeaea;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+        }
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; border-radius: 50% !important; }
+        .logo-text { font-weight: bold; font-size: 1.2rem; color: #000; }
+
+        .site-nav { margin-left: 30px; }
+        .site-nav ul { display: flex; gap: 20px; list-style: none; }
+        .site-nav a { font-weight: 500; font-size: 0.95rem; color: #555; }
+        .site-nav a.active { color: #000; font-weight: bold; }
+
+        /* ================= 3. 顶部 Banner ================= */
+        .hero-banner {
+            width: 100%;
+            margin-top: 70px; /* 避开固定导航 */
+            background: #f5f5f5;
+        }
+        .hero-banner img {
+            width: 100% !important;
+            height: auto !important;
+            display: block;
+        }
+
+        /* ================= 4. 订阅源列表 ================= */
+        .source-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .source-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .source-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #000;
+        }
+
+        /* 输入框与复制按钮 */
+        .copy-group {
+            display: flex;
+            height: 44px;
+        }
+
+        .copy-input {
+            flex: 1;
+            border: 1px solid #ccc;
+            border-right: none;
+            padding: 0 15px;
+            font-size: 0.95rem;
+            color: #333;
+            background: #fafafa;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .copy-btn {
+            background: #000;
+            color: #fff;
+            border: 1px solid #000;
+            padding: 0 20px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .copy-btn:hover { background: #333; }
+        .copy-btn.copied {
+            background: #f5f5f5;
+            color: #333;
+            border-color: #ccc;
+        }
+
+        /* ================= 5. 底部备注区域 ================= */
+        .footer-note {
+            border-top: 1px solid #eaeaea;
+            padding-top: 40px;
+        }
+        
+        .guide-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 15px;
+        }
+
+        .guide-list {
+            padding-left: 20px;
+            margin-bottom: 20px;
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        .guide-list li {
+            margin-bottom: 8px;
+        }
+
+        .guide-list strong {
+            color: #000;
+        }
+
+        .guide-desc {
+            color: #888;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 3px solid #000;
+        }
+
+        /* ================= 6. 响应式 ================= */
+        @media (max-width: 768px) {
+            .site-nav { display: none; }
+            .copy-group { flex-direction: column; height: auto; }
+            .copy-input { border-right: 1px solid #ccc; border-bottom: none; height: 44px; }
+            .copy-btn { height: 44px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部固定导航 -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo">
+                <a href="index.html" style="display: flex; align-items: center; gap: 10px;">
+                    <img src="https://s41.ax1x.com/2025/12/06/pZmaGuR.png" alt="zhr">
+                    <span class="logo-text">zhr的博客</span>
+                </a>
+            </div>
+            <nav class="site-nav">
+                <ul>
+                    <li><a href="index.html">文章|Article</a></li>
+                    <li><a href="about.html">关于|About</a></li>
+                    <li><a href="rss.html" class="active">订阅|RSS</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 顶部 Banner -->
+    <div class="hero-banner">
+        <img src="https://s41.ax1x.com/2026/11/30/pnjX5dO.jpg" alt="Banner">
+    </div>
+
+    <main class="container">
+        
+        <!-- 订阅源链接列表 -->
+        <div class="source-list">
+            
+            <!-- 1. 正式RSS -->
+            <div class="source-item">
+                <div class="source-title">1. 正式RSS</div>
+                <div class="copy-group">
+                    <input type="text" id="url-blog" class="copy-input" value="https://zhr-0731.github.io/rss.xml" readonly>
+                    <button class="copy-btn" onclick="copyToClipboard('url-blog', this)">复制链接</button>
+                </div>
+            </div>
+
+            <!-- 2. 备用RSS1 -->
+            <div class="source-item">
+                <div class="source-title">2. 备用RSS1</div>
+                <div class="copy-group">
+                    <input type="text" id="url-newsletter" class="copy-input" value="https://buttondown.com/zhr-0731/subscribers/9a3f016f-93a7-4c38-8497-67ca023ed964/rss" readonly>
+                    <button class="copy-btn" onclick="copyToClipboard('url-newsletter', this)">复制链接</button>
+                </div>
+            </div>
+
+            <!-- 3. 备用RSS2 -->
+            <div class="source-item">
+                <div class="source-title">3. 备用RSS2</div>
+                <div class="copy-group">
+                    <input type="text" id="url-mirror" class="copy-input" value="https://raw.gitcode.com/zhr-0731/zhr-0731.github.io/raw/main/rss.xml" readonly>
+                    <button class="copy-btn" onclick="copyToClipboard('url-mirror', this)">复制链接</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 底部备注 -->
+        <div class="footer-note">
+            <h3 class="guide-title">如何使用 RSS？</h3>
+            <ol class="guide-list">
+                <li><strong>获取链接：</strong>点击上方对应卡片的“复制链接”按钮。</li>
+                <li><strong>打开阅读器：</strong>如果你还没有 RSS 阅读器，推荐使用 <a href="https://feedly.com" target="_blank">Feedly</a>、<a href="https://www.inoreader.com" target="_blank">Inoreader</a> 或客户端如 <a href="https://netnewswire.com/" target="_blank">NetNewsWire</a>、<a href="https://reederapp.com/" target="_blank">Reeder</a>。</li>
+                <li><strong>粘贴订阅：</strong>在阅读器中找到“添加订阅”或“添加源”的按钮，将刚刚复制的链接粘贴进去，确认即可。</li>
+            </ol>
+            
+            <p class="guide-desc">
+                RSS（Really Simple Syndication）是一种网页内容聚合格式。它没有算法推荐，没有广告，只按时间顺序为你呈现你真正关注的作者的最新动态。
+            </p>
+        </div>
+
+    </main>
+
+    <script>
+        function copyToClipboard(elementId, btnElement) {
+            const input = document.getElementById(elementId);
+            
+            input.select();
+            input.setSelectionRange(0, 99999);
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(input.value).then(() => {
+                    showSuccess(btnElement);
+                }).catch(err => {
+                    document.execCommand('copy');
+                    showSuccess(btnElement);
+                });
+            } else {
+                document.execCommand('copy');
+                showSuccess(btnElement);
+            }
+        }
+
+        function showSuccess(btn) {
+            const originalText = btn.textContent;
+            btn.textContent = '已复制';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.remove('copied');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
