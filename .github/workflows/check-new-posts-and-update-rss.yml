@@ -25,7 +25,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}、
+          persist-credentials:false
 
       # 2. 设置 Python 环境
       - name: Set up Python
