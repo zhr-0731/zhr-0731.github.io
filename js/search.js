@@ -19,7 +19,7 @@ window.BlogSearch = (function () {
     return { init };
 })();
 
-// ✅ 新增：页面加载完成后自动运行，不用再单独调用
-document.addEventListener('DOMContentLoaded', function() {
+// ✅ 新增这段：只要页面上加载了 search.js，页面一加载完就自动初始化搜索
+document.addEventListener('DOMContentLoaded', function () {
     window.BlogSearch.init();
 });
