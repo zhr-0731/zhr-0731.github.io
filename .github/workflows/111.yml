@@ -1,4 +1,4 @@
-name: Refactor Post Assets to new-style-test
+name: Add Search Function to Posts
 
 on:
   workflow_dispatch: # 允许手动点击运行
@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 jobs:
-  refactor:
+  add-search:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -15,14 +15,14 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Create and switch to new-style-test branch
+      - name: Create and switch to new branch
         run: |
-          # 使用 -B 强制创建/覆盖该分支，防止因分支已存在而报错
-          git checkout -B new-style-test
+          # 创建/覆盖新分支
+          git checkout -B add-search-to-posts
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
 
-      - name: Batch modify HTML files in post/
+      - name: Modify post HTML files
         run: |
           python3 - << 'EOF'
           import os
@@ -30,54 +30,46 @@ jobs:
           import glob
 
           if not os.path.exists('post'):
-              print("⚠️ 未找到 post 文件夹，脚本退出。")
+              print("⚠️ 未找到 post 文件夹")
               exit(0)
 
-          # 遍历 post 文件夹下所有的 html 文件
           for file_path in glob.glob('post/*.html'):
               with open(file_path, 'r', encoding='utf-8') as f:
                   html = f.read()
-                  
-              # ================= 1. 替换 CSS =================
-              # 删除现有的外链 CSS 引用
-              html = re.sub(r'<link[^>]*rel=["\']stylesheet["\'][^>]*>', '', html, flags=re.IGNORECASE)
-              # 删除所有的内联 <style> 标签
-              html = re.sub(r'<style[^>]*>.*?</style>', '', html, flags=re.DOTALL|re.IGNORECASE)
+
+              # 1. 替换现有的 header-actions 或孤立的 search-btn 为完整的搜索框
+              # 优先匹配整个 div.header-actions 块
+              pattern1 = r'<div class="header-actions">.*?</div>'
+              replacement = '''<div class="header-search">
+                          <input type="text" id="searchQuery" placeholder="搜索文章..." autocomplete="off">
+                          <button id="searchSubmitBtn">🔍</button>
+                      </div>'''
               
-              # 插入新的 Universal CSS 到 </head> 前 (使用 ../ 跳出 post 目录)
-              new_css = '    <link rel="stylesheet" href="../css/post/universal.css">\n</head>'
-              html = re.sub(r'</head>', new_css, html, flags=re.IGNORECASE)
-              
-              # ================= 2. 替换 JS =================
-              # 删除所有原本的外部 music.js 引用
-              html = re.sub(r'<script[^>]*src=["\'][^"\']*music\.js["\'][^>]*>\s*</script>', '', html, flags=re.IGNORECASE)
-              
-              # 删除旧的内联音乐播放脚本（包含 backgroundMusic 的 script 块）
-              def remove_music_script(match):
-                  content = match.group(1)
-                  if 'backgroundMusic' in content or 'playPauseBtnCompact' in content:
-                      return '' # 返回空，即删除
-                  return match.group(0) # 保留其他脚本
-                  
-              html = re.sub(r'<script[^>]*>(.*?)</script>', remove_music_script, html, flags=re.DOTALL|re.IGNORECASE)
-              
-              # 插入新的 music.js 到 </body> 前 (严格使用 js/post/music.js)
-              new_js = '    <script src="../js/post/music.js"></script>\n</body>'
-              html = re.sub(r'</body>', new_js, html, flags=re.IGNORECASE)
-              
+              if re.search(pattern1, html, flags=re.DOTALL):
+                  html = re.sub(pattern1, replacement, html, flags=re.DOTALL)
+              else:
+                  # 兜底：如果没有外层 div，直接把孤立的按钮替换掉
+                  html = re.sub(r'<button class="search-btn">.*?</button>', replacement, html)
+
+              # 2. 删除所有原本的 search.js 引用，防止重复
+              html = re.sub(r'<script[^>]*src=["\'][^"\']*search\.js["\'][^>]*>\s*</script>', '', html, flags=re.IGNORECASE)
+
+              # 3. 确保引入 ../js/search.js
+              if '<script src="../js/search.js"></script>' not in html:
+                  html = html.replace('</body>', '    <script src="../js/search.js"></script>\n</body>')
+
               with open(file_path, 'w', encoding='utf-8') as f:
                   f.write(html)
-              print(f"✅ 已处理: {file_path}")
+              print(f"✅ 已添加搜索框和脚本: {file_path}")
           EOF
 
       - name: Commit and push changes
         run: |
           git add post/
           if git diff --cached --quiet; then
-            echo "没有文件发生变化，跳过提交"
+            echo "没有文件发生变化"
           else
-            git commit -m "chore: refactor post assets to universal.css and js/post/music.js"
-            # 强制推送到 new-style-test 分支
-            git push -f origin new-style-test
-            echo "🚀 已推送到分支: new-style-test"
+            git commit -m "feat: add search function to all posts"
+            git push -f origin add-search-to-posts
+            echo "🚀 已推送到分支: add-search-to-posts"
           fi
