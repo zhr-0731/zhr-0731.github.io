@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-            color: #fff;
+            color: #333; /* 默认文字颜色改为深灰 */
             background: transparent;
             display: flex;
             align-items: center;
@@ -33,15 +33,15 @@
             line-height: 1.7;
             font-weight: 500;
             margin-bottom: 12px;
-            color: rgba(255,255,255,0.95);
-            text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            color: #1a1a1a; /* 纯黑，保证白底清晰 */
+            text-shadow: none; /* 移除黑色阴影 */
             word-break: break-word;
         }
         .quote-author {
             font-size: 0.85rem;
-            color: #59c090;
+            color: #666; /* 作者名改为深灰色，符合极简风 */
             font-style: italic;
-            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+            text-shadow: none; /* 移除阴影 */
         }
     </style>
 </head>
@@ -69,7 +69,7 @@
         function renderQuote(text, author) {
             quoteText.textContent = `“${text}”`;
             quoteAuthor.textContent = author ? `—— ${author}` : '';
-            
+
             // 轻微延迟触发CSS动画
             setTimeout(() => {
                 quoteBox.classList.add('show');
@@ -87,7 +87,7 @@
         async function fetchHitokoto() {
             // 接口参数：选取 d(文学) e(原创) h(影视) i(诗词) k(哲学) 分类
             const apiUrl = 'https://v1.hitokoto.cn/?c=d&c=e&c=h&c=i&c=k';
-            
+
             try {
                 // 设置 5 秒超时，防止API抽风导致长时间空白
                 const controller = new AbortController();
@@ -99,7 +99,7 @@
                 if (!response.ok) throw new Error('网络请求异常');
 
                 const data = await response.json();
-                
+
                 // 优先使用 from_who (作者) 或 from (出处) 作为署名
                 let author = '';
                 if (data.from_who && data.from) {
