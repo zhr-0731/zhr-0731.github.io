@@ -13,7 +13,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title><xsl:value-of select="rss/channel/title"/> · 订阅源</title>
 
-    <!-- 设置 Favicon（使用 RSS 中的 image/url） -->
+    <!-- 设置 Favicon -->
     <xsl:if test="rss/channel/image/url">
         <link rel="icon" href="{rss/channel/image/url}" type="image/png"/>
         <link rel="apple-touch-icon" href="{rss/channel/image/url}"/>
@@ -21,370 +21,251 @@
 
     <style>
         <![CDATA[
-        /* ===================================================
-           完全基于你的博客主页样式（精简版）
-           保留：颜色变量、字体、卡片、暗色模式、响应式
-           =================================================== */
-
-        /* ---- 变量（与你主页完全一致） ---- */
-        :root {
-            --ghost-accent-color: #59c090;
-            --text-color: #333;
-            --bg-color: #fff;
-            --light-gray: #f5f5f5;
-            --border-color: #eaeaea;
-            --font-serif: 'Noto Serif SC', 'Georgia', serif;
-            --font-sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        /* ---- 全局重置 ---- */
+        /* ================= 1. 全局暴力重置 (纯白极简) ================= */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-radius: 0 !important;
         }
+
         body {
-            font-family: var(--font-sans);
-            color: var(--text-color);
-            background-color: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #1a1a1a;
+            background-color: #ffffff !important;
             line-height: 1.6;
             padding: 40px 20px;
         }
+
         a {
             text-decoration: none;
-            color: inherit;
-            transition: color 0.3s;
+            color: #0066cc;
+            transition: opacity 0.2s;
         }
-        a:hover {
-            color: var(--ghost-accent-color);
-        }
+        a:hover { opacity: 0.7; }
+        
         img {
             max-width: 100%;
             height: auto;
+            display: block;
         }
+
         .container {
-            max-width: 920px;
+            max-width: 800px; /* 与文章详情页同宽 */
             margin: 0 auto;
         }
 
-        /* ---- 站点头部（简化版，类似你的 header 风格） ---- */
+        /* ================= 2. 站点头部 ================= */
         .site-header {
-            background: var(--bg-color);
-            padding: 30px 30px 25px;
+            background: #ffffff;
+            padding: 0 0 30px 0;
             margin-bottom: 40px;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid #eaeaea;
             display: flex;
             align-items: center;
             gap: 20px;
             flex-wrap: wrap;
         }
+
         .site-avatar {
             width: 60px;
             height: 60px;
-            border-radius: 50%;
+            border-radius: 50% !important; /* 头像保留圆形 */
             object-fit: cover;
-            border: 2px solid var(--ghost-accent-color);
+            border: 1px solid #eaeaea;
             flex-shrink: 0;
         }
+
         .site-info h1 {
-            font-size: 2rem;
-            font-family: var(--font-serif);
-            font-weight: 700;
-            color: var(--text-color);
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #000;
         }
+
         .site-info p {
             color: #666;
-            font-size: 1rem;
-            margin-top: 2px;
+            font-size: 1.05rem;
+            margin-top: 5px;
         }
-        /* 注意：这里去掉了 .rss-link 样式，因为不再使用 */
 
-        /* ---- 文章卡片（完全复用你主页的 .post-card 风格） ---- */
+        /* ================= 3. 文章列表 (极简线条分割) ================= */
         .post-item {
-            background: var(--bg-color);
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s, box-shadow 0.3s;
-            margin-bottom: 30px;
-            padding: 25px 28px;
-            border: 1px solid var(--border-color);
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #eaeaea;
+            margin-bottom: 40px;
+            padding-bottom: 40px;
         }
-        .post-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        .post-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
         }
 
         .post-title {
-            font-size: 1.5rem;
-            font-family: var(--font-serif);
+            font-size: 2rem;
+            font-weight: 800;
             line-height: 1.3;
-            margin-bottom: 8px;
+            margin-bottom: 15px;
         }
         .post-title a {
-            color: var(--text-color);
+            color: #000 !important;
         }
         .post-title a:hover {
-            color: var(--ghost-accent-color);
+            color: #0066cc !important;
         }
 
         .post-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px 20px;
-            font-size: 0.85rem;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
             color: #888;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--border-color);
-            margin-bottom: 14px;
+            margin-bottom: 20px;
         }
+        
         .post-meta .date::before { content: "📅 "; }
         .post-meta .author::before { content: "✍️ "; }
+        
         .post-meta .categories {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 8px;
         }
+        
         .category-tag {
             display: inline-block;
-            background: var(--ghost-accent-color);
-            color: #fff;
-            font-size: 0.7rem;
-            padding: 2px 12px;
-            border-radius: 12px;
+            background: #f5f5f5;
+            color: #333;
+            font-size: 0.8rem;
+            padding: 4px 12px;
             margin-right: 4px;
         }
 
+        /* 摘要 */
         .post-summary {
-            color: #666;
-            font-size: 0.95rem;
-            margin-bottom: 16px;
+            color: #555;
+            font-size: 1.05rem;
+            margin-bottom: 24px;
             padding: 12px 16px;
-            background: var(--light-gray);
-            border-radius: 6px;
-            border-left: 4px solid var(--ghost-accent-color);
+            border-left: 3px solid #000;
+            background: #f9f9f9;
         }
 
-        /* ---- 文章正文（渲染 content:encoded） ---- */
+        /* ================= 4. 文章正文排版 ================= */
         .post-content {
-            font-size: 1rem;
-            color: var(--text-color);
+            font-size: 1.1rem;
+            color: #333;
             line-height: 1.8;
             word-wrap: break-word;
-            overflow: hidden;
         }
-        .post-content figure.article-image {
-            margin: 0 0 20px 0;
-            text-align: center;
+        
+        .post-content p { margin-bottom: 20px; text-align: justify; }
+        
+        .post-content h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #000;
+            margin: 40px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eaeaea;
         }
-        .post-content figure.article-image img {
-            max-width: 100%;
-            height: auto;
-            border-radius: 8px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-            display: block;
-            margin: 0 auto;
+        
+        .post-content h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #000;
+            margin: 30px 0 15px;
         }
-        .post-content img:not(.article-image img) {
-            max-width: 100%;
-            height: auto;
-            border-radius: 6px;
-            margin: 16px 0;
-            display: block;
+
+        .post-content ul, .post-content ol {
+            padding-left: 24px;
+            margin: 20px 0;
         }
-        /* 视频容器 */
-        .post-content .video-container {
-            position: relative;
-            padding-bottom: 56.25%;
-            height: 0;
-            overflow: hidden;
-            border-radius: 8px;
+        .post-content li { margin-bottom: 8px; }
+
+        /* 引用块 */
+        .post-content blockquote {
+            border-left: 3px solid #000;
+            background: #f9f9f9;
+            padding: 15px 20px;
             margin: 24px 0;
-            background: #000;
+            color: #555;
         }
-        .post-content .video-container iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: 0;
-        }
+        .post-content blockquote p { margin: 0; }
+
         /* 代码块 */
         .post-content pre {
-            background: #1e293b;
-            color: #e2e8f0;
-            padding: 16px 20px;
-            border-radius: 8px;
+            background: #f8f9fa;
+            border: 1px solid #eaeaea;
+            padding: 16px;
             overflow-x: auto;
+            margin: 24px 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
             font-size: 0.9rem;
-            line-height: 1.6;
-            margin: 18px 0;
-            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            color: #333;
         }
         .post-content pre code {
             background: transparent;
             padding: 0;
             color: inherit;
         }
+        
+        /* 行内代码 */
         .post-content code {
-            background: var(--light-gray);
-            padding: 2px 8px;
-            border-radius: 4px;
+            background: #f0f0f0;
+            padding: 2px 6px;
             font-size: 0.9em;
-            color: var(--text-color);
-            font-family: 'JetBrains Mono', monospace;
-        }
-        /* 引用块 */
-        .post-content blockquote {
-            border-left: 4px solid var(--ghost-accent-color);
-            background: var(--light-gray);
-            padding: 14px 20px;
-            margin: 18px 0;
-            border-radius: 0 6px 6px 0;
-            color: #555;
-        }
-        .post-content blockquote p { margin: 0; }
-        /* 标题 */
-        .post-content h2 {
-            font-size: 1.5rem;
-            margin: 28px 0 12px;
-            font-weight: 600;
-            border-bottom: 2px solid var(--border-color);
-            padding-bottom: 6px;
-        }
-        .post-content h3 {
-            font-size: 1.25rem;
-            margin: 22px 0 10px;
-            font-weight: 600;
-        }
-        .post-content ul, .post-content ol {
-            padding-left: 28px;
-            margin: 12px 0;
-        }
-        .post-content li { margin-bottom: 4px; }
-        .post-content p { margin: 0 0 14px; }
-        .post-content a {
-            color: var(--ghost-accent-color);
-            border-bottom: 1px solid transparent;
-            transition: border 0.2s;
-        }
-        .post-content a:hover {
-            border-bottom-color: var(--ghost-accent-color);
-        }
-        .post-content hr {
-            border: 0;
-            border-top: 2px dashed var(--border-color);
-            margin: 28px 0;
+            color: #d32f2f;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         }
 
-        /* ---- 页脚（与你主页一致） ---- */
+        /* 图片 */
+        .post-content img {
+            margin: 24px 0;
+            border: 1px solid #eaeaea;
+        }
+
+        /* 分割线 */
+        .post-content hr {
+            border: none;
+            border-top: 1px solid #eaeaea;
+            margin: 40px 0;
+        }
+
+        /* ================= 5. 页脚 ================= */
         .site-footer {
-            background: var(--light-gray);
-            padding: 30px 20px;
-            margin-top: 40px;
-            border-top: 1px solid var(--border-color);
+            background: transparent;
+            padding: 40px 0;
+            margin-top: 60px;
+            border-top: 1px solid #eaeaea;
             text-align: center;
             color: #888;
             font-size: 0.9rem;
         }
         .site-footer a {
-            color: var(--ghost-accent-color);
+            color: #0066cc;
         }
         .site-footer a:hover {
             text-decoration: underline;
         }
 
-        /* ---- 响应式（与你主页的断点一致） ---- */
+        /* ================= 6. 响应式 ================= */
         @media (max-width: 768px) {
-            body { padding: 20px 12px; }
+            body { padding: 20px 15px; }
             .site-header {
                 flex-direction: column;
                 text-align: center;
-                padding: 20px;
+                padding-bottom: 20px;
             }
-            .site-info h1 { font-size: 1.6rem; }
-            .post-item { padding: 18px 16px; }
-            .post-title { font-size: 1.2rem; }
-        }
-        @media (max-width: 480px) {
-            .post-meta { font-size: 0.75rem; gap: 6px 12px; }
-            .post-summary { font-size: 0.9rem; }
-            .post-content { font-size: 0.95rem; }
-        }
-
-        /* ---- 暗色模式（完全复刻你的适配） ---- */
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-color: #1a1a1a;
-                --text-color: #e0e0e0;
-                --light-gray: #2a2a2a;
-                --border-color: #444;
-            }
-            body {
-                background-color: var(--bg-color);
-                color: var(--text-color);
-            }
-            .site-header {
-                background: var(--bg-color);
-                border-bottom-color: var(--border-color);
-            }
-            .site-info h1 {
-                color: #fff;
-            }
-            .site-info p {
-                color: #aaa;
-            }
-            .post-item {
-                background: #242424;
-                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-                border-color: var(--border-color);
-            }
-            .post-item:hover {
-                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-            }
-            .post-title a {
-                color: #fff;
-            }
-            .post-title a:hover {
-                color: var(--ghost-accent-color);
-            }
-            .post-meta {
-                border-bottom-color: #333;
-                color: #aaa;
-            }
-            .post-summary {
-                background: #2a2a2a;
-                color: #ccc;
-            }
-            .post-content {
-                color: #e0e0e0;
-            }
-            .post-content code {
-                background: #333;
-                color: #eee;
-            }
-            .post-content blockquote {
-                background: #2a2a2a;
-                color: #ccc;
-            }
-            .post-content h2 {
-                border-bottom-color: #444;
-            }
-            .post-content a {
-                color: var(--ghost-accent-color);
-            }
-            .site-footer {
-                background: #1f1f1f;
-                border-top-color: #333;
-                color: #888;
-            }
-            .site-footer a {
-                color: var(--ghost-accent-color);
-            }
-            .category-tag {
-                background: #3fa875;
-            }
+            .site-info h1 { font-size: 1.8rem; }
+            .post-title { font-size: 1.5rem; }
+            .post-content { font-size: 1rem; }
+            .post-summary { font-size: 0.95rem; }
         }
         ]]>
     </style>
@@ -392,7 +273,7 @@
 <body>
 <div class="container">
 
-    <!-- ===== 站点头部（显示头像，但无 RSS 订阅按钮） ===== -->
+    <!-- ===== 站点头部 ===== -->
     <header class="site-header">
         <xsl:if test="rss/channel/image/url">
             <img class="site-avatar" src="{rss/channel/image/url}" alt="博客头像"/>
@@ -400,11 +281,10 @@
         <div class="site-info">
             <h1><xsl:value-of select="rss/channel/title"/></h1>
             <p><xsl:value-of select="rss/channel/description"/></p>
-            <!-- 已移除 “订阅原始 RSS” 按钮 -->
         </div>
     </header>
 
-    <!-- ===== 遍历文章（卡片样式） ===== -->
+    <!-- ===== 遍历文章 ===== -->
     <xsl:for-each select="rss/channel/item">
         <article class="post-item">
             <h2 class="post-title">
