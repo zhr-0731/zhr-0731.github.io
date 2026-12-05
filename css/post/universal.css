@@ -1,95 +1,381 @@
-/* ================= 1. 全局重置与基础 ================= */
+/* ================= 1. 全局基础重置 ================= */
 * {
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border-radius: 0 !important;
-    box-sizing: border-box;
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
-body, html {
-    background-color: #ffffff !important;
-    color: #1a1a1a !important;
+
+body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    line-height: 1.8;
+    color: #333;
+    background-color: #fff !important;
+    line-height: 1.6;
 }
-a { text-decoration: none; color: #0066cc; transition: opacity 0.2s; }
-a:hover { opacity: 0.7; }
-img { max-width: 100%; height: auto; display: block; }
-.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 
-/* ================= 2. 导航栏 (相同结构) ================= */
-header { background-color: #ffffff !important; border-bottom: 1px solid #eaeaea !important; position: fixed !important; top: 0; left: 0; width: 100%; height: 70px; z-index: 9999; }
-header * { color: #1a1a1a !important; }
-header .container { height: 100%; display: flex; align-items: center; }
-.header-inner { display: flex; align-items: center; width: 100%; gap: 30px; }
-.logo { display: flex; align-items: center; gap: 10px; }
-.logo img { height: 40px; }
-.logo-text { font-weight: bold; font-size: 1.2rem; }
+a {
+    text-decoration: none;
+    color: #0066cc;
+    transition: color 0.3s;
+}
+a:hover {
+    color: #000;
+}
 
-header a, header a:link, header a:visited, header a:hover, header a:active { text-decoration: none !important; border-bottom: none !important; outline: none !important; color: #555 !important; }
-header a[aria-current="page"] { color: #000000 !important; font-weight: 800 !important; }
-header a:hover { color: #000000 !important; }
-nav ul { display: flex; gap: 20px; list-style: none; align-items: center; }
-nav a { font-weight: 500; font-size: 0.95rem; }
+/* 默认图片限制 */
+img {
+    max-width: 100%;
+    height: auto;
+}
 
-/* 文章页导航栏音乐播放器 */
-.nav-music-player { display: flex; align-items: center; gap: 10px; margin-left: 10px; border-left: 1px solid #eaeaea; padding-left: 20px; }
-.music-controls-compact { display: flex; align-items: center; gap: 8px; }
-.play-pause-btn-compact { background: #000 !important; border: none; width: 28px; height: 28px; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ================= 2. 头部导航 (强制尺寸) ================= */
+header {
+    background: #fff !important;
+    border-bottom: 1px solid #eaeaea !important;
+    position: relative !important;
+}
+
+.header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+}
+
+/* 核心修复：死死锁住 Logo 的尺寸 */
+.logo img {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    margin-right: 10px;
+    object-fit: cover;
+}
+
+.logo-text {
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: #000 !important;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    align-items: center;
+}
+
+nav li {
+    margin-left: 25px;
+}
+
+nav a {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #555 !important;
+}
+nav a:hover {
+    color: #000 !important;
+}
+
+/* 导航栏中的音乐播放器 */
+.nav-music-player {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 0;
+}
+
+.music-controls-compact {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.play-pause-btn-compact {
+    background: #000 !important; /* 纯黑按钮 */
+    border: none;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
 .play-pause-btn-compact .pause-icon { display: none; }
 .play-pause-btn-compact.playing .play-icon { display: none; }
 .play-pause-btn-compact.playing .pause-icon { display: block; }
-.music-album-compact { width: 30px; height: 30px; overflow: hidden; }
-.album-image-compact { width: 100%; height: 100%; object-fit: cover; }
-.music-title-compact { font-size: 0.85rem; color: #666 !important; }
 
-.header-search { margin-left: auto; display: flex; align-items: center; height: 36px; }
-.header-search input { border: 1px solid #ccc !important; border-right: none !important; padding: 0 12px; height: 100%; outline: none; width: 200px; color: #333 !important; background: #fff !important; }
-.header-search button { background: #f5f5f5 !important; border: 1px solid #ccc !important; height: 100%; padding: 0 12px; cursor: pointer; }
+.music-album-compact {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 6px !important;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.album-image-compact {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+}
+
+.music-title-compact {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #333 !important;
+    white-space: nowrap;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+}
+
+.search-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: #333 !important;
+}
 
 /* ================= 3. 文章主体排版 ================= */
-.article-container { max-width: 800px; margin: 0 auto; padding: 110px 20px 40px 20px; }
-.article-header { text-align: center; margin-bottom: 40px; padding-bottom: 30px; border-bottom: 1px solid #eaeaea; }
-.article-meta { color: #888; font-size: 0.9rem; margin-bottom: 20px; }
-.article-tag { display: inline-block; background: #f5f5f5; color: #333 !important; font-size: 0.8rem; padding: 4px 10px; margin-right: 8px; }
-.article-title { font-size: 2.5rem; font-weight: 800; color: #000; margin-bottom: 20px; line-height: 1.3; }
-.article-excerpt { font-size: 1.1rem; color: #666; margin-bottom: 30px; }
-.article-image img { width: 100%; border: 1px solid #eaeaea; margin-bottom: 30px; }
+.article-header {
+    text-align: center;
+    margin: 40px 0 30px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #eaeaea;
+}
 
-.article-content { font-size: 1.1rem; line-height: 1.8; color: #333; }
-.article-content h2 { font-size: 1.5rem; font-weight: 700; color: #000; margin: 40px 0 20px; }
-.article-content p { margin-bottom: 24px; }
-.article-content blockquote { border-left: 3px solid #000; padding: 10px 0 10px 20px; margin: 30px 0; color: #555; background: #f9f9f9; }
-.article-content ul, .article-content ol { margin: 20px 0; padding-left: 20px; }
-.article-content li { margin-bottom: 10px; }
-.article-content code { background-color: #f5f5f5; padding: 2px 6px; color: #d32f2f; font-size: 0.9em; }
-.article-content pre { background-color: #f8f9fa; border: 1px solid #eaeaea; padding: 15px; overflow-x: auto; margin: 20px 0; }
-.article-content pre code { background: none; padding: 0; color: #333; }
+.article-meta {
+    color: #888;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
 
-/* 翻页导航 */
-.navigation { display: flex; justify-content: space-between; margin: 60px 0; padding-top: 30px; border-top: 1px solid #eaeaea; }
-.navigation-item { max-width: 45%; text-decoration: none; }
-.navigation-label { display: block; color: #888; font-size: 0.85rem; margin-bottom: 5px; }
-.navigation-title { font-size: 1.1rem; font-weight: bold; color: #000; }
-.navigation-next { text-align: right; }
+.article-tag {
+    display: inline-block;
+    background: #f5f5f5 !important; /* 浅灰底 */
+    color: #333 !important; /* 黑字 */
+    font-size: 0.75rem;
+    padding: 4px 12px;
+    border-radius: 12px !important;
+    margin-right: 10px;
+}
 
-/* 评论区 */
-.comments-section { margin-top: 60px; padding-top: 40px; border-top: 1px solid #eaeaea; }
-.comments-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 20px; text-align: center; }
+.article-title {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    line-height: 1.2;
+    color: #000 !important;
+    font-weight: 800 !important;
+}
 
-/* ================= 4. 页脚 (相同结构) ================= */
-footer { padding: 40px 0; text-align: center; border-top: 1px solid #eaeaea; color: #666; margin-top: 60px; }
-.footer-inner { display: flex; justify-content: center; gap: 20px; align-items: center; font-size: 0.9rem; }
-.footer-nav ul { display: flex; gap: 15px; list-style: none; }
-.footer-license { margin-top: 20px; font-size: 0.8rem; color: #999; line-height: 1.8; }
+.article-excerpt {
+    font-size: 1.2rem;
+    color: #666;
+    max-width: 700px;
+    margin: 0 auto 30px;
+}
 
-/* ================= 5. 响应式 ================= */
-@media (max-width: 860px) {
-    .header-search, .nav-music-player { display: none; }
+.article-image {
+    max-width: 100%;
+    margin: 30px 0;
+    border-radius: 8px !important;
+    overflow: hidden;
+}
+
+.article-content {
+    max-width: 800px;
+    margin: 0 auto;
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+.article-content h2 {
+    margin: 40px 0 20px;
+    color: #000 !important;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.article-content p {
+    margin-bottom: 20px;
+    text-align: justify;
+}
+
+.article-content blockquote {
+    border-left: 4px solid #000 !important;
+    padding-left: 20px;
+    margin: 30px 0;
+    color: #666;
+    font-style: italic;
+}
+
+.article-content ul, .article-content ol {
+    margin: 20px 0;
+    padding-left: 30px;
+}
+
+.article-content li {
+    margin-bottom: 10px;
+}
+
+.article-content code {
+    background-color: #f5f5f5;
+    padding: 2px 6px;
+    border-radius: 4px !important;
+    font-family: 'Courier New', monospace;
+    color: #d32f2f !important;
+}
+
+.article-content pre {
+    background-color: #f5f5f5;
+    padding: 15px;
+    border-radius: 8px !important;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+.article-content pre code {
+    background: none;
+    padding: 0;
+    color: #333 !important;
+}
+
+/* ================= 4. 导航按钮 ================= */
+.navigation {
+    display: flex;
+    justify-content: space-between;
+    margin: 60px auto;
+    padding-top: 30px;
+    border-top: 1px solid #eaeaea;
+    max-width: 800px; /* 和正文同宽对齐 */
+}
+
+.navigation-item {
+    max-width: 45%;
+    display: block;
+}
+
+.navigation-label {
+    display: block;
+    color: #888;
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+}
+
+.navigation-title {
+    font-weight: 500;
+    color: #000 !important;
+}
+
+/* ================= 5. 评论区域 ================= */
+.comments-section {
+    max-width: 800px;
+    margin: 80px auto 40px;
+    padding-top: 40px;
+    border-top: 1px solid #eaeaea;
+}
+
+.comments-title {
+    margin-bottom: 30px;
+    text-align: center;
+    color: #000 !important;
+}
+
+.giscus-container {
+    margin-top: 30px;
+}
+
+/* ================= 6. 页脚 ================= */
+footer {
+    background: #f9f9f9 !important;
+    padding: 50px 0;
+    margin-top: 80px;
+}
+
+.footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.footer-nav ul {
+    display: flex;
+    list-style: none;
+}
+
+.footer-nav li {
+    margin-left: 20px;
+}
+
+.powered-by {
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.footer-license {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #eaeaea;
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.8;
+    color: #888;
+    max-width: 1200px;
+    margin: 24px auto 0;
+}
+
+.footer-license p { margin: 0 0 4px; }
+.footer-license a { color: inherit; text-decoration: underline; }
+.footer-license a:hover { color: #000; }
+
+/* 核心修复：死死锁住底部 CC 图标的尺寸 */
+.footer-license .license-icons {
+    display: inline-flex;
+    gap: 3px;
+    margin-left: 6px;
+    vertical-align: -0.15em;
+    text-decoration: none;
+}
+.footer-license .license-icons img {
+    width: 14px !important;
+    height: 14px !important;
+    display: inline-block !important;
+}
+
+.footer-license .license-note {
+    font-size: 0.75rem;
+    opacity: 0.85;
+}
+
+/* ================= 7. 响应式设计 ================= */
+@media (max-width: 768px) {
+    .header-inner { flex-direction: column; align-items: flex-start; }
+    nav ul { margin-top: 15px; flex-wrap: wrap; }
+    nav li { margin: 5px 15px 5px 0; }
+    .nav-music-player { order: -1; margin-bottom: 10px; width: 100%; justify-content: flex-start; }
     .article-title { font-size: 2rem; }
-    .navigation { flex-direction: column; gap: 20px; }
+    .navigation { flex-direction: column; gap: 30px; padding-left: 20px; padding-right: 20px; }
     .navigation-item { max-width: 100%; }
-    .navigation-next { text-align: left; }
+    .footer-inner { flex-direction: column; text-align: center; }
+    .footer-nav ul { margin: 20px 0; justify-content: center; }
+    .footer-nav li { margin: 0 10px; }
 }
