@@ -11,104 +11,56 @@
     <link rel="apple-touch-icon" href="https://s41.ax1x.com/2025/12/07/pZnSiid.png">
 
     <style>
-        /* ================= 1. 全局暴力重置 ================= */
+        /* ================= 1. 全局重置与基础 ================= */
         * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
             box-shadow: none !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
             border-radius: 0 !important;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: #1a1a1a;
+        body, html {
             background-color: #ffffff !important;
-            line-height: 1.6;
+            color: #1a1a1a !important;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.8;
         }
-
-        a {
-            text-decoration: none;
-            color: #0066cc;
-            transition: opacity 0.2s;
-        }
+        a { text-decoration: none; color: #0066cc; transition: opacity 0.2s; }
         a:hover { opacity: 0.7; }
+        img { max-width: 100%; height: auto; display: block; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 
-        img { max-width: 100%; display: block; }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 40px 20px 60px 20px;
-        }
-
-        /* ================= 2. 顶部固定导航 ================= */
-        .site-header {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 70px;
-            background: #ffffff;
-            border-bottom: 1px solid #eaeaea;
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-        }
-        .header-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-            display: flex;
-            align-items: center;
-            width: 100%;
-        }
+        /* ================= 2. 导航栏 (相同结构) ================= */
+        header { background-color: #ffffff !important; border-bottom: 1px solid #eaeaea !important; position: fixed !important; top: 0; left: 0; width: 100%; height: 70px; z-index: 9999; }
+        header * { color: #1a1a1a !important; }
+        header .container { height: 100%; display: flex; align-items: center; }
+        .header-inner { display: flex; align-items: center; width: 100%; gap: 30px; }
         .logo { display: flex; align-items: center; gap: 10px; }
-        .logo img { height: 40px; border-radius: 50% !important; }
-        .logo-text { font-weight: bold; font-size: 1.2rem; color: #000; }
+        .logo img { height: 40px; }
+        .logo-text { font-weight: bold; font-size: 1.2rem; }
 
-        .site-nav { margin-left: 30px; }
-        .site-nav ul { display: flex; gap: 20px; list-style: none; }
-        .site-nav a { font-weight: 500; font-size: 0.95rem; color: #555; }
-        .site-nav a.active { color: #000; font-weight: bold; }
+        header a, header a:link, header a:visited, header a:hover, header a:active { text-decoration: none !important; border-bottom: none !important; outline: none !important; color: #555 !important; }
+        header a[aria-current="page"] { color: #000000 !important; font-weight: 800 !important; }
+        header a:hover { color: #000000 !important; }
+        nav ul { display: flex; gap: 20px; list-style: none; align-items: center; }
+        nav a { font-weight: 500; font-size: 0.95rem; }
 
-        /* ================= 3. 顶部 Banner ================= */
-        .hero-banner {
-            width: 100%;
-            margin-top: 70px; /* 避开固定导航 */
-            background: #f5f5f5;
-        }
-        .hero-banner img {
-            width: 100% !important;
-            height: auto !important;
-            display: block;
-        }
+        /* ================= 3. 页面主体 ================= */
+        .page-container { max-width: 800px; margin: 0 auto; padding: 110px 20px 40px 20px; }
 
-        /* ================= 4. 订阅源列表 ================= */
-        .source-list {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-            margin-bottom: 60px;
-        }
+        /* 顶部 Banner */
+        .hero-banner { width: 100%; margin-top: 70px; background: #f5f5f5; }
+        .hero-banner img { width: 100% !important; height: auto !important; display: block; }
 
-        .source-item {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .source-title {
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: #000;
-        }
+        /* 订阅源列表 */
+        .source-list { display: flex; flex-direction: column; gap: 30px; margin-bottom: 60px; }
+        .source-item { display: flex; flex-direction: column; gap: 10px; }
+        .source-title { font-size: 1.1rem; font-weight: bold; color: #000; }
 
         /* 输入框与复制按钮 */
-        .copy-group {
-            display: flex;
-            height: 44px;
-        }
-
+        .copy-group { display: flex; height: 44px; }
         .copy-input {
             flex: 1;
             border: 1px solid #ccc;
@@ -120,7 +72,6 @@
             outline: none;
             font-family: inherit;
         }
-
         .copy-btn {
             background: #000;
             color: #fff;
@@ -133,41 +84,20 @@
             white-space: nowrap;
         }
         .copy-btn:hover { background: #333; }
-        .copy-btn.copied {
-            background: #f5f5f5;
-            color: #333;
-            border-color: #ccc;
-        }
+        .copy-btn.copied { background: #f5f5f5; color: #333; border-color: #ccc; }
 
-        /* ================= 5. 底部备注区域 ================= */
-        .footer-note {
-            border-top: 1px solid #eaeaea;
-            padding-top: 40px;
-        }
-        
-        .guide-title {
-            font-size: 1.3rem;
-            font-weight: bold;
-            color: #000;
-            margin-bottom: 15px;
-        }
+        /* ================= 4. 页脚 (相同结构) ================= */
+        footer { padding: 40px 0; text-align: center; border-top: 1px solid #eaeaea; color: #666; margin-top: 60px; }
+        .footer-inner { display: flex; justify-content: center; gap: 20px; align-items: center; font-size: 0.9rem; }
+        .footer-nav ul { display: flex; gap: 15px; list-style: none; }
+        .footer-license { margin-top: 20px; font-size: 0.8rem; color: #999; line-height: 1.8; }
 
-        .guide-list {
-            padding-left: 20px;
-            margin-bottom: 20px;
-            color: #555;
-            font-size: 0.95rem;
-            line-height: 1.8;
-        }
-
-        .guide-list li {
-            margin-bottom: 8px;
-        }
-
-        .guide-list strong {
-            color: #000;
-        }
-
+        /* ================= 5. 底部备注 ================= */
+        .footer-note { border-top: 1px solid #eaeaea; padding-top: 40px; }
+        .guide-title { font-size: 1.3rem; font-weight: bold; color: #000; margin-bottom: 15px; }
+        .guide-list { padding-left: 20px; margin-bottom: 20px; color: #555; font-size: 0.95rem; line-height: 1.8; }
+        .guide-list li { margin-bottom: 8px; }
+        .guide-list strong { color: #000; }
         .guide-desc {
             color: #888;
             font-size: 0.9rem;
@@ -178,8 +108,8 @@
         }
 
         /* ================= 6. 响应式 ================= */
-        @media (max-width: 768px) {
-            .site-nav { display: none; }
+        @media (max-width: 860px) {
+            .hero-banner { margin-top: 70px; }
             .copy-group { flex-direction: column; height: auto; }
             .copy-input { border-right: 1px solid #ccc; border-bottom: none; height: 44px; }
             .copy-btn { height: 44px; }
@@ -189,21 +119,23 @@
 <body>
 
     <!-- 顶部固定导航 -->
-    <header class="site-header">
-        <div class="header-inner">
-            <div class="logo">
-                <a href="index.html" style="display: flex; align-items: center; gap: 10px;">
-                    <img src="https://s41.ax1x.com/2025/12/06/pZmaGuR.png" alt="zhr">
-                    <span class="logo-text">zhr的博客</span>
-                </a>
+    <header>
+        <div class="container">
+            <div class="header-inner">
+                <div class="logo">
+                    <a href="index.html" style="display: flex; align-items: center; gap: 10px;">
+                        <img src="https://s41.ax1x.com/2025/12/06/pZmaGuR.png" alt="zhr">
+                        <span class="logo-text">zhr的博客</span>
+
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">文章|Article</li>
+                        <li><a href="about.html">关于|About</li>
+                        <li><a href="rss.html" aria-current="page">订阅|RSS</li>
+                    </ul>
+                </nav>
             </div>
-            <nav class="site-nav">
-                <ul>
-                    <li><a href="index.html">文章|Article</a></li>
-                    <li><a href="about.html">关于|About</a></li>
-                    <li><a href="rss.html" class="active">订阅|RSS</a></li>
-                </ul>
-            </nav>
         </div>
     </header>
 
@@ -212,11 +144,11 @@
         <img src="https://s41.ax1x.com/2026/11/30/pnjX5dO.jpg" alt="Banner">
     </div>
 
-    <main class="container">
-        
+    <main class="page-container">
+
         <!-- 订阅源链接列表 -->
         <div class="source-list">
-            
+
             <!-- 1. 正式RSS -->
             <div class="source-item">
                 <div class="source-title">1. 正式RSS</div>
@@ -251,10 +183,10 @@
             <h3 class="guide-title">如何使用 RSS？</h3>
             <ol class="guide-list">
                 <li><strong>获取链接：</strong>点击上方对应卡片的“复制链接”按钮。</li>
-                <li><strong>打开阅读器：</strong>如果你还没有 RSS 阅读器，推荐使用 <a href="https://feedly.com" target="_blank">Feedly</a>、<a href="https://www.inoreader.com" target="_blank">Inoreader</a> 或客户端如 <a href="https://netnewswire.com/" target="_blank">NetNewsWire</a>、<a href="https://reederapp.com/" target="_blank">Reeder</a>。</li>
+                <li><strong>打开阅读器：</strong>如果你还没有 RSS 阅读器，推荐使用 <a href="https://feedly.com" target="_blank">Feedly、<a href="https://www.inoreader.com" target="_blank">Inoreader 或客户端如 <a href="https://netnewswire.com/" target="_blank">NetNewsWire、<a href="https://reederapp.com/" target="_blank">Reeder。</li>
                 <li><strong>粘贴订阅：</strong>在阅读器中找到“添加订阅”或“添加源”的按钮，将刚刚复制的链接粘贴进去，确认即可。</li>
             </ol>
-            
+
             <p class="guide-desc">
                 RSS（Really Simple Syndication）是一种网页内容聚合格式。它没有算法推荐，没有广告，只按时间顺序为你呈现你真正关注的作者的最新动态。
             </p>
@@ -262,10 +194,34 @@
 
     </main>
 
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-inner">
+                <nav class="footer-nav">
+                    <ul>
+                        <li><a href="https://github.com/zhr-0731" target="_blank">GitHub</li>
+                    </ul>
+                </nav>
+                <div class="powered-by">基于 GitHub Pages</div>
+            </div>
+            <div class="footer-license container">
+                <p class="license-line">
+                    <a property="dct:title" rel="cc:attributionURL" href="https://zhr-0731.github.io" target="_blank" rel="noopener noreferrer">zhr的博客
+                    © 2026 by
+                    <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://zhr-0731.github.io" target="_blank" rel="noopener noreferrer">zhr-0731
+                    is licensed under
+                    <a rel="license" class="license-link" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" title="Creative Commons Attribution-NonCommercial 4.0 International">CC BY-NC 4.0
+                </p>
+                <p class="license-note">作者依法保留保护作品完整权，被许可人不得以歪曲、篡改或其他方式改变作者原意。</p>
+                <p class="license-note">本许可不适用于本博客中引用的第三方图片、视频等素材。</p>
+            </div>
+        </div>
+    </footer>
+
     <script>
         function copyToClipboard(elementId, btnElement) {
             const input = document.getElementById(elementId);
-            
             input.select();
             input.setSelectionRange(0, 99999);
 
