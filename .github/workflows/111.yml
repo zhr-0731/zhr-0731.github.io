@@ -1,75 +1,65 @@
-name: Add Search Function to Posts
+name: Add RSS Link to HTML
 
 on:
-  workflow_dispatch: # 允许手动点击运行
-
-permissions:
-  contents: write
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-  add-search:
+  add-rss-link:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
 
-      - name: Create and switch to new branch
+      - name: Add RSS link to HTML files
         run: |
-          # 创建/覆盖新分支
-          git checkout -B add-search-to-posts
-          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
+          RSS_LINK='<li><a href="https://zhr-0731.githufb.io/rss.html">订阅|RSS</li>'
+          CHANGED=0
 
-      - name: Modify post HTML files
-        run: |
-          python3 - << 'EOF'
-          import os
-          import re
-          import glob
+          # 遍历所有 .html 文件
+          for file in $(find . -name "*.html" -type f); do
+            # 跳过 rss.html 和 404.html
+            basename=$(basename "$file")
+            if [ "$basename" = "rss.html" ] || [ "$basename" = "404.html" ]; then
+              echo "跳过: $file"
+              continue
+            fi
 
-          if not os.path.exists('post'):
-              print("⚠️ 未找到 post 文件夹")
-              exit(0)
+            # 跳过已包含 RSS 链接的文件
+            if grep -q '订阅|RSS' "$file"; then
+              echo "已包含RSS链接，跳过: $file"
+              continue
+            fi
 
-          for file_path in glob.glob('post/*.html'):
-              with open(file_path, 'r', encoding='utf-8') as f:
-                  html = f.read()
+            # 只处理包含 <header> 的文件
+            if grep -q '<header' "$file"; then
+              # 在导航栏 </ul> 前插入 RSS 链接
+              # 使用 awk 在第一个 </ul> 前插入
+              awk -v rss="$RSS_LINK" '
+                /<\/ul>/ && !inserted {
+                  print rss
+                  inserted = 1
+                }
+                { print }
+              ' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+              echo "已修改: $file"
+              CHANGED=1
+            fi
+          done
 
-              # 1. 替换现有的 header-actions 或孤立的 search-btn 为完整的搜索框
-              # 优先匹配整个 div.header-actions 块
-              pattern1 = r'<div class="header-actions">.*?</div>'
-              replacement = '''<div class="header-search">
-                          <input type="text" id="searchQuery" placeholder="搜索文章..." autocomplete="off">
-                          <button id="searchSubmitBtn">🔍</button>
-                      </div>'''
-              
-              if re.search(pattern1, html, flags=re.DOTALL):
-                  html = re.sub(pattern1, replacement, html, flags=re.DOTALL)
-              else:
-                  # 兜底：如果没有外层 div，直接把孤立的按钮替换掉
-                  html = re.sub(r'<button class="search-btn">.*?</button>', replacement, html)
-
-              # 2. 删除所有原本的 search.js 引用，防止重复
-              html = re.sub(r'<script[^>]*src=["\'][^"\']*search\.js["\'][^>]*>\s*</script>', '', html, flags=re.IGNORECASE)
-
-              # 3. 确保引入 ../js/search.js
-              if '<script src="../js/search.js"></script>' not in html:
-                  html = html.replace('</body>', '    <script src="../js/search.js"></script>\n</body>')
-
-              with open(file_path, 'w', encoding='utf-8') as f:
-                  f.write(html)
-              print(f"✅ 已添加搜索框和脚本: {file_path}")
-          EOF
-
-      - name: Commit and push changes
-        run: |
-          git add post/
-          if git diff --cached --quiet; then
-            echo "没有文件发生变化"
-          else
-            git commit -m "feat: add search function to all posts"
-            git push -f origin add-search-to-posts
-            echo "🚀 已推送到分支: add-search-to-posts"
+          if [ $CHANGED -eq 0 ]; then
+            echo "没有文件需要修改"
+            exit 0
           fi
+
+      - name: Commit changes
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "chore: 为所有HTML页面添加RSS订阅链接"
+          git push
