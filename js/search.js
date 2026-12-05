@@ -18,3 +18,8 @@ window.BlogSearch = (function () {
 
     return { init };
 })();
+
+// ✅ 新增这段：只要页面上加载了 search.js，页面一加载完就自动初始化搜索
+document.addEventListener('DOMContentLoaded', function () {
+    window.BlogSearch.init();
+});
