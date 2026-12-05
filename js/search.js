@@ -18,3 +18,8 @@ window.BlogSearch = (function () {
 
     return { init };
 })();
+
+// ✅ 新增：页面加载完成后自动运行，不用再单独调用
+document.addEventListener('DOMContentLoaded', function() {
+    window.BlogSearch.init();
+});
