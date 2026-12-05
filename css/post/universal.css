@@ -379,3 +379,32 @@ footer {
     .footer-nav ul { margin: 20px 0; justify-content: center; }
     .footer-nav li { margin: 0 10px; }
 }
+
+/* ================= 导航栏搜索框样式 (来自首页) ================= */
+.header-search {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    height: 36px;
+}
+
+.header-search input {
+    border: 1px solid #ccc !important;
+    border-right: none !important;
+    padding: 0 12px;
+    height: 100%;
+    outline: none;
+    width: 200px;
+    color: #333 !important;
+    background: #fff !important;
+    font-size: 0.9rem;
+}
+
+.header-search button {
+    background: #f5f5f5 !important;
+    border: 1px solid #ccc !important;
+    height: 100%;
+    padding: 0 12px;
+    cursor: pointer;
+    color: #333 !important;
+}
