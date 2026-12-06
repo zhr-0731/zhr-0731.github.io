@@ -130,7 +130,7 @@ jobs:
       - name: Trivy fs & IaC 扫描
         # ⚠️ 上线前必须确认此 tag 在
         # https://github.com/aquasecurity/trivy-action/releases 真实存在。
-        # 当前填 v0.36.0，若不存在会导致 Security Gate 永久失败、autofix 空转。
+        # 若不存在，Security Gate 会永久失败。
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: 'fs'
