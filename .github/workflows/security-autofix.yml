@@ -1,0 +1,81 @@
+name: Security Gate Autofix
+
+on:
+  workflow_run:
+    workflows: ["Security Gate"]   # 必须与 security.yml 的 name 完全一致
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: security-autofix-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  autofix:
+    # 仅当 Security Gate 失败、且来源是同仓库（排除 fork PR）时运行
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'failure' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve target ref
+        id: target
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "ref=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          elif [ -n "${{ github.event.workflow_run.head_branch }}" ] && \
+               [ "${{ github.event.workflow_run.head_branch }}" != "null" ]; then
+            echo "ref=${{ github.event.workflow_run.head_branch }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=${{ github.event.repository.default_branch }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        # zizmor: ignore[artipacked] — 需要持久化 token 以便后续 git push
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.target.outputs.ref }}
+          token: ${{ secrets.AUTOFIX_TOKEN }}
+
+      - name: Guard against autofix loop
+        id: guard
+        run: |
+          if git log -1 --pretty=%s | grep -q 'auto-fix zizmor findings'; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install zizmor
+        if: steps.guard.outputs.skip == 'false'
+        run: pipx install zizmor
+
+      - name: Run zizmor autofix
+        if: steps.guard.outputs.skip == 'false'
+        run: zizmor --fix=safe .github/workflows/ || true
+
+      - name: Check for changes
+        if: steps.guard.outputs.skip == 'false'
+        id: diff
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat
+          fi
+
+      - name: Commit and push
+        if: steps.guard.outputs.skip == 'false' && steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A .github/workflows/
+          # 不加 [skip ci]：让 push 自然触发 Security Gate 完整重跑，
+          # 从而 dependency-scan 的 if: push / pull_request 条件也能满足。
+          git commit -m "chore(security): auto-fix zizmor findings"
+          git push origin "HEAD:${{ steps.target.outputs.ref }}"
