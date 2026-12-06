@@ -2,11 +2,14 @@ name: Agnes AI Code Review
 
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main, master] # 监听主分支的提交，可按需修改
+  workflow_dispatch:         # 支持手动点击执行
 
 permissions:
-  contents: read
-  pull-requests: write
+  contents: write      # 发 commit 评论需要写权限
+  pull-requests: write # 发 PR 评论需要写权限
 
 jobs:
   review:
@@ -15,19 +18,46 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          # 安全规范：PR审查不需要写回代码，必须禁用凭证持久化
           persist-credentials: false
+          fetch-depth: 0 # 获取完整历史以进行准确的 Diff 对比
 
-      - name: Get PR Diff
+      - name: Determine Diff Range
+        id: range
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_AFTER_SHA: ${{ github.event.after }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            echo "BASE_SHA=$PR_BASE_SHA" >> "$GITHUB_OUTPUT"
+            echo "HEAD_SHA=$PR_HEAD_SHA" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = "push" ]; then
+            if [ "$PUSH_BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+              # 处理分支首次推送的情况
+              echo "BASE_SHA=HEAD^" >> "$GITHUB_OUTPUT"
+            else
+              echo "BASE_SHA=$PUSH_BEFORE_SHA" >> "$GITHUB_OUTPUT"
+            fi
+            echo "HEAD_SHA=$PUSH_AFTER_SHA" >> "$GITHUB_OUTPUT"
+          else
+            # 手动触发 (workflow_dispatch)：对比默认分支与当前分支
+            git fetch origin "$DEFAULT_BRANCH"
+            echo "BASE_SHA=origin/$DEFAULT_BRANCH" >> "$GITHUB_OUTPUT"
+            echo "HEAD_SHA=HEAD" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Get Code Diff
         id: diff
         env:
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BASE_SHA: ${{ steps.range.outputs.BASE_SHA }}
+          HEAD_SHA: ${{ steps.range.outputs.HEAD_SHA }}
         run: |
-          # 获取目标分支并对比差异
-          git fetch origin "$BASE_REF"
-          git diff "origin/$BASE_REF...HEAD" | head -n 800 > pr_diff.txt || true
+          # 获取差异并截取前 800 行，防止超出上下文
+          git diff "$BASE_SHA"..."$HEAD_SHA" | head -n 800 > pr_diff.txt || true
           
-          # 检查是否有实际的代码改动（避免空 PR 或纯二进制文件改动导致报错）
           if [ ! -s pr_diff.txt ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
@@ -40,7 +70,6 @@ jobs:
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_AI_API_KEY }}
         run: |
-          # 使用 jq 安全地构造 JSON 请求体，防止代码中的特殊字符破坏 JSON 结构
           jq -n \
             --arg diff "$(cat pr_diff.txt)" \
             '{
@@ -58,36 +87,42 @@ jobs:
               temperature: 0.3
             }' > payload.json
 
-          # 发送请求至 Agnes AI 中国区节点
           HTTP_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "https://api.agnes-ai.cn/v1/chat/completions" \
             -H "Authorization: Bearer $AGNES_API_KEY" \
             -H "Content-Type: application/json" \
             -d @payload.json)
           
-          # 提取 HTTP 状态码和 Body
           HTTP_CODE=$(echo "$HTTP_RESPONSE" | tail -n1)
           RESPONSE_BODY=$(echo "$HTTP_RESPONSE" | sed '$d')
 
-          # 检查请求是否成功
           if [ "$HTTP_CODE" -ne 200 ]; then
             echo "❌ API 请求失败，状态码: $HTTP_CODE"
             echo "响应内容: $RESPONSE_BODY"
             exit 1
           fi
           
-          # 提取模型回复并写入文件
           echo "$RESPONSE_BODY" | jq -r '.choices[0].message.content' > review.md
 
-      - name: Post Comment to PR
+      - name: Post Review Comment
         if: steps.diff.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
-          # 检查 review.md 是否成功生成且不为空
           if [ -s review.md ]; then
-            gh pr comment ${{ github.event.pull_request.number }} --body "🤖 **Agnes AI (中国区) 代码审查报告**：
+            BODY="🤖 **Agnes AI (中国区) 代码审查报告**：
           
           $(cat review.md)"
+            
+            if [ "$EVENT_NAME" = "pull_request" ]; then
+              # 如果是 PR 事件，评论在 PR 下
+              gh pr comment "$PR_NUMBER" --body "$BODY"
+            else
+              # 如果是 Push 或 手动执行，评论在具体的 Commit 记录下
+              gh api repos/${{ github.repository }}/commits/${COMMIT_SHA}/comments -f body="$BODY"
+            fi
           else
             echo "⚠️ AI 未返回审查内容。"
           fi
