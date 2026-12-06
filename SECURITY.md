@@ -1,11 +1,29 @@
-## Reporting a Vulnerability
+# 安全政策
 
-**Please do not report security vulnerabilities through public issues.**
+## 报告漏洞
 
-Use GitHub’s private vulnerability reporting: go to the **Security** tab → **Report a vulnerability**. If you cannot use that, email `security@yourproject.org`.
+**请不要通过公开 Issue、讨论区、Pull Request 或任何公开渠道报告安全漏洞。**
 
-A useful report includes: affected component/version, impact and attack conditions, steps to reproduce or PoC (if available), and whether you believe it is remotely exploitable. **You do not need a working exploit to report.**
+本项目的安全漏洞报告**仅通过站内私有渠道接收**。本项目**不通过邮件接收漏洞报告**。
 
-We aim to acknowledge reports within **5 business days** and provide an initial assessment within **10 business days**. We follow **90-day coordinated disclosure**: we will work with you on a public disclosure date, and if the issue is not resolved within 90 days, you may disclose after notifying us.
+### 如何报告
 
-We will credit reporters who wish to be acknowledged.
+请使用你所使用平台的站内私有渠道：
+
+- **GitHub**：进入本仓库的 **Security** 标签页，点击 **Report a vulnerability**，填写详情并提交私有报告。
+- **其他平台**：请使用平台提供的、仅维护者可见的站内私有报告渠道。
+
+### 报告中请包含
+
+一份有用的报告通常包括：
+
+- 受影响的组件或文件；
+- 漏洞的影响以及触发条件；
+- 复现步骤或 PoC（如果有）；
+- 你是否认为该漏洞可被远程利用。
+
+**不需要完整的利用代码也可以报告。不完整的报告远好于不报告。**
+
+### 安全港
+
+对于遵循本政策、出于善意进行安全研究，并避免破坏隐私、数据、服务可用性和他人系统的报告者，我们不会采取法律行动。
