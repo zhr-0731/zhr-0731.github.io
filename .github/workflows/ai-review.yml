@@ -1,0 +1,93 @@
+name: Agnes AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          # 安全规范：PR审查不需要写回代码，必须禁用凭证持久化
+          persist-credentials: false
+
+      - name: Get PR Diff
+        id: diff
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          # 获取目标分支并对比差异
+          git fetch origin "$BASE_REF"
+          git diff "origin/$BASE_REF...HEAD" | head -n 800 > pr_diff.txt || true
+          
+          # 检查是否有实际的代码改动（避免空 PR 或纯二进制文件改动导致报错）
+          if [ ! -s pr_diff.txt ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Call Agnes AI (China)
+        if: steps.diff.outputs.skip == 'false'
+        id: ai
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_AI_API_KEY }}
+        run: |
+          # 使用 jq 安全地构造 JSON 请求体，防止代码中的特殊字符破坏 JSON 结构
+          jq -n \
+            --arg diff "$(cat pr_diff.txt)" \
+            '{
+              model: "agnes-3.0-flash",
+              messages: [
+                {
+                  role: "system", 
+                  content: "你是一个资深代码审查专家。请审查以下 Git Diff 代码，指出潜在的 Bug、安全漏洞以及改进建议。请使用中文回答，语言简练，重点突出。"
+                },
+                {
+                  role: "user", 
+                  content: $diff
+                }
+              ],
+              temperature: 0.3
+            }' > payload.json
+
+          # 发送请求至 Agnes AI 中国区节点
+          HTTP_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "https://api.agnes-ai.cn/v1/chat/completions" \
+            -H "Authorization: Bearer $AGNES_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d @payload.json)
+          
+          # 提取 HTTP 状态码和 Body
+          HTTP_CODE=$(echo "$HTTP_RESPONSE" | tail -n1)
+          RESPONSE_BODY=$(echo "$HTTP_RESPONSE" | sed '$d')
+
+          # 检查请求是否成功
+          if [ "$HTTP_CODE" -ne 200 ]; then
+            echo "❌ API 请求失败，状态码: $HTTP_CODE"
+            echo "响应内容: $RESPONSE_BODY"
+            exit 1
+          fi
+          
+          # 提取模型回复并写入文件
+          echo "$RESPONSE_BODY" | jq -r '.choices[0].message.content' > review.md
+
+      - name: Post Comment to PR
+        if: steps.diff.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 检查 review.md 是否成功生成且不为空
+          if [ -s review.md ]; then
+            gh pr comment ${{ github.event.pull_request.number }} --body "🤖 **Agnes AI (中国区) 代码审查报告**：
+          
+          $(cat review.md)"
+          else
+            echo "⚠️ AI 未返回审查内容。"
+          fi
