@@ -75,12 +75,12 @@ jobs:
       - name: 扫描锁文件并阻断高危
         run: |
           set -euo pipefail
-          
+
           LOCK_FILES=()
           for f in package-lock.json yarn.lock pnpm-lock.yaml requirements.txt poetry.lock go.sum Cargo.lock; do
             [ -f "$f" ] && LOCK_FILES+=("-L" "$f")
           done
-          
+
           [ ${#LOCK_FILES[@]} -eq 0 ] && { echo "未发现锁文件，跳过"; exit 0; }
 
           osv-scanner scan "${LOCK_FILES[@]}" --format=markdown --output=osv-results.md || true
@@ -128,7 +128,9 @@ jobs:
           persist-credentials: false
 
       - name: Trivy fs & IaC 扫描
-        # 👇 修复：目前 Trivy-action 最新的有效版本标签是 0.30.0
+        # ⚠️ 上线前必须确认此 tag 在
+        # https://github.com/aquasecurity/trivy-action/releases 真实存在。
+        # 当前填 v0.36.0，若不存在会导致 Security Gate 永久失败、autofix 空转。
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: 'fs'
