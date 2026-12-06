@@ -11,8 +11,19 @@ rules:
 
   artipacked:
     ignore:
-      # 以下工作流末尾均有 git push 操作，必须保留 checkout 默认凭证持久化
-      - download-css.yml
-      - check-new-posts.yml
-      - send-newsletter.yml
-      - build-articles.yml
+      # 以下工作流末尾均有 git push，必须保留 checkout 默认凭证持久化。
+      # 使用完整路径（官方推荐写法），避免 basename 匹配不确定性。
+      - .github/workflows/download-css.yml
+      - .github/workflows/check-new-posts-and-update-rss.yml   # 原 check-new-posts.yml 为笔误
+      - .github/workflows/send-newsletter.yml
+      - .github/workflows/build-articles.yml
+
+      # ⚠️ 以下三个文件请逐个确认是否真的需要 git push：
+      #    如果需要，取消注释；如果不需要，保持注释，让 autofix 自动加
+      #    persist-credentials: false。
+      # - .github/workflows/update-year.yml
+      # - .github/workflows/discussion-check.yml
+      # - .github/workflows/moderaction-unblock.yml
+
+      # 注意：sync-ots-to-gitcode.yml 刻意不在此列。
+      # 它仅在第二个 checkout 上使用内联 ignore，以保留第一个 checkout 的自动修复。
