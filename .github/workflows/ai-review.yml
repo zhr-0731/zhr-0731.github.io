@@ -36,14 +36,12 @@ jobs:
             echo "HEAD_SHA=$PR_HEAD_SHA" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT_NAME" = "push" ]; then
             if [ "$PUSH_BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-              # 处理分支首次推送的情况
               echo "BASE_SHA=HEAD^" >> "$GITHUB_OUTPUT"
             else
               echo "BASE_SHA=$PUSH_BEFORE_SHA" >> "$GITHUB_OUTPUT"
             fi
             echo "HEAD_SHA=$PUSH_AFTER_SHA" >> "$GITHUB_OUTPUT"
           else
-            # 手动触发 (workflow_dispatch)：对比默认分支与当前分支
             git fetch origin "$DEFAULT_BRANCH"
             echo "BASE_SHA=origin/$DEFAULT_BRANCH" >> "$GITHUB_OUTPUT"
             echo "HEAD_SHA=HEAD" >> "$GITHUB_OUTPUT"
@@ -55,7 +53,6 @@ jobs:
           BASE_SHA: ${{ steps.range.outputs.BASE_SHA }}
           HEAD_SHA: ${{ steps.range.outputs.HEAD_SHA }}
         run: |
-          # 获取差异并截取前 800 行，防止超出上下文
           git diff "$BASE_SHA"..."$HEAD_SHA" | head -n 800 > pr_diff.txt || true
           
           if [ ! -s pr_diff.txt ]; then
@@ -64,7 +61,7 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Call Agnes AI (China)
+      - name: Call Agnes AI (International)
         if: steps.diff.outputs.skip == 'false'
         id: ai
         env:
@@ -87,7 +84,8 @@ jobs:
               temperature: 0.3
             }' > payload.json
 
-          HTTP_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "https://api.agnes-ai.cn/v1/chat/completions" \
+          # ⚠️ 已替换为国际站专属端点
+          HTTP_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "https://apihub.agnes-ai.com/v1/chat/completions" \
             -H "Authorization: Bearer $AGNES_API_KEY" \
             -H "Content-Type: application/json" \
             -d @payload.json)
@@ -112,15 +110,13 @@ jobs:
           COMMIT_SHA: ${{ github.sha }}
         run: |
           if [ -s review.md ]; then
-            BODY="🤖 **Agnes AI (中国区) 代码审查报告**：
+            BODY="🤖 **Agnes AI (.com) 代码审查报告**：
           
           $(cat review.md)"
             
             if [ "$EVENT_NAME" = "pull_request" ]; then
-              # 如果是 PR 事件，评论在 PR 下
               gh pr comment "$PR_NUMBER" --body "$BODY"
             else
-              # 如果是 Push 或 手动执行，评论在具体的 Commit 记录下
               gh api repos/${{ github.repository }}/commits/${COMMIT_SHA}/comments -f body="$BODY"
             fi
           else
