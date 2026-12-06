@@ -20,10 +20,10 @@ rules:
 
       # ⚠️ 以下三个文件请逐个确认是否真的需要 git push：
       #    如果需要，取消注释；如果不需要，保持注释，让 autofix 自动加
-      #    persist-credentials: false。
-      # - .github/workflows/update-year.yml
-      # - .github/workflows/discussion-check.yml
-      # - .github/workflows/moderaction-unblock.yml
+          persist-credentials: false。
+       - .github/workflows/update-year.yml
+       - .github/workflows/discussion-check.yml
+       - .github/workflows/moderaction-unblock.yml
 
       # 注意：sync-ots-to-gitcode.yml 刻意不在此列。
       # 它仅在第二个 checkout 上使用内联 ignore，以保留第一个 checkout 的自动修复。
