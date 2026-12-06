@@ -11,16 +11,11 @@ rules:
 
   artipacked:
     ignore:
-      # ── 以下工作流末尾均有 git push / git-auto-commit 操作 ──
-      # 必须保留 checkout 的凭证持久化（默认 true），不能让 autofix 改成 false。
-      - .github/workflows/download-css.yml
-      - .github/workflows/check-new-posts-and-update-rss.yml
-      - .github/workflows/send-newsletter.yml
-      - .github/workflows/build-articles.yml
-      - .github/workflows/update-year.yml
-      - .github/workflows/discussion-check.yml
-      - .github/workflows/moderaction-unblock.yml
-
-      # 注意：sync-ots-to-gitcode.yml 刻意不在文件级 ignore 内。
-      # 它只有第二个 checkout 需要持久化凭证，用内联 ignore 精准处理，
-      # 让第一个 checkout 继续被 autofix 自动修复。
+      # 只写基础文件名，不要带 .github/workflows/ 前缀
+      - build-articles.yml
+      - check-new-posts-and-update-rss.yml
+      - discussion-check.yml
+      - download-css.yml
+      - moderaction-unblock.yml
+      - update-year.yml
+      - send-newsletter.yml
