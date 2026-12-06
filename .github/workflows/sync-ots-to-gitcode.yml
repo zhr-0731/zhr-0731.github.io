@@ -7,19 +7,24 @@ on:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read   # 最小权限：本 job 不需要写回当前 GitHub 仓库
     steps:
       - name: Checkout source (proofs branch)
         uses: actions/checkout@v4
         with:
           ref: timestamps
           path: source-proofs
+          persist-credentials: false   # 不需要 push 回 GitHub，禁用凭证持久化
 
       - name: Checkout target (GitCode private repo)
+        # zizmor: ignore[artipacked] — GITCODE_TOKEN 需持久化，供后续 git push 使用
         uses: actions/checkout@v4
         with:
           repository: 'zhr-0731/zhr-0731-blog-ots-archive'
           token: ${{ secrets.GITCODE_TOKEN }}
           path: target-repo
+          persist-credentials: true   # 显式声明：保留凭证以支持 git push
 
       - name: Copy new .ots files
         run: |
