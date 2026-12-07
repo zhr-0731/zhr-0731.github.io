@@ -84,7 +84,7 @@ jobs:
               temperature: 0.3
             }' > payload.json
 
-          # ⚠️ 已替换为国际站专属端点
+          # 已替换为国际站专属端点
           HTTP_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "https://apihub.agnes-ai.com/v1/chat/completions" \
             -H "Authorization: Bearer $AGNES_API_KEY" \
             -H "Content-Type: application/json" \
@@ -110,6 +110,7 @@ jobs:
           COMMIT_SHA: ${{ github.sha }}
         run: |
           if [ -s review.md ]; then
+            # 使用数组或用完整引号包裹变量，防止 shellcheck 报错
             BODY="🤖 **Agnes AI (.com) 代码审查报告**：
           
           $(cat review.md)"
@@ -117,7 +118,8 @@ jobs:
             if [ "$EVENT_NAME" = "pull_request" ]; then
               gh pr comment "$PR_NUMBER" --body "$BODY"
             else
-              gh api repos/${{ github.repository }}/commits/${COMMIT_SHA}/comments -f body="$BODY"
+              # 👇 修复：给 URL 整体加上双引号，解决 SC2086 报错
+              gh api "repos/${{ github.repository }}/commits/${COMMIT_SHA}/comments" -f body="$BODY"
             fi
           else
             echo "⚠️ AI 未返回审查内容。"
