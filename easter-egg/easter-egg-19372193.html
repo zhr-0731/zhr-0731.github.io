@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agnes AI 多功能工作室 v2.7（下载到 Agnes AI 文件夹）</title>
+<title>Agnes AI 多功能工作室 v2.9（直接下载）</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -97,7 +97,6 @@ h1 small {
 .btn-send:hover { background: #0f2a44; transform: scale(1.02); box-shadow: 0 8px 20px rgba(26,59,93,0.3); }
 .btn-send:disabled { opacity:0.6; cursor:not-allowed; transform:none; box-shadow:none; }
 
-/* 下载按钮样式 */
 .btn-download {
   background: linear-gradient(135deg, #2d7aff, #1a5ed9);
   color: #fff; border: none;
@@ -113,12 +112,25 @@ h1 small {
 
 .btn-secondary {
   background: #eef4f9; color: #1f3a57; border: 1.5px solid #d5e0e9;
-  padding: 10px 20px; border-radius: 40px;
-  font-size: 14px; font-weight: 500; cursor: pointer;
+  padding: 9px 18px; border-radius: 40px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
   transition: 0.2s; display: inline-flex; align-items: center; gap: 6px;
 }
 .btn-secondary:hover:not(:disabled) { background: #e2ecf5; }
-.btn-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.proxy-row {
+  margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: #f7faff; padding: 10px 14px; border-radius: 14px;
+  border: 1px dashed #cfe0ef;
+}
+.proxy-row .proxy-label { font-size: 13px; color: #4a6a85; font-weight: 500; }
+.proxy-row input {
+  flex: 1; min-width: 200px; padding: 8px 14px;
+  border: 1.5px solid #d5e0e9; border-radius: 40px;
+  font-size: 13px; outline: none; font-family: monospace; background: #fff;
+}
+.proxy-row input:focus { border-color: #2d7aff; box-shadow: 0 0 0 3px rgba(45,122,255,0.12); }
+.proxy-row .proxy-status { font-size: 12px; color: #7a9ab5; }
 
 .result-box {
   margin-top: 24px; padding: 20px; background: #f9fcff;
@@ -180,7 +192,7 @@ h1 small {
 </head>
 <body>
 <div class="container">
-<h1>🤖 Agnes AI 工作室 <small>v2.7</small></h1>
+<h1>🤖 Agnes AI 工作室 <small>v2.9</small></h1>
 
 <div class="api-section">
   <label for="apiKey">🔑 API Key</label>
@@ -230,9 +242,16 @@ h1 small {
 
   <!-- 下载区域 -->
   <div id="imageDownloadArea" style="margin-top:16px; display:none;">
-    <button class="btn-download" id="downloadAllImages">📥 下载全部图片</button>
-    <button class="btn-secondary" id="changeFolderBtn" style="margin-left:8px; display:none;">📁 更换文件夹</button>
+    <button class="btn-download" id="downloadAllImages">📥 直接下载全部</button>
     <span id="downloadStatus" style="font-size:13px;color:#5a7a99;margin-left:10px;display:inline-block;vertical-align:middle;"></span>
+
+    <!-- 代理配置 -->
+    <div class="proxy-row">
+      <span class="proxy-label">🔧 跨域代理</span>
+      <input type="text" id="proxyBase" placeholder="https://你的域名.workers.dev/?url=">
+      <button class="btn-secondary" id="saveProxyBtn">保存</button>
+      <span class="proxy-status" id="proxyStatus">可选，自建 Worker 更稳定</span>
+    </div>
   </div>
 
   <div class="result-box" id="imageResult"><span class="placeholder">生成的图片将显示在这里</span></div>
@@ -289,7 +308,7 @@ h1 small {
 
 <script>
 (function() {
-// ---------- DOM ----------
+// ==================== DOM ====================
 const apiKeyInput = document.getElementById('apiKey');
 const textModel = document.getElementById('textModel');
 const textPrompt = document.getElementById('textPrompt');
@@ -304,8 +323,11 @@ const sendImage = document.getElementById('sendImage');
 const imageResult = document.getElementById('imageResult');
 const imageDownloadArea = document.getElementById('imageDownloadArea');
 const downloadAllImagesBtn = document.getElementById('downloadAllImages');
-const changeFolderBtn = document.getElementById('changeFolderBtn');
 const downloadStatus = document.getElementById('downloadStatus');
+
+const proxyBaseInput = document.getElementById('proxyBase');
+const saveProxyBtn = document.getElementById('saveProxyBtn');
+const proxyStatus = document.getElementById('proxyStatus');
 
 const videoModel = document.getElementById('videoModel');
 const videoResolutionRatio = document.getElementById('videoResolutionRatio');
@@ -320,21 +342,20 @@ const videoProgressFill = document.getElementById('videoProgressFill');
 const videoStatusText = document.getElementById('videoStatusText');
 const videoWarning = document.getElementById('videoWarning');
 
-// ---------- 状态 ----------
+// ==================== 状态 ====================
 let currentImageUrls = [];
 let isDownloading = false;
-let agnesDirHandle = null; // "Agnes AI" 文件夹句柄
 
-const FOLDER_NAME = 'Agnes AI';
-const SUPPORTS_FS = typeof window.showDirectoryPicker === 'function';
+const PROXY_STORAGE_KEY = 'agnes_proxy_base';
+const PUBLIC_PROXY = 'https://corsproxy.io/?url=';
+let customProxyBase = localStorage.getItem(PROXY_STORAGE_KEY) || '';
 
-// ---------- 最大帧数限制 ----------
+// ==================== 帧数校验 ====================
 const MAX_FRAMES = {
   '1080p': { '16:9': 169, '4:3': 169, '1:1': 169, '3:4': 169, '9:16': 169 },
   '720p':  { '16:9': 409, '4:3': 409, '1:1': 409, '3:4': 409, '9:16': 409 },
   '480p':  { '16:9': 961, '4:3': 961, '1:1': 961, '3:4': 961, '9:16': 961 }
 };
-
 function getFramesForDuration(seconds, frameRate=24) {
   let frames = Math.round(seconds * frameRate);
   frames = Math.floor((frames - 1) / 8) * 8 + 1;
@@ -357,7 +378,7 @@ function validateVideoParams() {
 videoResolutionRatio.addEventListener('change', validateVideoParams);
 videoDuration.addEventListener('change', validateVideoParams);
 
-// ---------- Tab ----------
+// ==================== Tab ====================
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', function() {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -368,12 +389,12 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     });
   });
 });
-
 videoMode.addEventListener('change', function() {
   videoImageUrlGroup.style.display = (this.value === 'image2video') ? 'block' : 'none';
   validateVideoParams();
 });
 
+// ==================== 工具 ====================
 function getApiKey() {
   const key = apiKeyInput.value.trim();
   if (!key) { alert('请填写 API Key'); return null; }
@@ -395,8 +416,8 @@ function showLoading(el, msg='处理中…') {
     document.head.appendChild(s);
   }
 }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-// ---------- 文件系统相关 ----------
 function getImageExt(url) {
   try {
     const u = new URL(url);
@@ -405,61 +426,92 @@ function getImageExt(url) {
   } catch (e) {}
   return 'png';
 }
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function extFromBlobOrUrl(blob, url) {
+  const typeMap = { 'image/png':'png', 'image/jpeg':'jpg', 'image/webp':'webp', 'image/gif':'gif' };
+  if (blob && blob.type && typeMap[blob.type]) return typeMap[blob.type];
+  return getImageExt(url);
+}
 
-// 让用户选择父目录，自动创建/获取 "Agnes AI" 子文件夹
-async function chooseAgnesFolder() {
-  if (!SUPPORTS_FS) throw new Error('浏览器不支持文件夹选择');
-  let startIn;
-  try { startIn = 'downloads'; } catch(e) {}
-  const picked = await window.showDirectoryPicker({ mode: 'readwrite', startIn });
-  if (picked.name === FOLDER_NAME) {
-    agnesDirHandle = picked;
+// ==================== 代理配置 ====================
+function loadProxyConfig() {
+  if (customProxyBase) {
+    proxyBaseInput.value = customProxyBase;
+    proxyStatus.textContent = '已配置自定义代理';
+    proxyStatus.style.color = '#2e8b57';
   } else {
-    agnesDirHandle = await picked.getDirectoryHandle(FOLDER_NAME, { create: true });
+    proxyStatus.textContent = '未配置（将使用公共代理兜底，可能限流）';
   }
-  return agnesDirHandle;
 }
+saveProxyBtn.addEventListener('click', function() {
+  const val = proxyBaseInput.value.trim();
+  if (val && !/^https?:\/\//i.test(val)) {
+    proxyStatus.textContent = '地址需以 http(s):// 开头';
+    proxyStatus.style.color = '#d14545';
+    return;
+  }
+  customProxyBase = val;
+  if (val) {
+    localStorage.setItem(PROXY_STORAGE_KEY, val);
+    proxyStatus.textContent = '已保存自定义代理';
+    proxyStatus.style.color = '#2e8b57';
+  } else {
+    localStorage.removeItem(PROXY_STORAGE_KEY);
+    proxyStatus.textContent = '已清除，将使用公共代理兜底';
+    proxyStatus.style.color = '#7a9ab5';
+  }
+});
+loadProxyConfig();
 
-// 写入单个文件
-async function saveFileToDir(dirHandle, filename, blob) {
-  const fileHandle = await dirHandle.getFileHandle(filename, { create: true });
-  const writable = await fileHandle.createWritable();
-  await writable.write(blob);
-  await writable.close();
-}
-
-// 降级方案：a[download] 普通下载
-async function legacyDownloadOne(url, index) {
-  const filename = `AgnesAI-${Date.now()}-${String(index).padStart(2,'0')}.${getImageExt(url)}`;
+// ==================== 跨域抓取 Blob ====================
+async function fetchImageBlob(url) {
+  // 1. 直连
   try {
     const resp = await fetch(url, { mode: 'cors', credentials: 'omit', cache: 'no-store' });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const blob = await resp.blob();
-    if (!blob.size) throw new Error('空文件');
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-    return true;
-  } catch (err) {
-    // 再降级：新窗口打开
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    return false;
+    if (resp.ok) {
+      const b = await resp.blob();
+      if (b.size) return b;
+    }
+  } catch (e) { /* 预期内跨域失败 */ }
+
+  // 2. 自定义代理
+  if (customProxyBase) {
+    try {
+      const resp = await fetch(customProxyBase + encodeURIComponent(url), { cache: 'no-store' });
+      if (resp.ok) {
+        const b = await resp.blob();
+        if (b.size) return b;
+      }
+    } catch (e) { console.warn('自定义代理失败:', e.message); }
   }
+
+  // 3. 公共代理兜底
+  try {
+    const resp = await fetch(PUBLIC_PROXY + encodeURIComponent(url), { cache: 'no-store' });
+    if (resp.ok) {
+      const b = await resp.blob();
+      if (b.size) return b;
+    }
+  } catch (e) { console.warn('公共代理失败:', e.message); }
+
+  throw new Error('所有获取方式失败（跨域 + 代理均不可用）');
 }
 
-// ---------- 文字 ----------
+// ==================== 单张触发浏览器下载 ====================
+async function triggerDownload(url, index) {
+  const blob = await fetchImageBlob(url);
+  const ext = extFromBlobOrUrl(blob, url);
+  const filename = `AgnesAI-${Date.now()}-${String(index).padStart(2,'0')}.${ext}`;
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+}
+
+// ==================== 文字 ====================
 sendText.addEventListener('click', async function() {
   const key = getApiKey(); if (!key) return;
   const model = textModel.value, prompt = textPrompt.value.trim();
@@ -467,7 +519,6 @@ sendText.addEventListener('click', async function() {
   showLoading(textResult, '思考中…');
   this.disabled = true;
   try {
-    // ★ .cn 镜像
     const resp = await fetch('https://apihub.agnes-ai.cn/v1/chat/completions', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -482,7 +533,7 @@ sendText.addEventListener('click', async function() {
   this.disabled = false;
 });
 
-// ---------- 图像生成 ----------
+// ==================== 图像生成 ====================
 sendImage.addEventListener('click', async function() {
   const key = getApiKey(); if (!key) return;
   const model = imageModel.value, prompt = imagePrompt.value.trim();
@@ -532,39 +583,14 @@ sendImage.addEventListener('click', async function() {
     if (errCount) html += `<p style="color:#d14545;margin-top:10px;">⚠️ ${errCount}张失败，成功${actual}张。</p>`;
     setResult(imageResult, html);
 
-    // 显示下载按钮
-    downloadAllImagesBtn.textContent = `📥 下载全部图片 (${actual}张)`;
+    downloadAllImagesBtn.textContent = `📥 直接下载全部 (${actual}张)`;
     downloadAllImagesBtn.disabled = false;
     imageDownloadArea.style.display = 'block';
-    // 支持 FS 的浏览器显示"更换文件夹"按钮
-    changeFolderBtn.style.display = SUPPORTS_FS ? 'inline-flex' : 'none';
-    if (!SUPPORTS_FS) {
-      downloadStatus.textContent = '当前浏览器不支持自动建文件夹，将使用普通下载（文件名前缀 AgnesAI-）。';
-    } else if (!agnesDirHandle) {
-      downloadStatus.textContent = '首次下载会弹出文件夹选择，程序自动创建 "Agnes AI" 子文件夹。';
-    } else {
-      downloadStatus.textContent = `保存位置：${agnesDirHandle.name}`;
-    }
   } catch (err) { setResult(imageResult, `❌ ${err.message}`, true); }
   this.disabled = false;
 });
 
-// ---------- 更换文件夹 ----------
-changeFolderBtn.addEventListener('click', async function() {
-  try {
-    await chooseAgnesFolder();
-    downloadStatus.textContent = `已选择保存位置，文件将写入 "${agnesDirHandle.name}"`;
-    changeFolderBtn.style.display = 'inline-flex';
-  } catch (err) {
-    if (err.name === 'AbortError') {
-      downloadStatus.textContent = '已取消选择';
-    } else {
-      downloadStatus.textContent = '选择文件夹失败：' + err.message;
-    }
-  }
-});
-
-// ---------- 批量下载 ----------
+// ==================== 批量直接下载 ====================
 downloadAllImagesBtn.addEventListener('click', async function() {
   if (isDownloading) return;
   const total = currentImageUrls.length;
@@ -572,89 +598,34 @@ downloadAllImagesBtn.addEventListener('click', async function() {
 
   isDownloading = true;
   this.disabled = true;
-  const originalLabel = `📥 下载全部图片 (${total}张)`;
+  const originalLabel = `📥 直接下载全部 (${total}张)`;
+  let ok = 0, fail = 0;
+  const failUrls = [];
 
-  // 方案 A：File System Access API
-  if (SUPPORTS_FS) {
-    try {
-      if (!agnesDirHandle) {
-        this.textContent = '📁 请选择保存位置…';
-        downloadStatus.textContent = '正在打开文件夹选择框…';
-        await chooseAgnesFolder();
-        changeFolderBtn.style.display = 'inline-flex';
-      }
-
-      let ok = 0, fail = 0;
-      const failUrls = [];
-
-      for (let i = 0; i < total; i++) {
-        this.textContent = `⏬ 保存中 ${i+1}/${total}…`;
-        downloadStatus.textContent = `正在写入 "${agnesDirHandle.name}"…`;
-        try {
-          const resp = await fetch(currentImageUrls[i], { mode: 'cors', cache: 'no-store' });
-          if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          const blob = await resp.blob();
-          if (!blob.size) throw new Error('空文件');
-          const filename = `AgnesAI-${Date.now()}-${String(i+1).padStart(2,'0')}.${getImageExt(currentImageUrls[i])}`;
-          await saveFileToDir(agnesDirHandle, filename, blob);
-          ok++;
-        } catch (err) {
-          console.warn(`第${i+1}张保存失败`, err);
-          fail++;
-          failUrls.push(currentImageUrls[i]);
-        }
-        if (i < total - 1) await sleep(200);
-      }
-
-      if (fail === 0) {
-        this.textContent = `✅ 已全部保存 (${ok}/${total})`;
-        downloadStatus.textContent = `全部保存到 "${agnesDirHandle.name}" 文件夹。`;
-      } else {
-        this.textContent = `⚠️ 保存完成 (${ok}/${total})`;
-        downloadStatus.textContent = `${fail} 张因跨域限制无法自动保存，已在新窗口打开（可右键另存为）。`;
-        // 失败的在新窗口打开
-        failUrls.forEach((u, idx) => {
-          setTimeout(() => window.open(u, '_blank'), idx * 400);
-        });
-      }
-
-      setTimeout(() => {
-        this.textContent = originalLabel;
-        this.disabled = false;
-        isDownloading = false;
-      }, 3500);
-      return;
-
-    } catch (err) {
-      // 用户取消或 FS 失败 → 降级
-      console.warn('File System Access 失败:', err);
-      if (err.name === 'AbortError') {
-        this.textContent = '已取消';
-        downloadStatus.textContent = '已取消保存。';
-        setTimeout(() => {
-          this.textContent = originalLabel;
-          this.disabled = false;
-          isDownloading = false;
-        }, 1500);
-        return;
-      }
-      // 其他错误继续降级
-      downloadStatus.textContent = '文件夹写入失败，改用普通下载…';
-    }
-  }
-
-  // 方案 B：降级普通下载
-  let ok = 0, openCount = 0;
   for (let i = 0; i < total; i++) {
     this.textContent = `⏬ 下载中 ${i+1}/${total}…`;
-    const success = await legacyDownloadOne(currentImageUrls[i], i + 1);
-    if (success) ok++; else openCount++;
-    if (i < total - 1) await sleep(400);
+    downloadStatus.textContent = '';
+    try {
+      await triggerDownload(currentImageUrls[i], i + 1);
+      ok++;
+    } catch (err) {
+      console.warn(`第${i+1}张下载失败:`, err.message);
+      fail++;
+      failUrls.push(currentImageUrls[i]);
+    }
+    if (i < total - 1) await sleep(300); // 间隔，避免浏览器拦截
   }
-  this.textContent = `✅ 已完成 (${ok}/${total}${openCount ? `，${openCount} 张在新窗口打开` : ''})`;
-  downloadStatus.textContent = SUPPORTS_FS
-    ? '已使用普通下载，文件保存在浏览器默认下载目录。'
-    : '当前浏览器不支持自动建文件夹（建议 Chrome/Edge）。文件已用 "AgnesAI-" 前缀保存到下载目录。';
+
+  if (fail === 0) {
+    this.textContent = `✅ 已下载 (${ok}/${total})`;
+    downloadStatus.textContent = '文件已保存到浏览器默认下载目录。';
+  } else {
+    this.textContent = `⚠️ 完成 (${ok}/${total})`;
+    downloadStatus.textContent = `${fail} 张无法获取，已在新窗口打开（右键另存为）。`;
+    failUrls.forEach((u, idx) => {
+      setTimeout(() => window.open(u, '_blank'), idx * 400);
+    });
+  }
 
   setTimeout(() => {
     this.textContent = originalLabel;
@@ -663,7 +634,7 @@ downloadAllImagesBtn.addEventListener('click', async function() {
   }, 3500);
 });
 
-// ---------- 视频 ----------
+// ==================== 视频 ====================
 let pollingTimer = null;
 
 sendVideo.addEventListener('click', async function() {
@@ -705,7 +676,6 @@ sendVideo.addEventListener('click', async function() {
   this.disabled = true;
 
   try {
-    // ★ .cn 镜像
     const resp = await fetch('https://apihub.agnes-ai.cn/v1/videos', {
       method: 'POST',
       headers: {
@@ -745,7 +715,6 @@ function startPolling(apiKey, videoId) {
       return;
     }
     try {
-      // ★ .cn 镜像
       const url = `https://apihub.agnes-ai.cn/agnesapi?video_id=${encodeURIComponent(videoId)}&model_name=agnes-video-v2.0`;
       const resp = await fetch(url, {
         headers: { 'Authorization': `Bearer ${apiKey}` }
@@ -794,11 +763,10 @@ window.addEventListener('beforeunload', function() {
   if (pollingTimer) clearInterval(pollingTimer);
 });
 
-// 初始化
+// ==================== 初始化 ====================
 validateVideoParams();
 videoMode.dispatchEvent(new Event('change'));
-console.log('Agnes AI 工作室 v2.7 已就绪（.cn 域名 + 保存到 Agnes AI 文件夹）');
-console.log('File System Access API 支持:', SUPPORTS_FS);
+console.log('Agnes AI 工作室 v2.9 已就绪（直接下载）');
 })();
 </script>
 </body>
