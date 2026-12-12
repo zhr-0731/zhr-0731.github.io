@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agnes AI 多功能工作室 v3.1（自动保存+持久化）</title>
+<title>Agnes AI 多功能工作室 v3.2（CORX代理+自动保存）</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -197,7 +197,7 @@ h1 small {
 </head>
 <body>
 <div class="container">
-<h1>🤖 Agnes AI 工作室 <small>v3.1</small></h1>
+<h1>🤖 Agnes AI 工作室 <small>v3.2</small></h1>
 
 <div class="api-section">
   <label for="apiKey">🔑 API Key</label>
@@ -257,12 +257,12 @@ h1 small {
     <button class="btn-secondary" id="changeFolderBtn" style="margin-left:8px; display:none;">📁 选择/更换文件夹</button>
     <span id="downloadStatus" style="font-size:13px;color:#5a7a99;margin-left:10px;display:inline-block;vertical-align:middle;"></span>
 
-    <!-- 代理配置 -->
+    <!-- 代理配置（已内置CORX） -->
     <div class="proxy-row">
-      <span class="proxy-label">🔧 跨域代理</span>
+      <span class="proxy-label">🔧 自定义代理</span>
       <input type="text" id="proxyBase" placeholder="https://你的域名.workers.dev/?url=">
       <button class="btn-secondary" id="saveProxyBtn">保存</button>
-      <span class="proxy-status" id="proxyStatus">可选，自建 Worker 更稳定</span>
+      <span class="proxy-status" id="proxyStatus">默认使用 CORX 公共代理（无需配置）</span>
     </div>
   </div>
 
@@ -364,8 +364,11 @@ let agnesDirHandle = null;
 const FOLDER_NAME = 'Agnes AI';
 const SUPPORTS_FS = typeof window.showDirectoryPicker === 'function';
 
+// 公共 CORX 代理配置（内置你的 Key）
+const PUBLIC_CORX_BASE = 'https://corx.envx.cn/fetch';
+const CORX_KEY = 'corx_wurhkSx9Z5GkXBs85bu8iyqJ-963qATW';
+
 const PROXY_STORAGE_KEY = 'agnes_proxy_base';
-const PUBLIC_PROXY = 'https://corsproxy.io/?url=';
 let customProxyBase = localStorage.getItem(PROXY_STORAGE_KEY) || '';
 
 // ==================== 1. 持久化 API Key ====================
@@ -521,8 +524,6 @@ function loadProxyConfig() {
     proxyBaseInput.value = customProxyBase;
     proxyStatus.textContent = '已配置自定义代理';
     proxyStatus.style.color = '#2e8b57';
-  } else {
-    proxyStatus.textContent = '未配置（将使用公共代理兜底，可能限流）';
   }
 }
 saveProxyBtn.addEventListener('click', function() {
@@ -539,7 +540,7 @@ saveProxyBtn.addEventListener('click', function() {
     proxyStatus.style.color = '#2e8b57';
   } else {
     localStorage.removeItem(PROXY_STORAGE_KEY);
-    proxyStatus.textContent = '已清除，将使用公共代理兜底';
+    proxyStatus.textContent = '已清除，将使用 CORX 公共代理';
     proxyStatus.style.color = '#7a9ab5';
   }
 });
@@ -547,11 +548,13 @@ loadProxyConfig();
 
 // ==================== 跨域抓取 Blob ====================
 async function fetchImageBlob(url) {
+  // 1. 直连 (如果源站允许 CORS 直接通过)
   try {
     const resp = await fetch(url, { mode: 'cors', credentials: 'omit', cache: 'no-store' });
     if (resp.ok) { const b = await resp.blob(); if (b.size) return b; }
   } catch (e) {}
 
+  // 2. 自定义代理 (如果有配置)
   if (customProxyBase) {
     try {
       const resp = await fetch(customProxyBase + encodeURIComponent(url), { cache: 'no-store' });
@@ -559,12 +562,14 @@ async function fetchImageBlob(url) {
     } catch (e) {}
   }
 
+  // 3. CORX 公共代理兜底
   try {
-    const resp = await fetch(PUBLIC_PROXY + encodeURIComponent(url), { cache: 'no-store' });
+    const corxUrl = `${PUBLIC_CORX_BASE}?url=${encodeURIComponent(url)}&corx-key=${CORX_KEY}`;
+    const resp = await fetch(corxUrl, { cache: 'no-store' });
     if (resp.ok) { const b = await resp.blob(); if (b.size) return b; }
-  } catch (e) {}
+  } catch (e) { console.warn('CORX代理获取失败', e); }
 
-  throw new Error('获取失败');
+  throw new Error('所有代理获取方式均失败');
 }
 
 // ==================== 文件夹操作 ====================
@@ -619,7 +624,7 @@ sendImage.addEventListener('click', async function() {
   const size = imageSize.value, n = parseInt(imageCount.value,10);
   if (!prompt) { setResult(imageResult, '❌ 请输入图片描述', true); return; }
 
-  // 生成前顺手解决授权问题 (借由 click 手势)
+  // 生成前顺手解决授权问题
   if (agnesDirHandle && SUPPORTS_FS) {
     try {
       const perm = await agnesDirHandle.queryPermission({ mode: 'readwrite' });
@@ -683,7 +688,6 @@ sendImage.addEventListener('click', async function() {
     if (autoSaveToggle.checked && SUPPORTS_FS && agnesDirHandle) {
       const perm = await agnesDirHandle.queryPermission({ mode: 'readwrite' });
       if (perm === 'granted') {
-        // 静默自动触发下载
         doBatchDownload(true);
       } else {
         updateFolderStatus('未获得文件夹写入权限，已跳过自动保存。可点击按钮手动下载', '#e67e22');
@@ -762,7 +766,7 @@ async function doBatchDownload(isAuto = false) {
     else updateFolderStatus(`⚡ 自动保存完成 (${ok}/${total})`, '#2e8b57');
   } else {
     downloadAllImagesBtn.textContent = `⚠️ 完成 (${ok}/${total})`;
-    updateFolderStatus(`${fail} 张获取失败(可能代理失效)，已在窗口打开`, '#d14545');
+    updateFolderStatus(`${fail} 张获取失败(代理限流或异常)，已在窗口打开`, '#d14545');
     failUrls.forEach((u, idx) => setTimeout(() => window.open(u, '_blank'), idx * 400));
   }
 
@@ -894,7 +898,7 @@ window.addEventListener('beforeunload', function() {
 validateVideoParams();
 videoMode.dispatchEvent(new Event('change'));
 initDirHandle();
-console.log('Agnes AI 工作室 v3.1 已就绪（自动保存+持久化）');
+console.log('Agnes AI 工作室 v3.2 已就绪（内置 CORX 代理）');
 })();
 </script>
 </body>
