@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agnes AI 多功能工作室 v2.7（下载到 Agnes AI 文件夹）</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+  background: #f0f5fa; min-height: 100vh;
+  display: flex; justify-content: center; align-items: center; padding: 20px;
+}
+.container {
+  width: 100%; max-width: 920px; background: #fff;
+  border-radius: 28px; box-shadow: 0 20px 60px rgba(0,20,40,0.12);
+  padding: 30px 28px 20px;
+}
+h1 {
+  font-size: 26px; font-weight: 600; color: #0b1e33;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 2px solid #e8eff6; padding-bottom: 16px; margin-bottom: 24px;
+}
+h1 small {
+  font-size: 14px; font-weight: 400; color: #4a6a85;
+  margin-left: auto; background: #eef4f9; padding: 4px 14px; border-radius: 40px;
+}
+.api-section {
+  display: flex; gap: 12px; flex-wrap: wrap; background: #f7faff;
+  padding: 14px 16px; border-radius: 16px; align-items: center; margin-bottom: 20px;
+}
+.api-section label { font-weight: 500; color: #1f3a57; font-size: 14px; }
+.api-section input[type="text"] {
+  flex: 1; min-width: 200px; padding: 10px 14px;
+  border: 1.5px solid #d5e0e9; border-radius: 40px;
+  font-size: 14px; outline: none; transition: 0.2s;
+  background: #fff; font-family: monospace;
+}
+.api-section input[type="text"]:focus {
+  border-color: #2d7aff; box-shadow: 0 0 0 3px rgba(45,122,255,0.15);
+}
+.tabs {
+  display: flex; gap: 8px; border-bottom: 2px solid #e8eff6;
+  padding-bottom: 10px; margin-bottom: 24px;
+}
+.tab-btn {
+  padding: 10px 24px; border: none; background: transparent;
+  font-size: 15px; font-weight: 500; color: #4a6a85;
+  cursor: pointer; border-radius: 40px; transition: 0.2s;
+}
+.tab-btn:hover { background: #eef4f9; }
+.tab-btn.active {
+  background: #1a3b5d; color: #fff;
+  box-shadow: 0 4px 12px rgba(26,59,93,0.25);
+}
+.panel { display: none; animation: fadeIn 0.25s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.param-group {
+  display: flex; flex-wrap: wrap; gap: 14px 20px;
+  margin-bottom: 16px; align-items: center;
+}
+.param-group label {
+  font-weight: 500; color: #1f3a57; font-size: 14px;
+  display: flex; align-items: center; gap: 6px;
+}
+.param-group select, .param-group input[type="text"] {
+  padding: 8px 14px; border: 1.5px solid #d5e0e9; border-radius: 40px;
+  font-size: 14px; background: #fff; outline: none; transition: 0.2s;
+}
+.param-group select:focus, .param-group input[type="text"]:focus {
+  border-color: #2d7aff; box-shadow: 0 0 0 3px rgba(45,122,255,0.12);
+}
+.prompt-area textarea {
+  width: 100%; min-height: 80px; padding: 14px 16px;
+  border: 1.5px solid #d5e0e9; border-radius: 16px;
+  font-size: 15px; font-family: inherit; resize: vertical;
+  outline: none; transition: 0.2s;
+}
+.prompt-area textarea:focus {
+  border-color: #2d7aff; box-shadow: 0 0 0 3px rgba(45,122,255,0.12);
+}
+.image-url-input { margin-top: 10px; }
+.image-url-input input {
+  width: 100%; padding: 10px 14px; border: 1.5px solid #d5e0e9;
+  border-radius: 40px; font-size: 14px; outline: none;
+}
+.image-url-input input:focus {
+  border-color: #2d7aff; box-shadow: 0 0 0 3px rgba(45,122,255,0.12);
+}
+.btn-send {
+  background: #1a3b5d; color: #fff; border: none;
+  padding: 12px 36px; border-radius: 40px;
+  font-size: 16px; font-weight: 600; cursor: pointer;
+  transition: 0.2s; margin-top: 14px;
+}
+.btn-send:hover { background: #0f2a44; transform: scale(1.02); box-shadow: 0 8px 20px rgba(26,59,93,0.3); }
+.btn-send:disabled { opacity:0.6; cursor:not-allowed; transform:none; box-shadow:none; }
+
+/* 下载按钮样式 */
+.btn-download {
+  background: linear-gradient(135deg, #2d7aff, #1a5ed9);
+  color: #fff; border: none;
+  padding: 10px 26px; border-radius: 40px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: 0.2s; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-download:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(45,122,255,0.35);
+}
+.btn-download:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+.btn-secondary {
+  background: #eef4f9; color: #1f3a57; border: 1.5px solid #d5e0e9;
+  padding: 10px 20px; border-radius: 40px;
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: 0.2s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-secondary:hover:not(:disabled) { background: #e2ecf5; }
+.btn-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.result-box {
+  margin-top: 24px; padding: 20px; background: #f9fcff;
+  border-radius: 20px; border: 1.5px solid #e2ecf5;
+  min-height: 100px; white-space: pre-wrap; word-wrap: break-word;
+  font-size: 15px; line-height: 1.6; color: #132433; transition: 0.3s;
+}
+.result-box .placeholder { color: #8aa3bb; font-style: italic; }
+.result-box img, .result-box video {
+  max-width: 100%; border-radius: 12px; margin-top: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.result-box .single-image {
+  display: block; width: 100%; aspect-ratio: 1/1;
+  object-fit: cover; border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.image-grid { display: grid; gap: 12px; }
+.image-grid img {
+  width: 100%; aspect-ratio: 1/1; object-fit: cover;
+  border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+.image-grid .placeholder-cell {
+  background: #f0f4f8; border-radius: 12px;
+  aspect-ratio: 1/1; border: 2px dashed #d5e0e9;
+}
+.progress-bar {
+  width: 100%; height: 8px; background: #e2ecf5;
+  border-radius: 40px; overflow: hidden; margin: 12px 0;
+}
+.progress-bar .fill {
+  height: 100%; background: #2d7aff; width: 0%;
+  transition: width 0.5s; border-radius: 40px;
+}
+.status-text { font-size: 14px; color: #2d7aff; font-weight: 500; }
+.error-text {
+  color: #d14545; background: #fff0f0;
+  padding: 10px 14px; border-radius: 12px;
+  border-left: 4px solid #d14545;
+}
+.footer {
+  margin-top: 24px; font-size: 13px; color: #5a7a99;
+  text-align: center; border-top: 1px solid #dde8f2; padding-top: 16px;
+}
+@media (max-width:600px) {
+  .container { padding:18px; }
+  .api-section { flex-direction:column; align-items:stretch; }
+  .tabs { flex-wrap:wrap; }
+  .tab-btn { flex:1; text-align:center; padding:10px 12px; }
+  .param-group { flex-direction:column; align-items:stretch; }
+}
+.validation-warning {
+  color: #e67e22; background: #fef9e7;
+  padding: 8px 12px; border-radius: 8px;
+  border-left: 4px solid #e67e22; margin: 8px 0;
+  font-size: 14px; display: none;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🤖 Agnes AI 工作室 <small>v2.7</small></h1>
+
+<div class="api-section">
+  <label for="apiKey">🔑 API Key</label>
+  <input type="text" id="apiKey" placeholder="sk-... 从控制台获取" value="">
+  <span style="font-size:13px;color:#7a9ab5;">（仅本地使用）</span>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="text">💬 文字</button>
+  <button class="tab-btn" data-tab="image">🖼️ 图像</button>
+  <button class="tab-btn" data-tab="video">🎬 视频</button>
+</div>
+
+<!-- 文字面板 -->
+<div id="panel-text" class="panel active">
+  <div class="param-group">
+    <label>🧠 模型 <select id="textModel"><option value="agnes-2.0-flash">agnes-2.0-flash</option></select></label>
+  </div>
+  <div class="prompt-area"><textarea id="textPrompt" placeholder="输入你的问题……">请用一句话介绍人工智能</textarea></div>
+  <button class="btn-send" id="sendText">🚀 发送</button>
+  <div class="result-box" id="textResult"><span class="placeholder">回复将显示在这里</span></div>
+</div>
+
+<!-- 图像面板 -->
+<div id="panel-image" class="panel">
+  <div class="param-group">
+    <label>🧠 模型 <select id="imageModel">
+      <option value="agnes-image-2.0-flash">agnes-image-2.0-flash</option>
+      <option value="agnes-image-2.1-flash">agnes-image-2.1-flash</option>
+    </select></label>
+    <label>📐 尺寸 <select id="imageSize">
+      <option value="512x512">512×512</option>
+      <option value="1024x1024" selected>1024×1024</option>
+      <option value="1792x1024">1792×1024</option>
+      <option value="1024x1792">1024×1792</option>
+    </select></label>
+    <label>🔢 数量 <select id="imageCount">
+      <option value="1">1张</option><option value="2">2张</option>
+      <option value="3">3张</option><option value="4" selected>4张</option>
+      <option value="5">5张</option><option value="6">6张</option>
+      <option value="7">7张</option><option value="8">8张</option>
+      <option value="9">9张</option>
+    </select></label>
+  </div>
+  <div class="prompt-area"><textarea id="imagePrompt" placeholder="描述你想要生成的图片……">一只可爱的橘猫坐在窗台上，阳光洒进来，温暖治愈</textarea></div>
+  <button class="btn-send" id="sendImage">🚀 生成图片</button>
+
+  <!-- 下载区域 -->
+  <div id="imageDownloadArea" style="margin-top:16px; display:none;">
+    <button class="btn-download" id="downloadAllImages">📥 下载全部图片</button>
+    <button class="btn-secondary" id="changeFolderBtn" style="margin-left:8px; display:none;">📁 更换文件夹</button>
+    <span id="downloadStatus" style="font-size:13px;color:#5a7a99;margin-left:10px;display:inline-block;vertical-align:middle;"></span>
+  </div>
+
+  <div class="result-box" id="imageResult"><span class="placeholder">生成的图片将显示在这里</span></div>
+</div>
+
+<!-- 视频面板 -->
+<div id="panel-video" class="panel">
+  <div class="param-group">
+    <label>🧠 模型 <select id="videoModel"><option value="agnes-video-v2.0">agnes-video-v2.0</option></select></label>
+    <label>📐 尺寸&比例 <select id="videoResolutionRatio">
+      <option value="1080p:16:9">1080p 16:9 (横屏)</option>
+      <option value="1080p:9:16">1080p 9:16 (竖屏)</option>
+      <option value="1080p:1:1">1080p 1:1 (方形)</option>
+      <option value="720p:16:9">720p 16:9 (横屏)</option>
+      <option value="720p:9:16" selected>720p 9:16 (竖屏)</option>
+      <option value="720p:1:1">720p 1:1 (方形)</option>
+      <option value="480p:16:9">480p 16:9 (横屏)</option>
+      <option value="480p:9:16">480p 9:16 (竖屏)</option>
+      <option value="480p:1:1">480p 1:1 (方形)</option>
+    </select></label>
+    <label>⏱️ 时长 <select id="videoDuration">
+      <option value="3">3秒</option><option value="5" selected>5秒</option>
+      <option value="10">10秒</option><option value="16">16秒</option>
+      <option value="18">18秒</option><option value="30">30秒 (仅480p)</option>
+      <option value="40">40秒 (仅480p)</option>
+    </select></label>
+  </div>
+  <div class="param-group">
+    <label>🎯 模式 <select id="videoMode">
+      <option value="text2video">文生视频</option>
+      <option value="image2video">图生视频</option>
+    </select></label>
+  </div>
+
+  <div id="videoWarning" class="validation-warning">⚠️ 当前分辨率/比例下，该时长超出最大帧数限制，请调整。</div>
+
+  <div class="prompt-area"><textarea id="videoPrompt" placeholder="描述视频内容……">一只橘猫在金色夕阳下的海滩上行走，柔和海浪，温暖灯光</textarea></div>
+
+  <div class="image-url-input" id="videoImageUrlGroup" style="display:none;">
+    <input type="text" id="videoImageUrl" placeholder="输入图片 URL（公网可访问）" value="https://s41.ax1x.com/2026/06/24/pmtFzL9.png">
+  </div>
+
+  <button class="btn-send" id="sendVideo">🚀 生成视频</button>
+
+  <div class="result-box" id="videoResult">
+    <span class="placeholder">视频生成进度与结果将显示在这里</span>
+    <div class="progress-bar" style="display:none;"><div class="fill" id="videoProgressFill"></div></div>
+    <div class="status-text" id="videoStatusText"></div>
+  </div>
+</div>
+
+<div class="footer">💡 提示：视频生成约需 1~10 分钟，请耐心等待。密钥仅本地保存。</div>
+</div>
+
+<script>
+(function() {
+// ---------- DOM ----------
+const apiKeyInput = document.getElementById('apiKey');
+const textModel = document.getElementById('textModel');
+const textPrompt = document.getElementById('textPrompt');
+const sendText = document.getElementById('sendText');
+const textResult = document.getElementById('textResult');
+
+const imageModel = document.getElementById('imageModel');
+const imageSize = document.getElementById('imageSize');
+const imageCount = document.getElementById('imageCount');
+const imagePrompt = document.getElementById('imagePrompt');
+const sendImage = document.getElementById('sendImage');
+const imageResult = document.getElementById('imageResult');
+const imageDownloadArea = document.getElementById('imageDownloadArea');
+const downloadAllImagesBtn = document.getElementById('downloadAllImages');
+const changeFolderBtn = document.getElementById('changeFolderBtn');
+const downloadStatus = document.getElementById('downloadStatus');
+
+const videoModel = document.getElementById('videoModel');
+const videoResolutionRatio = document.getElementById('videoResolutionRatio');
+const videoDuration = document.getElementById('videoDuration');
+const videoMode = document.getElementById('videoMode');
+const videoPrompt = document.getElementById('videoPrompt');
+const videoImageUrl = document.getElementById('videoImageUrl');
+const videoImageUrlGroup = document.getElementById('videoImageUrlGroup');
+const sendVideo = document.getElementById('sendVideo');
+const videoResult = document.getElementById('videoResult');
+const videoProgressFill = document.getElementById('videoProgressFill');
+const videoStatusText = document.getElementById('videoStatusText');
+const videoWarning = document.getElementById('videoWarning');
+
+// ---------- 状态 ----------
+let currentImageUrls = [];
+let isDownloading = false;
+let agnesDirHandle = null; // "Agnes AI" 文件夹句柄
+
+const FOLDER_NAME = 'Agnes AI';
+const SUPPORTS_FS = typeof window.showDirectoryPicker === 'function';
+
+// ---------- 最大帧数限制 ----------
+const MAX_FRAMES = {
+  '1080p': { '16:9': 169, '4:3': 169, '1:1': 169, '3:4': 169, '9:16': 169 },
+  '720p':  { '16:9': 409, '4:3': 409, '1:1': 409, '3:4': 409, '9:16': 409 },
+  '480p':  { '16:9': 961, '4:3': 961, '1:1': 961, '3:4': 961, '9:16': 961 }
+};
+
+function getFramesForDuration(seconds, frameRate=24) {
+  let frames = Math.round(seconds * frameRate);
+  frames = Math.floor((frames - 1) / 8) * 8 + 1;
+  if (frames < 1) frames = 1;
+  return frames;
+}
+function isFramesValid(resolution, ratio, frames) {
+  const max = MAX_FRAMES[resolution]?.[ratio];
+  if (!max) return true;
+  return frames <= max;
+}
+function validateVideoParams() {
+  const [resolution, ratio] = videoResolutionRatio.value.split(':');
+  const duration = parseInt(videoDuration.value, 10);
+  const frames = getFramesForDuration(duration);
+  const valid = isFramesValid(resolution, ratio, frames);
+  videoWarning.style.display = valid ? 'none' : 'block';
+  return valid;
+}
+videoResolutionRatio.addEventListener('change', validateVideoParams);
+videoDuration.addEventListener('change', validateVideoParams);
+
+// ---------- Tab ----------
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    const tab = this.dataset.tab;
+    ['text','image','video'].forEach(t => {
+      document.getElementById('panel-'+t).classList.toggle('active', t===tab);
+    });
+  });
+});
+
+videoMode.addEventListener('change', function() {
+  videoImageUrlGroup.style.display = (this.value === 'image2video') ? 'block' : 'none';
+  validateVideoParams();
+});
+
+function getApiKey() {
+  const key = apiKeyInput.value.trim();
+  if (!key) { alert('请填写 API Key'); return null; }
+  return key;
+}
+function setResult(el, html, isError=false) {
+  el.innerHTML = html;
+  el.className = 'result-box' + (isError ? ' error-text' : '');
+}
+function showLoading(el, msg='处理中…') {
+  el.innerHTML = `<div style="display:flex;align-items:center;gap:12px;color:#2d7aff;">
+    <div style="width:20px;height:20px;border:3px solid #e0e9f2;border-top-color:#2d7aff;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+    <span>${msg}</span>
+  </div>`;
+  if (!document.querySelector('#spinStyle')) {
+    const s = document.createElement('style');
+    s.id='spinStyle';
+    s.textContent='@keyframes spin { to { transform:rotate(360deg); } }';
+    document.head.appendChild(s);
+  }
+}
+
+// ---------- 文件系统相关 ----------
+function getImageExt(url) {
+  try {
+    const u = new URL(url);
+    const m = u.pathname.match(/\.(png|jpe?g|webp|gif)$/i);
+    if (m) return m[1].toLowerCase();
+  } catch (e) {}
+  return 'png';
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// 让用户选择父目录，自动创建/获取 "Agnes AI" 子文件夹
+async function chooseAgnesFolder() {
+  if (!SUPPORTS_FS) throw new Error('浏览器不支持文件夹选择');
+  let startIn;
+  try { startIn = 'downloads'; } catch(e) {}
+  const picked = await window.showDirectoryPicker({ mode: 'readwrite', startIn });
+  if (picked.name === FOLDER_NAME) {
+    agnesDirHandle = picked;
+  } else {
+    agnesDirHandle = await picked.getDirectoryHandle(FOLDER_NAME, { create: true });
+  }
+  return agnesDirHandle;
+}
+
+// 写入单个文件
+async function saveFileToDir(dirHandle, filename, blob) {
+  const fileHandle = await dirHandle.getFileHandle(filename, { create: true });
+  const writable = await fileHandle.createWritable();
+  await writable.write(blob);
+  await writable.close();
+}
+
+// 降级方案：a[download] 普通下载
+async function legacyDownloadOne(url, index) {
+  const filename = `AgnesAI-${Date.now()}-${String(index).padStart(2,'0')}.${getImageExt(url)}`;
+  try {
+    const resp = await fetch(url, { mode: 'cors', credentials: 'omit', cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const blob = await resp.blob();
+    if (!blob.size) throw new Error('空文件');
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    return true;
+  } catch (err) {
+    // 再降级：新窗口打开
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return false;
+  }
+}
+
+// ---------- 文字 ----------
+sendText.addEventListener('click', async function() {
+  const key = getApiKey(); if (!key) return;
+  const model = textModel.value, prompt = textPrompt.value.trim();
+  if (!prompt) { setResult(textResult, '❌ 请输入问题', true); return; }
+  showLoading(textResult, '思考中…');
+  this.disabled = true;
+  try {
+    // ★ .cn 镜像
+    const resp = await fetch('https://apihub.agnes-ai.cn/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || `HTTP ${resp.status}`);
+    const content = data?.choices?.[0]?.message?.content;
+    if (content) setResult(textResult, content);
+    else throw new Error('未返回有效内容');
+  } catch (err) { setResult(textResult, `❌ ${err.message}`, true); }
+  this.disabled = false;
+});
+
+// ---------- 图像生成 ----------
+sendImage.addEventListener('click', async function() {
+  const key = getApiKey(); if (!key) return;
+  const model = imageModel.value, prompt = imagePrompt.value.trim();
+  const size = imageSize.value, n = parseInt(imageCount.value,10);
+  if (!prompt) { setResult(imageResult, '❌ 请输入图片描述', true); return; }
+
+  imageDownloadArea.style.display = 'none';
+  currentImageUrls = [];
+  downloadStatus.textContent = '';
+
+  this.disabled = true;
+  showLoading(imageResult, `正在生成 ${n} 张图片（共 ${n} 次请求）…`);
+  try {
+    const promises = [];
+    for (let i=0; i<n; i++) {
+      promises.push(fetch('https://apihub.agnes-ai.cn/v1/images/generations', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, prompt, n:1, size })
+      }).then(r => r.json()));
+    }
+    const results = await Promise.all(promises);
+    const urls = [];
+    let errCount = 0;
+    results.forEach((d, idx) => {
+      if (d?.data?.[0]?.url) urls.push(d.data[0].url);
+      else { errCount++; console.warn(`第${idx+1}张失败`, d); }
+    });
+    if (!urls.length) throw new Error('所有图片生成失败');
+
+    const actual = urls.length;
+    currentImageUrls = urls.slice();
+
+    let html = '';
+    if (actual === 1) {
+      html = `<img src="${urls[0]}" alt="生成图片" class="single-image">`;
+    } else {
+      const cols = actual <= 4 ? 2 : 3;
+      const total = actual <= 4 ? 4 : 9;
+      html = `<div class="image-grid" style="grid-template-columns: repeat(${cols}, 1fr);">`;
+      for (let i=0; i<total; i++) {
+        if (i < actual) html += `<img src="${urls[i]}" alt="生成图片${i+1}" loading="lazy">`;
+        else html += `<div class="placeholder-cell"></div>`;
+      }
+      html += `</div>`;
+    }
+    if (errCount) html += `<p style="color:#d14545;margin-top:10px;">⚠️ ${errCount}张失败，成功${actual}张。</p>`;
+    setResult(imageResult, html);
+
+    // 显示下载按钮
+    downloadAllImagesBtn.textContent = `📥 下载全部图片 (${actual}张)`;
+    downloadAllImagesBtn.disabled = false;
+    imageDownloadArea.style.display = 'block';
+    // 支持 FS 的浏览器显示"更换文件夹"按钮
+    changeFolderBtn.style.display = SUPPORTS_FS ? 'inline-flex' : 'none';
+    if (!SUPPORTS_FS) {
+      downloadStatus.textContent = '当前浏览器不支持自动建文件夹，将使用普通下载（文件名前缀 AgnesAI-）。';
+    } else if (!agnesDirHandle) {
+      downloadStatus.textContent = '首次下载会弹出文件夹选择，程序自动创建 "Agnes AI" 子文件夹。';
+    } else {
+      downloadStatus.textContent = `保存位置：${agnesDirHandle.name}`;
+    }
+  } catch (err) { setResult(imageResult, `❌ ${err.message}`, true); }
+  this.disabled = false;
+});
+
+// ---------- 更换文件夹 ----------
+changeFolderBtn.addEventListener('click', async function() {
+  try {
+    await chooseAgnesFolder();
+    downloadStatus.textContent = `已选择保存位置，文件将写入 "${agnesDirHandle.name}"`;
+    changeFolderBtn.style.display = 'inline-flex';
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      downloadStatus.textContent = '已取消选择';
+    } else {
+      downloadStatus.textContent = '选择文件夹失败：' + err.message;
+    }
+  }
+});
+
+// ---------- 批量下载 ----------
+downloadAllImagesBtn.addEventListener('click', async function() {
+  if (isDownloading) return;
+  const total = currentImageUrls.length;
+  if (!total) { alert('没有可下载的图片，请先生成。'); return; }
+
+  isDownloading = true;
+  this.disabled = true;
+  const originalLabel = `📥 下载全部图片 (${total}张)`;
+
+  // 方案 A：File System Access API
+  if (SUPPORTS_FS) {
+    try {
+      if (!agnesDirHandle) {
+        this.textContent = '📁 请选择保存位置…';
+        downloadStatus.textContent = '正在打开文件夹选择框…';
+        await chooseAgnesFolder();
+        changeFolderBtn.style.display = 'inline-flex';
+      }
+
+      let ok = 0, fail = 0;
+      const failUrls = [];
+
+      for (let i = 0; i < total; i++) {
+        this.textContent = `⏬ 保存中 ${i+1}/${total}…`;
+        downloadStatus.textContent = `正在写入 "${agnesDirHandle.name}"…`;
+        try {
+          const resp = await fetch(currentImageUrls[i], { mode: 'cors', cache: 'no-store' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const blob = await resp.blob();
+          if (!blob.size) throw new Error('空文件');
+          const filename = `AgnesAI-${Date.now()}-${String(i+1).padStart(2,'0')}.${getImageExt(currentImageUrls[i])}`;
+          await saveFileToDir(agnesDirHandle, filename, blob);
+          ok++;
+        } catch (err) {
+          console.warn(`第${i+1}张保存失败`, err);
+          fail++;
+          failUrls.push(currentImageUrls[i]);
+        }
+        if (i < total - 1) await sleep(200);
+      }
+
+      if (fail === 0) {
+        this.textContent = `✅ 已全部保存 (${ok}/${total})`;
+        downloadStatus.textContent = `全部保存到 "${agnesDirHandle.name}" 文件夹。`;
+      } else {
+        this.textContent = `⚠️ 保存完成 (${ok}/${total})`;
+        downloadStatus.textContent = `${fail} 张因跨域限制无法自动保存，已在新窗口打开（可右键另存为）。`;
+        // 失败的在新窗口打开
+        failUrls.forEach((u, idx) => {
+          setTimeout(() => window.open(u, '_blank'), idx * 400);
+        });
+      }
+
+      setTimeout(() => {
+        this.textContent = originalLabel;
+        this.disabled = false;
+        isDownloading = false;
+      }, 3500);
+      return;
+
+    } catch (err) {
+      // 用户取消或 FS 失败 → 降级
+      console.warn('File System Access 失败:', err);
+      if (err.name === 'AbortError') {
+        this.textContent = '已取消';
+        downloadStatus.textContent = '已取消保存。';
+        setTimeout(() => {
+          this.textContent = originalLabel;
+          this.disabled = false;
+          isDownloading = false;
+        }, 1500);
+        return;
+      }
+      // 其他错误继续降级
+      downloadStatus.textContent = '文件夹写入失败，改用普通下载…';
+    }
+  }
+
+  // 方案 B：降级普通下载
+  let ok = 0, openCount = 0;
+  for (let i = 0; i < total; i++) {
+    this.textContent = `⏬ 下载中 ${i+1}/${total}…`;
+    const success = await legacyDownloadOne(currentImageUrls[i], i + 1);
+    if (success) ok++; else openCount++;
+    if (i < total - 1) await sleep(400);
+  }
+  this.textContent = `✅ 已完成 (${ok}/${total}${openCount ? `，${openCount} 张在新窗口打开` : ''})`;
+  downloadStatus.textContent = SUPPORTS_FS
+    ? '已使用普通下载，文件保存在浏览器默认下载目录。'
+    : '当前浏览器不支持自动建文件夹（建议 Chrome/Edge）。文件已用 "AgnesAI-" 前缀保存到下载目录。';
+
+  setTimeout(() => {
+    this.textContent = originalLabel;
+    this.disabled = false;
+    isDownloading = false;
+  }, 3500);
+});
+
+// ---------- 视频 ----------
+let pollingTimer = null;
+
+sendVideo.addEventListener('click', async function() {
+  if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null; }
+
+  if (!validateVideoParams()) {
+    setResult(videoResult, '❌ 当前分辨率/比例下，该时长超出最大帧数限制，请调整。', true);
+    return;
+  }
+
+  const key = getApiKey(); if (!key) return;
+  const model = videoModel.value;
+  const prompt = videoPrompt.value.trim();
+  if (!prompt) { setResult(videoResult, '❌ 请输入视频描述', true); return; }
+
+  const duration = parseInt(videoDuration.value, 10);
+  const frame_rate = 24;
+  const num_frames = getFramesForDuration(duration, frame_rate);
+
+  const [resolution, ratio] = videoResolutionRatio.value.split(':');
+  const mode = videoMode.value;
+  const imageUrl = videoImageUrl.value.trim();
+
+  const payload = { model, prompt, resolution, ratio, num_frames, frame_rate };
+
+  if (mode === 'image2video') {
+    if (!imageUrl) {
+      setResult(videoResult, '❌ 图生视频模式请填写图片 URL', true);
+      return;
+    }
+    payload.image = imageUrl;
+    payload.mode = 'ti2vid';
+  }
+
+  console.log('📦 提交视频任务:', payload);
+  showLoading(videoResult, '提交视频任务…');
+  videoProgressFill.parentElement.style.display = 'none';
+  videoStatusText.textContent = '';
+  this.disabled = true;
+
+  try {
+    // ★ .cn 镜像
+    const resp = await fetch('https://apihub.agnes-ai.cn/v1/videos', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${key}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      const errMsg = data.error?.message || data.message || JSON.stringify(data);
+      throw new Error(`HTTP ${resp.status}: ${errMsg}`);
+    }
+    const videoId = data.video_id;
+    if (!videoId) throw new Error('未返回 video_id');
+    setResult(videoResult, `✅ 任务已提交 (ID: ${videoId.substring(0,20)}…)<br>等待生成中…`);
+    videoProgressFill.parentElement.style.display = 'block';
+    videoProgressFill.style.width = '0%';
+    videoStatusText.textContent = '排队中 (0%)';
+    startPolling(key, videoId);
+  } catch (err) {
+    setResult(videoResult, `❌ ${err.message}`, true);
+    this.disabled = false;
+  }
+});
+
+function startPolling(apiKey, videoId) {
+  if (pollingTimer) clearInterval(pollingTimer);
+  let attempts = 0;
+  const maxAttempts = 240;
+  pollingTimer = setInterval(async function() {
+    attempts++;
+    if (attempts > maxAttempts) {
+      clearInterval(pollingTimer); pollingTimer = null;
+      setResult(videoResult, '⏰ 轮询超时，请稍后手动查询。', true);
+      sendVideo.disabled = false;
+      return;
+    }
+    try {
+      // ★ .cn 镜像
+      const url = `https://apihub.agnes-ai.cn/agnesapi?video_id=${encodeURIComponent(videoId)}&model_name=agnes-video-v2.0`;
+      const resp = await fetch(url, {
+        headers: { 'Authorization': `Bearer ${apiKey}` }
+      });
+      if (!resp.ok) {
+        if (resp.status === 503) { console.warn('⏳ 服务繁忙，稍后重试...'); return; }
+        throw new Error(`HTTP ${resp.status}`);
+      }
+      const data = await resp.json();
+      const status = data.status;
+      const prog = data.progress || 0;
+      videoProgressFill.style.width = prog + '%';
+      videoStatusText.textContent = `${status} (${prog}%)`;
+
+      if (status === 'completed') {
+        clearInterval(pollingTimer); pollingTimer = null;
+        sendVideo.disabled = false;
+        const videoUrl = data.remixed_from_video_id;
+        if (videoUrl) {
+          setResult(videoResult, `
+<video controls autoplay loop style="max-width:100%;border-radius:12px;">
+  <source src="${videoUrl}" type="video/mp4">
+  您的浏览器不支持视频播放。
+</video>
+<br><a href="${videoUrl}" target="_blank">📥 下载视频</a>
+`);
+        } else {
+          setResult(videoResult, '✅ 视频生成完成，但未返回URL。', true);
+        }
+        videoProgressFill.parentElement.style.display = 'none';
+        videoStatusText.textContent = '';
+      } else if (status === 'failed') {
+        clearInterval(pollingTimer); pollingTimer = null;
+        sendVideo.disabled = false;
+        setResult(videoResult, `❌ 生成失败：${data.error || '未知错误'}`, true);
+        videoProgressFill.parentElement.style.display = 'none';
+        videoStatusText.textContent = '';
+      }
+    } catch (err) {
+      console.warn('轮询出错:', err.message);
+    }
+  }, 5000);
+}
+
+window.addEventListener('beforeunload', function() {
+  if (pollingTimer) clearInterval(pollingTimer);
+});
+
+// 初始化
+validateVideoParams();
+videoMode.dispatchEvent(new Event('change'));
+console.log('Agnes AI 工作室 v2.7 已就绪（.cn 域名 + 保存到 Agnes AI 文件夹）');
+console.log('File System Access API 支持:', SUPPORTS_FS);
+})();
+</script>
+</body>
+</html>
