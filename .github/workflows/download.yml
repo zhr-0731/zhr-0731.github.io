@@ -1,0 +1,88 @@
+name: Download frontend dependencies
+
+on:
+  workflow_dispatch:
+    inputs:
+      katex_version:
+        description: 'KaTeX version (default 0.16.9)'
+        required: false
+        default: '0.16.9'
+  push:
+    paths:
+      - '.github/workflows/download-deps.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: download-deps
+  cancel-in-progress: false
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    env:
+      KATEX_VERSION: ${{ github.event.inputs.katex_version || '0.16.9' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Show target
+        run: echo "Downloading KaTeX $KATEX_VERSION → css/ + fonts/"
+
+      - name: Fetch KaTeX via npm
+        run: |
+          set -euo pipefail
+          TMP=$(mktemp -d)
+          cd "$TMP"
+          npm pack "katex@${KATEX_VERSION}"
+          tar -xzf katex-*.tgz
+          echo "TMP=$TMP" >> "$GITHUB_ENV"
+
+      - name: Install KaTeX CSS into /css
+        run: |
+          set -euo pipefail
+          mkdir -p css
+          cp "$TMP/package/dist/katex.min.css" css/katex.min.css
+          # KaTeX 默认引用 url(fonts/xxx)；CSS 在 css/ 下，字体在 /fonts/
+          # 需改成相对 css/ 的 ../fonts/
+          sed -i 's|url(fonts/|url(../fonts/|g' css/katex.min.css
+          echo "${KATEX_VERSION}" > css/katex.version
+
+      - name: Install KaTeX fonts into /fonts
+        run: |
+          set -euo pipefail
+          mkdir -p fonts
+          # 清掉旧的 KaTeX 字体，避免版本残留
+          rm -f fonts/KaTeX_*
+          cp "$TMP/package/dist/fonts/"* fonts/
+
+      - name: Verify paths
+        run: |
+          echo "== css =="
+          ls -la css
+          echo "== fonts (first 20) =="
+          ls -la fonts | head -n 20
+          echo "== sample url refs in css =="
+          grep -o 'url([^)]*)' css/katex.min.css | head -n 5
+
+      - name: Cleanup
+        run: rm -rf "$TMP"
+
+      - name: Commit & push
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add css fonts
+          if git diff --staged --quiet; then
+            echo "No changes"
+          else
+            git commit -m "chore: download KaTeX ${KATEX_VERSION} to /css + /fonts"
+            git push
+          fi
