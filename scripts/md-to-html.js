@@ -5,10 +5,22 @@
  * 用法:
  *   node scripts/md-to-html.js post-md/post99.md [post-md/post100.md ...]
  *
+ * 支持:
+ *  - 标准 Markdown
+ *  - 幕布(Mubu)导出格式（- ## 章节 / - ### 小节 / - 内容）
+ *  - 行内 $...$ 与块级 $$...$$ 的 LaTeX 公式（KaTeX 服务端渲染）
+ *  - 表格内的公式（自动把公式中的 | 转成 \vert，避免列被切分）
+ *  - 顶层 # 标题 → 文章标题（并从正文移除，避免重复）
+ *  - 顶层 ![]() 图片 → 封面图（并从正文移除）
+ *  - frontmatter（全部可选）：
+ *      title / date / author / authorUrl / category / tags / excerpt / cover
+ *
  * 自动识别上一篇:
- *   postN.md 的上一篇从 post(N-1).html 开始向前查找，
- *   找到第一个存在的就用；若 post1~post(N-1) 全不存在，
- *   回退到 post.html。
+ *   postN.md 从 post(N-1).html 开始向前查找，找到第一个存在的就用；
+ *   若 post1 ~ post(N-1) 全不存在，回退到 post.html。
+ *   若 post.html 也不存在，则只显示「返回首页」。
+ *
+ * 依赖: gray-matter  markdown-it  katex
  */
 
 'use strict';
@@ -19,11 +31,19 @@ const matter     = require('gray-matter');
 const MarkdownIt = require('markdown-it');
 const katex      = require('katex');
 
+/* ================================================================
+ * 常量
+ * ================================================================ */
+
 const ROOT     = process.cwd();
 const POST_DIR = path.join(ROOT, 'post');
 
 const DEFAULT_COVER =
   'https://images.unsplash.com/photo-1598960087461-556c5a1f864a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200';
+
+/* ================================================================
+ * Markdown 渲染器
+ * ================================================================ */
 
 const md = new MarkdownIt({
   html: true,
@@ -34,9 +54,17 @@ const md = new MarkdownIt({
   },
 });
 
+/* ================================================================
+ * 工具函数
+ * ================================================================ */
+
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
   }[c]));
 }
 
@@ -69,17 +97,29 @@ function firstParagraphExcerpt(mdText) {
   return '';
 }
 
+/* ================================================================
+ * 1) 幕布格式预处理
+ * ================================================================ */
+
 function preprocess(text) {
   const lines = text.split('\n');
   const out = [];
-  for (let line of lines) {
-    line = line.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
 
+  for (let line of lines) {
+    line = line
+      .replace(/&gt;/g, '>')
+      .replace(/&lt;/g, '<')
+      .replace(/&amp;/g, '&');
+
+    // 表格行：去掉缩进 + 保护公式里的 |
     if (/^\s*\|/.test(line)) {
-      line = line.replace(/\$([^$\n]+?)\$/g, (_, tex) => '$' + tex.replace(/\|/g, '\\vert ') + '$');
+      line = line.replace(/\$([^$\n]+?)\$/g, (_, tex) => {
+        return '$' + tex.replace(/\|/g, '\\vert ') + '$';
+      });
       line = line.replace(/^\s+/, '');
     }
 
+    // 幕布标题：- ## xxx / - ### xxx / - #### xxx
     const hm = line.match(/^\s*-\s+(#{2,4})\s+(.+)$/);
     if (hm) {
       out.push('');
@@ -88,26 +128,40 @@ function preprocess(text) {
       continue;
     }
 
+    // 幕布内容项：- xxx
     const cm = line.match(/^\s*-\s+(.+)$/);
-    if (cm) { out.push(`- ${cm[1]}`); continue; }
+    if (cm) {
+      out.push(`- ${cm[1]}`);
+      continue;
+    }
 
     out.push(line);
   }
+
   return out.join('\n');
 }
 
+/* ================================================================
+ * 2) 数学公式提取 / 恢复
+ * ================================================================ */
+
 function extractMath(text) {
   const blocks = [];
+
+  // 块级 $$...$$
   text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
     const i = blocks.length;
     blocks.push({ tex: tex.trim(), display: true });
     return `@@MATH@@${i}@@`;
   });
+
+  // 行内 $...$（不跨行、不匹配 $$）
   text = text.replace(/(?<!\$)\$([^$\n]+?)\$(?!\$)/g, (_, tex) => {
     const i = blocks.length;
     blocks.push({ tex: tex.trim(), display: false });
     return `@@MATH@@${i}@@`;
   });
+
   return { text, blocks };
 }
 
@@ -127,6 +181,10 @@ function restoreMath(html, blocks) {
   });
 }
 
+/* ================================================================
+ * 3) 从正文抽取封面图（第一个独占一行的 ![]()）
+ * ================================================================ */
+
 function extractCover(body) {
   const m = body.match(/^[ \t]*!\[[^\]]*\]\([^)]+\)[ \t]*$/m);
   if (m) {
@@ -137,14 +195,12 @@ function extractCover(body) {
 }
 
 /* ================================================================
- * 找上一篇：
- *   postN → 从 post(N-1) 向下找，遇到第一个存在的就用
- *   postN 无更早的（或 post1）→ 回退到 post.html
- *   post.html 本身也不存在 → 返回 null
- *
- * 返回 { link, title } 或 null
- * title 直接是 HTML 里已转义的内容，可直接插入
+ * 4) 找上一篇
+ *    postN → 从 post(N-1) 向下找，遇到第一个存在的就用
+ *    无更早的（或 post1）→ 回退到 post.html
+ *    都不存在 → 返回 null
  * ================================================================ */
+
 function findPrevPost(num) {
   const readTitle = (filePath) => {
     try {
@@ -177,20 +233,34 @@ function findPrevPost(num) {
 }
 
 /* ================================================================
- * HTML 模板
+ * 5) HTML 模板
  * ================================================================ */
+
 function renderTemplate({
-  title, dateCN, dateISO, tags, excerpt, cover, content,
-  author, authorUrl, prev,
+  title,
+  dateCN,
+  dateISO,
+  tags,
+  excerpt,
+  cover,
+  content,
+  author,
+  authorUrl,
+  prev,
 }) {
   const tagHtml = tags
     .map(t => `<a class="article-tag" href="#">${escapeHtml(t)}</a>`)
     .join('\n                    ');
 
+  // 作者：有 authorUrl 用链接，没有则纯文本
+  const authorHtml = authorUrl
+    ? `<a href="${escapeHtml(authorUrl)}" target="_blank">${escapeHtml(author)}</a>`
+    : escapeHtml(author);
+
   // 上一篇存在 → [上一篇][返回首页]
-  // 上一篇不存在 → [返回首页]（放在 previous 位置）
+  // 上一篇不存在 → [返回首页]
   const navigationHtml = prev
-    ? `            <a class="navigation-item navigation-previous" href="${prev.link}">
+    ? `            <a class="navigation-item navigation-previous" href="${escapeHtml(prev.link)}">
                 <span class="navigation-label">上一篇</span>
                 <h4 class="navigation-title">${prev.title}</h4>
             </a>
@@ -253,7 +323,8 @@ function renderTemplate({
                     </ul>
                 </nav>
 
-                <div class="header-search">
+                <!-- margin-left:0 覆盖 universal.css 的 margin-left:auto，让 nav 居中 -->
+                <div class="header-search" style="margin-left: 0;">
                     <input type="text" id="searchQuery" placeholder="搜索文章..." autocomplete="off">
                     <button id="searchSubmitBtn">🔍</button>
                 </div>
@@ -266,7 +337,7 @@ function renderTemplate({
         <article class="article">
             <header class="article-header">
                 <div class="article-meta">
-                    作者：<a href="${authorUrl || 'https://github.com/zhr-0731'}" target="_blank">${escapeHtml(author || 'zhr')}</a>
+                    作者：${authorHtml}
                     分类：
                     ${tagHtml}
                     —
@@ -278,7 +349,7 @@ function renderTemplate({
                 <p class="article-excerpt">${escapeHtml(excerpt)}</p>
 
                 <figure class="article-image">
-                    <img src="${cover}" alt="${escapeHtml(title)}">
+                    <img src="${escapeHtml(cover)}" alt="${escapeHtml(title)}">
                 </figure>
             </header>
 
@@ -367,8 +438,9 @@ ${navigationHtml}
 }
 
 /* ================================================================
- * 单个文件转换
+ * 6) 单个文件转换
  * ================================================================ */
+
 function convertOne(relPath) {
   relPath = relPath.replace(/\\/g, '/').trim();
   if (!relPath) return false;
@@ -403,7 +475,10 @@ function convertOne(relPath) {
   let cover = fm.cover;
   if (!cover) {
     const r = extractCover(body);
-    if (r.cover) { cover = r.cover; body = r.body; }
+    if (r.cover) {
+      cover = r.cover;
+      body = r.body;
+    }
   }
   if (!cover) cover = DEFAULT_COVER;
 
@@ -432,10 +507,13 @@ function convertOne(relPath) {
     ? fm.tags
     : (fm.category ? [fm.category] : ['技术']);
 
-  const author    = fm.author    || 'zhr';
-  const authorUrl = fm.authorUrl || 'https://github.com/zhr-0731';
+  const author    = fm.author || 'zhr-0731';
+  // 支持 authorUrl；未显式提供时，如果作者是默认名则给 GitHub 链接，否则纯文本
+  const authorUrl = fm.authorUrl !== undefined
+    ? fm.authorUrl
+    : (author === 'zhr-0731' || author === 'zhr' ? 'https://github.com/zhr-0731' : null);
 
-  // ---- 上一篇（N-1 向前回溯；回退到 post.html）----
+  // ---- 上一篇 ----
   const numMatch = base.match(/^post(\d+)$/);
   const num = numMatch ? parseInt(numMatch[1], 10) : null;
   const prev = findPrevPost(num);
@@ -456,14 +534,21 @@ function convertOne(relPath) {
 
   fs.mkdirSync(POST_DIR, { recursive: true });
   fs.writeFileSync(path.join(POST_DIR, base + '.html'), html, 'utf8');
+
+  // ---- 删除源 md ----
   fs.unlinkSync(src);
 
   console.log(`✓ ${relPath} → post/${base}.html` + (prev ? `  ← 上一篇: ${prev.link}` : '  （无上一篇）'));
   return true;
 }
 
+/* ================================================================
+ * 7) 入口
+ * ================================================================ */
+
 function main() {
   const files = process.argv.slice(2);
+
   if (!files.length) {
     console.log('没有需要转换的文件。');
     process.exit(0);
@@ -479,6 +564,7 @@ function main() {
       console.error(e && e.stack ? e.stack : e);
     }
   }
+
   console.log(`完成：成功 ${ok} 个${fail ? `，失败 ${fail} 个` : ''}。`);
   if (fail > 0) process.exit(1);
 }
