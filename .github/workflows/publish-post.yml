@@ -6,6 +6,7 @@ on:
     paths:
       - 'post-md/*.md'
       - '!post-md/INTRO.md'
+      - '!post-md/example.md'    # ← 新增这一行
 
 permissions:
   contents: write
@@ -37,13 +38,11 @@ jobs:
         run: |
           set -euo pipefail
           : > new-posts.txt
-
           BEFORE="${{ github.event.before }}"
           if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
              || ! git rev-parse --verify "$BEFORE^{commit}" >/dev/null 2>&1; then
             BEFORE=$(git rev-parse HEAD^ 2>/dev/null || echo "")
           fi
-
           if [ -n "$BEFORE" ]; then
             while IFS=$'\t' read -r status file; do
               if [[ "$file" =~ ^post-md/post[0-9]+\.md$ ]]; then
@@ -51,7 +50,6 @@ jobs:
               fi
             done < <(git -c core.quotepath=false diff --name-status --diff-filter=A "$BEFORE" HEAD)
           fi
-
           echo "== Newly added post files =="
           cat new-posts.txt
           count=$(wc -l < new-posts.txt | tr -d ' ')
