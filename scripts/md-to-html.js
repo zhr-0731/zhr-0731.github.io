@@ -5,16 +5,10 @@
  * 用法:
  *   node scripts/md-to-html.js post-md/post99.md [post-md/post100.md ...]
  *
- * 支持:
- *  - 标准 Markdown
- *  - 幕布(Mubu)导出格式（- ## 章节 / - ### 小节 / - 内容）
- *  - 行内 $...$ 与块级 $$...$$ 的 LaTeX 公式（KaTeX 服务端渲染）
- *  - 表格内的公式（自动把公式中的 | 转成 \vert，避免列被切分）
- *  - 顶层 # 标题 → 文章标题（并从正文移除）
- *  - 顶层 ![]() 图片 → 封面图（并从正文移除）
- *  - frontmatter（全部可选）：title / date / author / category / tags / excerpt / cover
- *
- * 依赖: gray-matter  markdown-it  katex
+ * 自动识别上一篇:
+ *   postN.md 的上一篇从 post(N-1).html 开始向前查找，
+ *   找到第一个存在的就用；若 post1~post(N-1) 全不存在，
+ *   回退到 post.html。
  */
 
 'use strict';
@@ -142,10 +136,72 @@ function extractCover(body) {
   return { cover: null, body };
 }
 
-function renderTemplate({ title, dateCN, dateISO, tags, excerpt, cover, content, author, authorUrl }) {
+/* ================================================================
+ * 找上一篇：
+ *   postN → 从 post(N-1) 向下找，遇到第一个存在的就用
+ *   postN 无更早的（或 post1）→ 回退到 post.html
+ *   post.html 本身也不存在 → 返回 null
+ *
+ * 返回 { link, title } 或 null
+ * title 直接是 HTML 里已转义的内容，可直接插入
+ * ================================================================ */
+function findPrevPost(num) {
+  const readTitle = (filePath) => {
+    try {
+      const html = fs.readFileSync(filePath, 'utf8');
+      const m = html.match(/<h1 class="article-title">([\s\S]*?)<\/h1>/);
+      return m ? m[1].trim() : null;
+    } catch {
+      return null;
+    }
+  };
+
+  if (num !== null && num > 1) {
+    for (let m = num - 1; m >= 1; m--) {
+      const cand = path.join(POST_DIR, `post${m}.html`);
+      if (fs.existsSync(cand)) {
+        const title = readTitle(cand);
+        if (title) return { link: `post${m}.html`, title };
+      }
+    }
+  }
+
+  // 回退到 post.html（第一篇文章）
+  const first = path.join(POST_DIR, 'post.html');
+  if (fs.existsSync(first)) {
+    const title = readTitle(first);
+    if (title) return { link: 'post.html', title };
+  }
+
+  return null;
+}
+
+/* ================================================================
+ * HTML 模板
+ * ================================================================ */
+function renderTemplate({
+  title, dateCN, dateISO, tags, excerpt, cover, content,
+  author, authorUrl, prev,
+}) {
   const tagHtml = tags
     .map(t => `<a class="article-tag" href="#">${escapeHtml(t)}</a>`)
     .join('\n                    ');
+
+  // 上一篇存在 → [上一篇][返回首页]
+  // 上一篇不存在 → [返回首页]（放在 previous 位置）
+  const navigationHtml = prev
+    ? `            <a class="navigation-item navigation-previous" href="${prev.link}">
+                <span class="navigation-label">上一篇</span>
+                <h4 class="navigation-title">${prev.title}</h4>
+            </a>
+            <a class="navigation-item navigation-next" href="https://zhr-0731.github.io/index.html">
+                <span class="navigation-label">返回首页</span>
+                <h4 class="navigation-title">浏览更多文章</h4>
+            </a>`
+    : `            <a class="navigation-item navigation-previous" href="https://zhr-0731.github.io/index.html">
+                <span class="navigation-label">返回首页</span>
+                <h4 class="navigation-title">浏览更多文章</h4>
+            </a>`;
 
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -234,10 +290,7 @@ ${content}
 
         <!-- 导航按钮 -->
         <div class="navigation">
-            <a class="navigation-item navigation-previous" href="https://zhr-0731.github.io/index.html">
-                <span class="navigation-label">返回首页</span>
-                <h4 class="navigation-title">浏览更多文章</h4>
-            </a>
+${navigationHtml}
         </div>
 
         <!-- 评论区域 -->
@@ -313,6 +366,9 @@ ${content}
 `;
 }
 
+/* ================================================================
+ * 单个文件转换
+ * ================================================================ */
 function convertOne(relPath) {
   relPath = relPath.replace(/\\/g, '/').trim();
   if (!relPath) return false;
@@ -334,7 +390,7 @@ function convertOne(relPath) {
 
   let body = rawBody;
 
-  // ---- title（无论 frontmatter 有无，都尝试移除正文 h1，避免重复）----
+  // ---- title（无论 frontmatter 有无，都移除正文 h1，避免重复）----
   let title = fm.title;
   const h1 = body.match(/^#\s+(.+)$/m);
   if (h1) {
@@ -358,7 +414,7 @@ function convertOne(relPath) {
   // ---- 摘要 ----
   const excerpt = fm.excerpt || firstParagraphExcerpt(mdNoMath) || title;
 
-  // ---- 渲染 ----
+  // ---- 渲染正文 ----
   const contentHTML = restoreMath(md.render(mdNoMath), blocks);
 
   // ---- 元数据 ----
@@ -379,6 +435,11 @@ function convertOne(relPath) {
   const author    = fm.author    || 'zhr';
   const authorUrl = fm.authorUrl || 'https://github.com/zhr-0731';
 
+  // ---- 上一篇（N-1 向前回溯；回退到 post.html）----
+  const numMatch = base.match(/^post(\d+)$/);
+  const num = numMatch ? parseInt(numMatch[1], 10) : null;
+  const prev = findPrevPost(num);
+
   // ---- 写出 ----
   const html = renderTemplate({
     title,
@@ -390,13 +451,14 @@ function convertOne(relPath) {
     content: contentHTML,
     author,
     authorUrl,
+    prev,
   });
 
   fs.mkdirSync(POST_DIR, { recursive: true });
   fs.writeFileSync(path.join(POST_DIR, base + '.html'), html, 'utf8');
   fs.unlinkSync(src);
 
-  console.log(`✓ ${relPath} → post/${base}.html`);
+  console.log(`✓ ${relPath} → post/${base}.html` + (prev ? `  ← 上一篇: ${prev.link}` : '  （无上一篇）'));
   return true;
 }
 
