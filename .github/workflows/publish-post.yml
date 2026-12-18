@@ -1,0 +1,81 @@
+name: Publish post from markdown
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'post-md/*.md'
+      - '!post-md/INTRO.md'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-post-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install converter deps
+        run: npm install --no-save --no-package-lock gray-matter markdown-it katex
+
+      - name: Detect newly added post markdown files
+        id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > new-posts.txt
+
+          BEFORE="${{ github.event.before }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+             || ! git rev-parse --verify "$BEFORE^{commit}" >/dev/null 2>&1; then
+            BEFORE=$(git rev-parse HEAD^ 2>/dev/null || echo "")
+          fi
+
+          if [ -n "$BEFORE" ]; then
+            while IFS=$'\t' read -r status file; do
+              if [[ "$file" =~ ^post-md/post[0-9]+\.md$ ]]; then
+                echo "$file" >> new-posts.txt
+              fi
+            done < <(git -c core.quotepath=false diff --name-status --diff-filter=A "$BEFORE" HEAD)
+          fi
+
+          echo "== Newly added post files =="
+          cat new-posts.txt
+          count=$(wc -l < new-posts.txt | tr -d ' ')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Convert markdown to html and delete md
+        if: steps.detect.outputs.count != 0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < new-posts.txt
+          node scripts/md-to-html.js "${files[@]}"
+
+      - name: Commit and push
+        if: steps.detect.outputs.count != 0
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add post post-md
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: publish new post from markdown"
+            git push
+          fi
