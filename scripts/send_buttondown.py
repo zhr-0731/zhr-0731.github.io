@@ -19,31 +19,59 @@ print(f"环境变量 REPO: {repo_name}", flush=True)
 
 API_BASE = 'https://api.buttondown.email/v1'
 
+
 def get_new_posts():
-    """通过 git diff 获取本次推送新增的 post 文件夹下的文件"""
+    """
+    优先读取 workflow 传入的 NEW_POSTS 环境变量（逗号分隔的 post/*.html 路径）；
+    否则尝试用 git diff-tree 检测当前 HEAD 提交新增的 post/ 下文件。
+    """
+    env_posts = (os.getenv('NEW_POSTS') or '').strip()
+    if env_posts:
+        posts = [p.strip() for p in env_posts.split(',') if p.strip()]
+        print(f"从 NEW_POSTS 环境变量读取: {posts}", flush=True)
+        return posts
+
+    # 回退：检测当前 HEAD 提交新增的文件
     try:
+        # 优先 diff-tree，只比对 HEAD 与它的父提交
         result = subprocess.run(
-            ['git', 'diff', '--name-only', '--diff-filter=A', 'HEAD~1', 'HEAD'],
+            ['git', 'diff-tree', '--no-commit-id', '--name-only', '-r',
+             '--diff-filter=A', 'HEAD'],
             capture_output=True, text=True, check=False
         )
-        if result.returncode != 0:
-            print("git diff 返回错误，可能没有上一次提交。退出。", flush=True)
-            return []
+        if result.returncode != 0 or not result.stdout.strip():
+            print("diff-tree 未检测到或失败，尝试 HEAD~1 对比...", flush=True)
+            result = subprocess.run(
+                ['git', 'diff', '--name-only', '--diff-filter=A', 'HEAD~1', 'HEAD'],
+                capture_output=True, text=True, check=False
+            )
+            if result.returncode != 0:
+                print(f"git diff 失败: {result.stderr.strip()}", flush=True)
+                return []
 
         output = result.stdout.strip()
         if not output:
+            print("git 未检测到新增文件", flush=True)
             return []
-        files = output.split('\n')
-        print(f"git diff 检测到的新增文件: {files}", flush=True)
-        posts = [f for f in files if f.startswith('post/')]
+
+        files = [line.strip() for line in output.split('\n') if line.strip()]
+        print(f"git 检测到的新增文件: {files}", flush=True)
+
+        posts = [f for f in files if f.startswith('post/') and f.endswith('.html')]
         print(f"新增的文章: {posts}", flush=True)
         return posts
+
     except Exception as e:
-        print(f"执行 git diff 失败: {e}", flush=True)
+        print(f"执行 git 检测失败: {e}", flush=True)
         return []
+
 
 def extract_post_info(post_path):
     """从 HTML 文件中提取标题、摘要和正文 HTML"""
+    if not os.path.exists(post_path):
+        print(f"文件不存在: {post_path}", flush=True)
+        return None, None, None, None
+
     try:
         with open(post_path, 'r', encoding='utf-8') as f:
             html = f.read()
@@ -54,7 +82,7 @@ def extract_post_info(post_path):
 
     soup = BeautifulSoup(html, 'html.parser')
 
-    # 提取标题
+    # 标题
     title_tag = soup.find('h1', class_='article-title')
     if title_tag:
         title = title_tag.get_text(strip=True)
@@ -63,7 +91,7 @@ def extract_post_info(post_path):
         title = title_tag.get_text(strip=True) if title_tag else "无标题"
     print(f"标题: {title}", flush=True)
 
-    # 提取摘要
+    # 摘要
     meta_desc = soup.find('meta', attrs={'name': 'description'})
     if meta_desc and meta_desc.get('content'):
         summary = meta_desc['content']
@@ -76,17 +104,15 @@ def extract_post_info(post_path):
             summary = ""
     print(f"摘要: {summary}", flush=True)
 
-    # 提取正文 HTML（只保留 article-content 部分）
+    # 正文
     content_div = soup.find('div', class_='article-content')
     if content_div:
-        # 移除可能包含的脚本、样式，但保留图片
         for tag in content_div.find_all(['script', 'style']):
             tag.decompose()
         body_html = str(content_div)
     else:
         body_html = "<p>文章内容无法提取</p>"
 
-    # 构造文章 URL
     base_url = "https://zhr-0731.github.io"
     name = os.path.basename(post_path).replace('.html', '')
     article_url = f"{base_url}/post/{name}.html"
@@ -94,14 +120,14 @@ def extract_post_info(post_path):
 
     return title, summary, body_html, article_url
 
+
 def send_buttondown_email(title, summary, body_html, article_url):
-    """调用 Buttondown API 创建并发送邮件（直接发送 HTML）"""
+    """调用 Buttondown API 创建并发送邮件"""
     headers = {
         'Authorization': f'Token {api_key}',
         'Content-Type': 'application/json',
     }
 
-    # 构建完整的邮件 HTML，添加阅读全文链接和你专属的 CC 许可协议
     full_html = f"""
 {body_html}
 
@@ -111,7 +137,6 @@ def send_buttondown_email(title, summary, body_html, article_url):
 </p>
 <p style="color: #888; font-size: 0.9em; text-align: center;">如果邮件中图片无法显示，请点击阅读全文在浏览器中查看。</p>
 
-<!-- 添加专属 CC BY-NC 许可声明（包含三张图标） -->
 <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
     <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr的博客</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
     <div style="margin: 10px 0;">
@@ -129,13 +154,13 @@ def send_buttondown_email(title, summary, body_html, article_url):
     email_data = {
         "subject": f"{title}",
         "body": full_html,
-        "status": "about_to_send",          # 立即发送给所有订阅者
+        "status": "about_to_send",
     }
 
     print("正在创建并发送邮件...", flush=True)
 
     try:
-        resp = requests.post(f"{API_BASE}/emails", json=email_data, headers=headers)
+        resp = requests.post(f"{API_BASE}/emails", json=email_data, headers=headers, timeout=30)
         resp.raise_for_status()
         result = resp.json()
         print(f"Buttondown 响应: {result}", flush=True)
@@ -143,9 +168,12 @@ def send_buttondown_email(title, summary, body_html, article_url):
         return True
     except Exception as e:
         print(f"发送邮件失败: {e}", flush=True)
-        if 'resp' in locals():
+        try:
             print(f"响应内容: {resp.text}", flush=True)
+        except Exception:
+            pass
         return False
+
 
 def main():
     new_posts = get_new_posts()
@@ -153,18 +181,24 @@ def main():
         print("没有新增文章，脚本正常退出", flush=True)
         sys.exit(0)
 
-    post_path = new_posts[0]
-    print(f"处理文章: {post_path}", flush=True)
+    overall_ok = True
+    for post_path in new_posts:
+        print(f"处理文章: {post_path}", flush=True)
 
-    title, summary, body_html, article_url = extract_post_info(post_path)
-    if not title:
-        sys.exit(1)
+        title, summary, body_html, article_url = extract_post_info(post_path)
+        if not title:
+            print(f"跳过（提取失败）: {post_path}", flush=True)
+            overall_ok = False
+            continue
 
-    success = send_buttondown_email(title, summary, body_html, article_url)
-    if not success:
+        if not send_buttondown_email(title, summary, body_html, article_url):
+            overall_ok = False
+
+    if not overall_ok:
         sys.exit(1)
 
     print("=== 脚本执行完毕 ===", flush=True)
+
 
 if __name__ == '__main__':
     main()
