@@ -14,11 +14,8 @@
  *  - 顶层 ![]() 图片 → 封面图（并从正文移除）
  *  - frontmatter（全部可选）：
  *      title / date / author / authorUrl / category / tags / excerpt / cover
- *
- * 自动识别上一篇:
- *   postN.md 从 post(N-1).html 开始向前查找，找到第一个存在的就用；
- *   若 post1 ~ post(N-1) 全不存在，回退到 post.html。
- *   若 post.html 也不存在，则只显示「返回首页」。
+ *  - 自动识别上一篇（postN → post(N-1) 向前回溯，回退到 post.html）
+ *  - 分类/标签包含「哀悼、悼念、缅怀、追思…」时，自动移除音乐播放器与背景音乐
  *
  * 依赖: gray-matter  markdown-it  katex
  */
@@ -40,6 +37,11 @@ const POST_DIR = path.join(ROOT, 'post');
 
 const DEFAULT_COVER =
   'https://images.unsplash.com/photo-1598960087461-556c5a1f864a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200';
+
+// 命中任意一个词，即禁用背景音乐并移除播放器
+const NO_MUSIC_KEYWORDS = [
+  '哀悼', '悼念', '缅怀', '追思', '追悼', '沉痛', '悼',
+];
 
 /* ================================================================
  * Markdown 渲染器
@@ -196,9 +198,6 @@ function extractCover(body) {
 
 /* ================================================================
  * 4) 找上一篇
- *    postN → 从 post(N-1) 向下找，遇到第一个存在的就用
- *    无更早的（或 post1）→ 回退到 post.html
- *    都不存在 → 返回 null
  * ================================================================ */
 
 function findPrevPost(num) {
@@ -222,7 +221,6 @@ function findPrevPost(num) {
     }
   }
 
-  // 回退到 post.html（第一篇文章）
   const first = path.join(POST_DIR, 'post.html');
   if (fs.existsSync(first)) {
     const title = readTitle(first);
@@ -247,18 +245,16 @@ function renderTemplate({
   author,
   authorUrl,
   prev,
+  disableMusic,
 }) {
   const tagHtml = tags
     .map(t => `<a class="article-tag" href="#">${escapeHtml(t)}</a>`)
     .join('\n                    ');
 
-  // 作者：有 authorUrl 用链接，没有则纯文本
   const authorHtml = authorUrl
     ? `<a href="${escapeHtml(authorUrl)}" target="_blank">${escapeHtml(author)}</a>`
     : escapeHtml(author);
 
-  // 上一篇存在 → [上一篇][返回首页]
-  // 上一篇不存在 → [返回首页]
   const navigationHtml = prev
     ? `            <a class="navigation-item navigation-previous" href="${escapeHtml(prev.link)}">
                 <span class="navigation-label">上一篇</span>
@@ -272,6 +268,39 @@ function renderTemplate({
                 <span class="navigation-label">返回首页</span>
                 <h4 class="navigation-title">浏览更多文章</h4>
             </a>`;
+
+  // ---- 音乐播放器（导航栏内）----
+  const musicPlayerNavHtml = disableMusic
+    ? ''
+    : `                        <!-- 导航栏中的音乐播放器 -->
+                        <li class="nav-music-player">
+                            <div class="music-controls-compact">
+                                <button class="play-pause-btn-compact playing" id="playPauseBtnCompact">
+                                    <span class="play-icon">▶</span>
+                                    <span class="pause-icon">❚❚</span>
+                                </button>
+
+                                <div class="music-album-compact">
+                                    <img src="https://s41.ax1x.com/2026/01/10/pZ0cJLq.jpg" alt="专辑封面" class="album-image-compact">
+                                </div>
+
+                                <div class="music-title-compact" id="musicTitleCompact">金鹰955</div>
+                            </div>
+                        </li>
+
+`;
+
+  // ---- 底部音频元素 + music.js ----
+  const musicAudioHtml = disableMusic
+    ? ''
+    : `    <!-- 音频元素 -->
+    <audio id="backgroundMusic" loop autoplay>
+        <source src="https://rscdn.ajmide.com/r_1700/nglive_1700.m3u8" type="application/vnd.apple.mpegurl">
+        您的浏览器不支持音频播放
+    </audio>
+
+    <script src="../js/post/music.js"></script>
+`;
 
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -301,23 +330,7 @@ function renderTemplate({
 
                 <nav>
                     <ul>
-                        <!-- 导航栏中的音乐播放器 -->
-                        <li class="nav-music-player">
-                            <div class="music-controls-compact">
-                                <button class="play-pause-btn-compact playing" id="playPauseBtnCompact">
-                                    <span class="play-icon">▶</span>
-                                    <span class="pause-icon">❚❚</span>
-                                </button>
-
-                                <div class="music-album-compact">
-                                    <img src="https://s41.ax1x.com/2026/01/10/pZ0cJLq.jpg" alt="专辑封面" class="album-image-compact">
-                                </div>
-
-                                <div class="music-title-compact" id="musicTitleCompact">金鹰955</div>
-                            </div>
-                        </li>
-
-                        <li><a href="https://zhr-0731.github.io/index.html">文章|Article</a></li>
+${musicPlayerNavHtml}                        <li><a href="https://zhr-0731.github.io/index.html">文章|Article</a></li>
                         <li><a href="https://zhr-0731.github.io/about.html">关于|About</a></li>
                         <li><a href="https://zhr-0731.github.io/rss.html">订阅|RSS</a></li>
                     </ul>
@@ -424,14 +437,7 @@ ${navigationHtml}
         </div>
     </footer>
 
-    <!-- 音频元素 -->
-    <audio id="backgroundMusic" loop autoplay>
-        <source src="https://rscdn.ajmide.com/r_1700/nglive_1700.m3u8" type="application/vnd.apple.mpegurl">
-        您的浏览器不支持音频播放
-    </audio>
-
-    <script src="../js/post/music.js"></script>
-    <script src="../js/search.js"></script>
+${musicAudioHtml}    <script src="../js/search.js"></script>
 </body>
 </html>
 `;
@@ -504,14 +510,20 @@ function convertOne(relPath) {
   const dateCN = toChineseDate(dateISO);
 
   const tags = Array.isArray(fm.tags) && fm.tags.length
-    ? fm.tags
-    : (fm.category ? [fm.category] : ['技术']);
+    ? fm.tags.map(String)
+    : (fm.category ? [String(fm.category)] : ['技术']);
 
   const author    = fm.author || 'zhr-0731';
-  // 支持 authorUrl；未显式提供时，如果作者是默认名则给 GitHub 链接，否则纯文本
   const authorUrl = fm.authorUrl !== undefined
     ? fm.authorUrl
     : (author === 'zhr-0731' || author === 'zhr' ? 'https://github.com/zhr-0731' : null);
+
+  // ---- 是否禁用音乐：检查分类 / 标签中是否含悼念类关键词 ----
+  const checkTexts = [...tags];
+  if (fm.category) checkTexts.push(String(fm.category));
+  const disableMusic = checkTexts.some(t =>
+    NO_MUSIC_KEYWORDS.some(k => t.includes(k))
+  );
 
   // ---- 上一篇 ----
   const numMatch = base.match(/^post(\d+)$/);
@@ -530,6 +542,7 @@ function convertOne(relPath) {
     author,
     authorUrl,
     prev,
+    disableMusic,
   });
 
   fs.mkdirSync(POST_DIR, { recursive: true });
@@ -538,7 +551,11 @@ function convertOne(relPath) {
   // ---- 删除源 md ----
   fs.unlinkSync(src);
 
-  console.log(`✓ ${relPath} → post/${base}.html` + (prev ? `  ← 上一篇: ${prev.link}` : '  （无上一篇）'));
+  console.log(
+    `✓ ${relPath} → post/${base}.html` +
+    (prev ? `  ← 上一篇: ${prev.link}` : '  （无上一篇）') +
+    (disableMusic ? '  [已禁用背景音乐]' : '')
+  );
   return true;
 }
 
