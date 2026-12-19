@@ -57,8 +57,22 @@ jobs:
           git config user.name  'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
 
-          # 只 add 相关文件；文件不存在时兜底 add 全部
-          git add post rss.xml state.json 2>/dev/null || git add .
+          # 精确暂存：文章、RSS、以及同目录下的 RSS 状态文件
+          # 不碰 .github/scripts/newsletter_state.json
+          git add post
+
+          if [ -f rss.xml ]; then
+            git add rss.xml
+          fi
+
+          if [ -f .github/scripts/last_state.json ]; then
+            git add .github/scripts/last_state.json
+          fi
+
+          # 如果 update_rss.py 还会更新根目录 html 的许可证/年份，按需显式加上：
+          # [ -f index.html ] && git add index.html
+          # [ -f about.html ] && git add about.html
+          # [ -f rss.html ]   && git add rss.html
 
           if git diff --cached --quiet; then
             echo "No changes to commit"
