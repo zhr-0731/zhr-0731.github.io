@@ -1,5 +1,7 @@
 import sys
 import os
+import re
+import json
 import subprocess
 import requests
 from bs4 import BeautifulSoup
@@ -19,51 +21,77 @@ print(f"环境变量 REPO: {repo_name}", flush=True)
 
 API_BASE = 'https://api.buttondown.email/v1'
 
+# 与 last_state.json 同目录
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+STATE_FILE = os.path.join(SCRIPT_DIR, 'newsletter_state.json')
 
-def get_new_posts():
+
+def load_state():
+    """读取已发送记录，返回 set(path)"""
+    if not os.path.exists(STATE_FILE):
+        print(f"{STATE_FILE} 不存在，初始化为空", flush=True)
+        return set()
+
+    try:
+        with open(STATE_FILE, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        sent = data.get('sent', [])
+        result = set()
+        for item in sent:
+            if isinstance(item, str):
+                result.add(item)
+            elif isinstance(item, dict) and item.get('post'):
+                result.add(item['post'])
+        return result
+    except Exception as e:
+        print(f"读取 {STATE_FILE} 失败: {e}", flush=True)
+        return set()
+
+
+def save_state(sent_set):
+    """保存已发送记录（保持排序，便于 git diff 干净）"""
+    data = {
+        'sent': sorted(sent_set)
+    }
+    with open(STATE_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+
+
+def post_sort_key(p):
+    m = re.search(r'post(\d*)\.html$', p)
+    if m:
+        num = m.group(1)
+        return int(num) if num else 0
+    return 999999
+
+
+def get_new_posts(sent_set):
     """
-    优先读取 workflow 传入的 NEW_POSTS 环境变量（逗号分隔的 post/*.html 路径）；
-    否则尝试用 git diff-tree 检测当前 HEAD 提交新增的 post/ 下文件。
+    1) 如果传了 NEW_POSTS 环境变量，优先使用它
+    2) 否则扫描 post/ 下所有 post*.html，排除已在 state 里的
     """
     env_posts = (os.getenv('NEW_POSTS') or '').strip()
     if env_posts:
         posts = [p.strip() for p in env_posts.split(',') if p.strip()]
-        print(f"从 NEW_POSTS 环境变量读取: {posts}", flush=True)
+        posts = [p for p in posts if p not in sent_set]
+        print(f"从 NEW_POSTS 读取待发送: {posts}", flush=True)
         return posts
 
-    # 回退：检测当前 HEAD 提交新增的文件
-    try:
-        # 优先 diff-tree，只比对 HEAD 与它的父提交
-        result = subprocess.run(
-            ['git', 'diff-tree', '--no-commit-id', '--name-only', '-r',
-             '--diff-filter=A', 'HEAD'],
-            capture_output=True, text=True, check=False
-        )
-        if result.returncode != 0 or not result.stdout.strip():
-            print("diff-tree 未检测到或失败，尝试 HEAD~1 对比...", flush=True)
-            result = subprocess.run(
-                ['git', 'diff', '--name-only', '--diff-filter=A', 'HEAD~1', 'HEAD'],
-                capture_output=True, text=True, check=False
-            )
-            if result.returncode != 0:
-                print(f"git diff 失败: {result.stderr.strip()}", flush=True)
-                return []
-
-        output = result.stdout.strip()
-        if not output:
-            print("git 未检测到新增文件", flush=True)
-            return []
-
-        files = [line.strip() for line in output.split('\n') if line.strip()]
-        print(f"git 检测到的新增文件: {files}", flush=True)
-
-        posts = [f for f in files if f.startswith('post/') and f.endswith('.html')]
-        print(f"新增的文章: {posts}", flush=True)
-        return posts
-
-    except Exception as e:
-        print(f"执行 git 检测失败: {e}", flush=True)
+    if not os.path.isdir('post'):
+        print("post/ 目录不存在", flush=True)
         return []
+
+    candidates = []
+    for f in os.listdir('post'):
+        if re.match(r'^post\d*\.html$', f):
+            candidates.append(f'post/{f}')
+
+    candidates.sort(key=post_sort_key)
+
+    posts = [p for p in candidates if p not in sent_set and os.path.isfile(p)]
+    print(f"扫描 post/ 目录，发现未发送: {posts}", flush=True)
+    return posts
 
 
 def extract_post_info(post_path):
@@ -122,7 +150,7 @@ def extract_post_info(post_path):
 
 
 def send_buttondown_email(title, summary, body_html, article_url):
-    """调用 Buttondown API 创建并发送邮件"""
+    """调用 Buttondown API 创建并发送邮件（直接发送 HTML），返回 (成功, email_id)"""
     headers = {
         'Authorization': f'Token {api_key}',
         'Content-Type': 'application/json',
@@ -165,20 +193,23 @@ def send_buttondown_email(title, summary, body_html, article_url):
         result = resp.json()
         print(f"Buttondown 响应: {result}", flush=True)
         print("邮件已成功发送！", flush=True)
-        return True
+        return True, result.get('id')
     except Exception as e:
         print(f"发送邮件失败: {e}", flush=True)
         try:
             print(f"响应内容: {resp.text}", flush=True)
         except Exception:
             pass
-        return False
+        return False, None
 
 
 def main():
-    new_posts = get_new_posts()
+    sent_set = load_state()
+    print(f"已发送记录数量: {len(sent_set)}", flush=True)
+
+    new_posts = get_new_posts(sent_set)
     if not new_posts:
-        print("没有新增文章，脚本正常退出", flush=True)
+        print("没有需要发送的新文章，脚本正常退出", flush=True)
         sys.exit(0)
 
     overall_ok = True
@@ -191,10 +222,16 @@ def main():
             overall_ok = False
             continue
 
-        if not send_buttondown_email(title, summary, body_html, article_url):
+        success, email_id = send_buttondown_email(title, summary, body_html, article_url)
+        if success:
+            sent_set.add(post_path)
+            save_state(sent_set)
+            print(f"已记录到 {STATE_FILE}: {post_path}", flush=True)
+        else:
             overall_ok = False
 
     if not overall_ok:
+        print("有文章发送失败，退出码 1", flush=True)
         sys.exit(1)
 
     print("=== 脚本执行完毕 ===", flush=True)
