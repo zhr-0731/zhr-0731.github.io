@@ -1,0 +1,43 @@
+name: Download LXGW WenKai Screen Font
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '字体版本号 (留空则下载最新版)'
+        required: false
+        default: 'latest'
+
+permissions:
+  contents: write
+
+jobs:
+  download-font:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download font file
+        run: |
+          mkdir -p fonts
+          if [ "${{ github.event.inputs.version }}" = "latest" ] || [ -z "${{ github.event.inputs.version }}" ]; then
+            URL="https://github.com/lxgw/LxgwWenKai-Screen/releases/latest/download/LXGWWenKaiScreen.ttf"
+          else
+            URL="https://github.com/lxgw/LxgwWenKai-Screen/releases/download/${{ github.event.inputs.version }}/LXGWWenKaiScreen.ttf"
+          fi
+          echo "Downloading from: $URL"
+          curl -fL --retry 3 -o fonts/LXGWWenKaiScreen.ttf "$URL"
+          ls -lh fonts/
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add fonts/LXGWWenKaiScreen.ttf
+          if git diff --cached --quiet; then
+            echo "字体文件无变化，无需提交。"
+          else
+            git commit -m "chore: update LXGW WenKai Screen font (${{ github.event.inputs.version }})"
+            git push
+          fi
