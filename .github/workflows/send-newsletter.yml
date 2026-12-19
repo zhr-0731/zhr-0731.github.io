@@ -3,18 +3,24 @@ name: Send Newsletter via Buttondown
 on:
   workflow_run:
     workflows: ["Publish post from markdown"]
-    types: [completed]
-    branches: [main]
+    types:
+      - completed
+    branches:
+      - main
 
   workflow_dispatch:
     inputs:
       posts:
-        description: '手动指定要发送的文章路径，逗号分隔，如 post/post11.html,post/post12.html'
+        description: '手动指定文章路径，逗号分隔，如 post/post11.html,post/post12.html；留空则自动扫描未发送'
         required: false
         default: ''
 
 permissions:
   contents: write
+
+concurrency:
+  group: send-newsletter
+  cancel-in-progress: false
 
 jobs:
   send:
@@ -31,7 +37,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.11'
 
       - name: Install dependencies
         run: pip install requests beautifulsoup4 html2text
@@ -41,24 +47,44 @@ jobs:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           REPO: ${{ github.repository }}
           NEW_POSTS: ${{ github.event.inputs.posts }}
-        run: python scripts/send_buttondown.py
+        run: python .github/scripts/send_buttondown.py
 
       - name: Commit newsletter state
+        if: always()
+        shell: bash
         run: |
           set -euo pipefail
           git config user.name  'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add newsletter-state.json 2>/dev/null || true
+
+          if [ ! -f .github/scripts/newsletter_state.json ]; then
+            echo "newsletter_state.json 不存在，跳过提交"
+            exit 0
+          fi
+
+          git add .github/scripts/newsletter_state.json
+
           if git diff --cached --quiet; then
             echo "No state changes"
             exit 0
           fi
+
           git commit -m "chore: update newsletter state [skip ci]"
+
           BRANCH=main
           for i in 1 2 3 4 5; do
-            if git push; then exit 0; fi
+            if git push; then
+              echo "push 成功"
+              exit 0
+            fi
+            echo "push 第 $i 次失败，fetch + rebase 后重试..."
             git fetch origin "$BRANCH"
-            git rebase --autostash "origin/$BRANCH" || { git rebase --abort || true; exit 1; }
+            git rebase --autostash "origin/$BRANCH" || {
+              echo "rebase 冲突，放弃"
+              git rebase --abort || true
+              exit 1
+            }
             sleep $((i * 2))
           done
+          echo "多次重试后仍失败"
           exit 1
