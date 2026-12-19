@@ -6,18 +6,14 @@
  *   node scripts/md-to-html.js post-md/post99.md [post-md/post100.md ...]
  *
  * 支持:
- *  - 标准 Markdown
- *  - 幕布(Mubu)导出格式（- ## 章节 / - ### 小节 / - 内容）
- *  - 行内 $...$ 与块级 $$...$$ 的 LaTeX 公式（KaTeX 服务端渲染）
- *  - 表格内的公式（自动把公式中的 | 转成 \vert，避免列被切分）
- *  - 顶层 # 标题 → 文章标题（并从正文移除，避免重复）
- *  - 顶层 ![]() 图片 → 封面图（并从正文移除）
- *  - frontmatter（全部可选）：
- *      title / date / author / authorUrl / category / tags / excerpt / cover
- *  - 自动识别上一篇（postN → post(N-1) 向前回溯，回退到 post.html）
- *  - 分类/标签包含「哀悼、悼念、缅怀、追思…」时，自动移除音乐播放器与背景音乐
- *
- * 依赖: gray-matter  markdown-it  katex
+ *  - 标准 Markdown / 幕布(Mubu)导出格式
+ *  - 行内 $...$ 与块级 $$...$$（KaTeX）
+ *  - 表格内公式 | 自动转 \vert
+ *  - 顶层 # 标题 / 顶层 ![]() 封面图自动提取
+ *  - frontmatter：title / date / author / authorUrl / category / tags / excerpt / cover
+ *  - 自动识别上一篇（postN → post(N-1) 向前回溯，回退 post.html）
+ *  - 生成 postN.html 后，同步更新上一篇的“下一篇”导航指向 postN.html
+ *  - 分类/标签包含“哀悼、悼念、缅怀、追思…”时禁用并移除背景音乐
  */
 
 'use strict';
@@ -38,7 +34,6 @@ const POST_DIR = path.join(ROOT, 'post');
 const DEFAULT_COVER =
   'https://images.unsplash.com/photo-1598960087461-556c5a1f864a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200';
 
-// 命中任意一个词，即禁用背景音乐并移除播放器
 const NO_MUSIC_KEYWORDS = [
   '哀悼', '悼念', '缅怀', '追思', '追悼', '沉痛', '悼',
 ];
@@ -113,7 +108,6 @@ function preprocess(text) {
       .replace(/&lt;/g, '<')
       .replace(/&amp;/g, '&');
 
-    // 表格行：去掉缩进 + 保护公式里的 |
     if (/^\s*\|/.test(line)) {
       line = line.replace(/\$([^$\n]+?)\$/g, (_, tex) => {
         return '$' + tex.replace(/\|/g, '\\vert ') + '$';
@@ -121,7 +115,6 @@ function preprocess(text) {
       line = line.replace(/^\s+/, '');
     }
 
-    // 幕布标题：- ## xxx / - ### xxx / - #### xxx
     const hm = line.match(/^\s*-\s+(#{2,4})\s+(.+)$/);
     if (hm) {
       out.push('');
@@ -130,7 +123,6 @@ function preprocess(text) {
       continue;
     }
 
-    // 幕布内容项：- xxx
     const cm = line.match(/^\s*-\s+(.+)$/);
     if (cm) {
       out.push(`- ${cm[1]}`);
@@ -150,14 +142,12 @@ function preprocess(text) {
 function extractMath(text) {
   const blocks = [];
 
-  // 块级 $$...$$
   text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
     const i = blocks.length;
     blocks.push({ tex: tex.trim(), display: true });
     return `@@MATH@@${i}@@`;
   });
 
-  // 行内 $...$（不跨行、不匹配 $$）
   text = text.replace(/(?<!\$)\$([^$\n]+?)\$(?!\$)/g, (_, tex) => {
     const i = blocks.length;
     blocks.push({ tex: tex.trim(), display: false });
@@ -184,7 +174,7 @@ function restoreMath(html, blocks) {
 }
 
 /* ================================================================
- * 3) 从正文抽取封面图（第一个独占一行的 ![]()）
+ * 3) 从正文抽取封面图
  * ================================================================ */
 
 function extractCover(body) {
@@ -231,7 +221,45 @@ function findPrevPost(num) {
 }
 
 /* ================================================================
- * 5) HTML 模板
+ * 5) 同步更新上一篇的「下一篇」
+ * ================================================================ */
+
+function updatePrevPostNextLink(prevFilePath, newLink, newTitle) {
+  if (!fs.existsSync(prevFilePath)) return;
+
+  let html = fs.readFileSync(prevFilePath, 'utf8');
+
+  const nextHtml = `            <a class="navigation-item navigation-next" href="${escapeHtml(newLink)}">
+                <span class="navigation-label">下一篇</span>
+                <h4 class="navigation-title">${escapeHtml(newTitle)}</h4>
+            </a>`;
+
+  const navRe = /(<div class="navigation">)([\s\S]*?)(<\/div>)/;
+  const m = html.match(navRe);
+  if (!m) {
+    console.warn(`· 未找到导航区域，跳过更新下一篇: ${prevFilePath}`);
+    return;
+  }
+
+  let inner = m[2];
+  const nextRe = /<a\b[^>]*class="[^"]*navigation-next[^"]*"[^>]*>[\s\S]*?<\/a>/;
+
+  if (nextRe.test(inner)) {
+    // 替换已有的 navigation-next（原本的“返回首页”或旧“下一篇”）
+    inner = inner.replace(nextRe, nextHtml);
+  } else {
+    // 原本没有 navigation-next，追加到 </div> 前
+    inner = inner.replace(/\s*$/, `\n${nextHtml}\n        `);
+  }
+
+  html = html.replace(navRe, `$1${inner}$3`);
+  fs.writeFileSync(prevFilePath, html, 'utf8');
+
+  console.log(`↻ 已更新 ${path.basename(prevFilePath)} 的下一篇 → ${newLink}`);
+}
+
+/* ================================================================
+ * 6) HTML 模板
  * ================================================================ */
 
 function renderTemplate({
@@ -269,7 +297,6 @@ function renderTemplate({
                 <h4 class="navigation-title">浏览更多文章</h4>
             </a>`;
 
-  // ---- 音乐播放器（导航栏内）----
   const musicPlayerNavHtml = disableMusic
     ? ''
     : `                        <!-- 导航栏中的音乐播放器 -->
@@ -290,7 +317,6 @@ function renderTemplate({
 
 `;
 
-  // ---- 底部音频元素 + music.js ----
   const musicAudioHtml = disableMusic
     ? ''
     : `    <!-- 音频元素 -->
@@ -444,7 +470,7 @@ ${musicAudioHtml}    <script src="../js/search.js"></script>
 }
 
 /* ================================================================
- * 6) 单个文件转换
+ * 7) 单个文件转换
  * ================================================================ */
 
 function convertOne(relPath) {
@@ -468,7 +494,7 @@ function convertOne(relPath) {
 
   let body = rawBody;
 
-  // ---- title（无论 frontmatter 有无，都移除正文 h1，避免重复）----
+  // ---- title ----
   let title = fm.title;
   const h1 = body.match(/^#\s+(.+)$/m);
   if (h1) {
@@ -518,7 +544,7 @@ function convertOne(relPath) {
     ? fm.authorUrl
     : (author === 'zhr-0731' || author === 'zhr' ? 'https://github.com/zhr-0731' : null);
 
-  // ---- 是否禁用音乐：检查分类 / 标签中是否含悼念类关键词 ----
+  // ---- 音乐禁用判断 ----
   const checkTexts = [...tags];
   if (fm.category) checkTexts.push(String(fm.category));
   const disableMusic = checkTexts.some(t =>
@@ -530,7 +556,7 @@ function convertOne(relPath) {
   const num = numMatch ? parseInt(numMatch[1], 10) : null;
   const prev = findPrevPost(num);
 
-  // ---- 写出 ----
+  // ---- 写出当前文章 ----
   const html = renderTemplate({
     title,
     dateCN,
@@ -546,7 +572,14 @@ function convertOne(relPath) {
   });
 
   fs.mkdirSync(POST_DIR, { recursive: true });
-  fs.writeFileSync(path.join(POST_DIR, base + '.html'), html, 'utf8');
+  const outPath = path.join(POST_DIR, base + '.html');
+  fs.writeFileSync(outPath, html, 'utf8');
+
+  // ---- 同步更新上一篇的「下一篇」 ----
+  if (prev) {
+    const prevFilePath = path.join(POST_DIR, prev.link);
+    updatePrevPostNextLink(prevFilePath, `${base}.html`, title);
+  }
 
   // ---- 删除源 md ----
   fs.unlinkSync(src);
@@ -560,8 +593,13 @@ function convertOne(relPath) {
 }
 
 /* ================================================================
- * 7) 入口
+ * 8) 入口
  * ================================================================ */
+
+function fileSortKey(f) {
+  const m = path.basename(f).match(/^post(\d+)\.md$/);
+  return m ? parseInt(m[1], 10) : 999999;
+}
 
 function main() {
   const files = process.argv.slice(2);
@@ -570,6 +608,9 @@ function main() {
     console.log('没有需要转换的文件。');
     process.exit(0);
   }
+
+  // 按 post 编号升序处理，保证多个文件同时发布时链路正确
+  files.sort((a, b) => fileSortKey(a) - fileSortKey(b));
 
   let ok = 0, fail = 0;
   for (const f of files) {
