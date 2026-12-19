@@ -5,11 +5,11 @@ on:
   push:
     paths:
       - 'post/**.html'
-  
-  # 2. 每年年初自动触发（UTC时间 1月1日 00:00，即北京时间 1月1日 08:00）
+
+  # 2. 每年年初自动触发（UTC 时间 1月1日 00:00，即北京时间 1月1日 08:00）
   schedule:
     - cron: '0 0 1 1 *'
-  
+
   # 3. 允许手动触发，方便测试
   workflow_dispatch:
 
@@ -17,15 +17,22 @@ on:
 permissions:
   contents: write
 
+# 同一时间只允许一个 run 写 main，避免 push 竞争
+concurrency:
+  group: update-rss-main
+  cancel-in-progress: false
+
 jobs:
   update-rss:
     runs-on: ubuntu-latest
     steps:
-      # 1. 检出仓库代码
+      # 1. 检出仓库代码（必须拿完整历史，否则 git log --diff-filter=A 拿不到首次提交时间）
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0          # ← 关键：完整 git 历史
+          persist-credentials: true
 
       # 2. 设置 Python 环境
       - name: Set up Python
@@ -49,10 +56,19 @@ jobs:
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          
-          # 因为脚本会修改 post/*.html，补全许可证/年份，同时更新 rss.xml 和 state.json
+
+          # 脚本会修改 post/*.html（补全许可证/年份），并更新 rss.xml 和 state.json
           git add .
-          
-          # 提交（如果没有任何更改则安全退出）
-          git commit -m "chore: auto update RSS, licenses, and year [skip ci]" || exit 0
+
+          # 没有任何更改就安全退出
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+
+          git commit -m "chore: auto update RSS, licenses, and year [skip ci]"
+
+          # 先同步远程，把本地提交 rebase 到最新 main 之上，避免 push 被拒
+          git pull --rebase origin main
+
           git push
