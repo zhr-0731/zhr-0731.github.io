@@ -1,66 +1,65 @@
 name: Check for New Posts and Update RSS
 
 on:
-  # 1. 每次 post 文件夹有更新时触发
-  push:
-    paths:
-      - 'post/**.html'
+  # 上游 publish-post 成功后触发
+  workflow_run:
+    workflows: ["Publish post from markdown"]
+    types:
+      - completed
+    branches:
+      - main
 
-  # 2. 每年年初自动触发（UTC 时间 1月1日 00:00，即北京时间 1月1日 08:00）
+  # 每年年初自动触发（UTC 1月1日 00:00 = 北京时间 08:00）
   schedule:
     - cron: '0 0 1 1 *'
 
-  # 3. 允许手动触发，方便测试
+  # 手动触发
   workflow_dispatch:
 
-# 赋予自动推送代码的写权限
 permissions:
   contents: write
 
-# 同一时间只允许一个 run 写 main，避免 push 竞争
 concurrency:
   group: update-rss-main
   cancel-in-progress: false
 
 jobs:
   update-rss:
+    # 只有上游成功、定时、手动三种情况才跑；上游失败不跑
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      # 1. 检出仓库代码（必须拿完整历史，否则 git log --diff-filter=A 拿不到首次提交时间）
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0          # ← 关键：完整 git 历史
+          # workflow_run 默认 ref 可能是上游的 head_sha，显式指定 main 拿最新提交
+          ref: main
+          fetch-depth: 0
           persist-credentials: true
 
-      # 2. 设置 Python 环境
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      # 3. 安装 Python 依赖
       - name: Install dependencies
-        run: |
-          pip install requests beautifulsoup4 lxml
+        run: pip install requests beautifulsoup4 lxml
 
-      # 4. 运行核心脚本
       - name: Run update script
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python .github/scripts/update_rss.py
 
-      # 5. 提交并推送所有更改
       - name: Commit and push changes
+        shell: bash
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          set -euo pipefail
+          git config user.name  'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
 
-          # 脚本会修改 post/*.html（补全许可证/年份），并更新 rss.xml 和 state.json
-          git add .
+          # 只 add 相关文件；文件不存在时兜底 add 全部
+          git add post rss.xml state.json 2>/dev/null || git add .
 
-          # 没有任何更改就安全退出
           if git diff --cached --quiet; then
             echo "No changes to commit"
             exit 0
@@ -68,7 +67,21 @@ jobs:
 
           git commit -m "chore: auto update RSS, licenses, and year [skip ci]"
 
-          # 先同步远程，把本地提交 rebase 到最新 main 之上，避免 push 被拒
-          git pull --rebase origin main
-
-          git push
+          # push 重试 + rebase，避免并发冲突
+          BRANCH="main"
+          for i in 1 2 3 4 5; do
+            if git push; then
+              echo "push 成功"
+              exit 0
+            fi
+            echo "push 第 $i 次失败，fetch + rebase 后重试..."
+            git fetch origin "$BRANCH"
+            git rebase --autostash "origin/$BRANCH" || {
+              echo "rebase 冲突，放弃"
+              git rebase --abort || true
+              exit 1
+            }
+            sleep $((i * 2))
+          done
+          echo "多次重试后仍失败"
+          exit 1
