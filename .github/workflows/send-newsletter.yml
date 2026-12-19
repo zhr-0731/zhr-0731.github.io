@@ -3,28 +3,30 @@ name: Send Newsletter via Buttondown
 on:
   workflow_run:
     workflows: ["Publish post from markdown"]
-    types:
-      - completed
-    branches:
-      - main
+    types: [completed]
+    branches: [main]
+
   workflow_dispatch:
+    inputs:
+      posts:
+        description: '手动指定要发送的文章路径，逗号分隔，如 post/post11.html,post/post12.html'
+        required: false
+        default: ''
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   send:
-    # 手动触发，或上游成功完成时触发
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          # workflow_run 默认 checkout 的 sha 不一定是 HEAD，显式指定 main
-          ref: ${{ github.event.workflow_run.head_branch || 'main' }}
-          fetch-depth: 2
-          persist-credentials: false
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -38,4 +40,25 @@ jobs:
         env:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           REPO: ${{ github.repository }}
+          NEW_POSTS: ${{ github.event.inputs.posts }}
         run: python scripts/send_buttondown.py
+
+      - name: Commit newsletter state
+        run: |
+          set -euo pipefail
+          git config user.name  'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add newsletter-state.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No state changes"
+            exit 0
+          fi
+          git commit -m "chore: update newsletter state [skip ci]"
+          BRANCH=main
+          for i in 1 2 3 4 5; do
+            if git push; then exit 0; fi
+            git fetch origin "$BRANCH"
+            git rebase --autostash "origin/$BRANCH" || { git rebase --abort || true; exit 1; }
+            sleep $((i * 2))
+          done
+          exit 1
