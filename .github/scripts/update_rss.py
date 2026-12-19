@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 # ==================== 配置区域 ====================
 BLOG_TITLE = "zhr的博客"
 BLOG_URL = "https://zhr-0731.github.io"
-BLOG_DESCRIPTION = "分享技术、生活和思考"
+BLOG_DESCRIPTION = "一些杂谈"
 FAVICON_URL = "https://s41.ax1x.com/2025/12/07/pZnSiid.png"
 POST_FOLDER = "post"
 STATE_FILE = ".github/scripts/last_state.json"
