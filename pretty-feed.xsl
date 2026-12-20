@@ -21,6 +21,41 @@
 
     <style>
         <![CDATA[
+        /* ================= 0. 字体注册 (与文章页一致) ================= */
+        /* 文章标题：典迹悦动 */
+        @font-face {
+            font-family: "Monu YueDong";
+            src: url("/fonts/MonuYueDong-1.1.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* 正文：思源宋体 */
+        @font-face {
+            font-family: "Noto Serif SC";
+            src: url("/fonts/NotoSerifSC-VF.ttf") format("truetype");
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* 其他全部文字：HarmonyOS Sans */
+        @font-face {
+            font-family: "HarmonyOS Sans SC";
+            src: url("/fonts/HarmonyOS_Sans_SC_Regular.ttf") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: "HarmonyOS Sans SC";
+            src: url("/fonts/HarmonyOS_Sans_SC_Bold.ttf") format("truetype");
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
         /* ================= 1. 全局暴力重置 (纯白极简) ================= */
         * {
             margin: 0;
@@ -33,7 +68,7 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: "HarmonyOS Sans SC", "HarmonyOS Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             color: #1a1a1a;
             background-color: #ffffff !important;
             line-height: 1.6;
@@ -106,6 +141,7 @@
         }
 
         .post-title {
+            font-family: "Monu YueDong", "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             font-size: 2rem;
             font-weight: 800;
             line-height: 1.3;
@@ -158,6 +194,7 @@
 
         /* ================= 4. 文章正文排版 ================= */
         .post-content {
+            font-family: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
             font-size: 1.1rem;
             color: #333;
             line-height: 1.8;
@@ -205,7 +242,7 @@
             padding: 16px;
             overflow-x: auto;
             margin: 24px 0;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-family: inherit;
             font-size: 0.9rem;
             color: #333;
         }
@@ -221,7 +258,7 @@
             padding: 2px 6px;
             font-size: 0.9em;
             color: #d32f2f;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-family: inherit;
         }
 
         /* 图片 */
