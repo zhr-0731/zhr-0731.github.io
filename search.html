@@ -42,21 +42,28 @@
             border-bottom: 1px solid #eaeaea !important;
             position: fixed !important;
             top: 0; left: 0; width: 100%; height: 70px; z-index: 9999;
+            color: #1a1a1a;
         }
-        header * { color: #1a1a1a !important; }
+        header a,
+        header .logo-text,
+        header nav a { color: #1a1a1a !important; }
+        header nav a:hover { color: #000 !important; opacity: 1; }
+        header .header-search input,
+        header .header-search button { color: #1a1a1a !important; }
+
         header .container { height: 100%; display: flex; align-items: center; }
-        
+
         .header-inner { display: flex; align-items: center; width: 100%; gap: 30px; }
         .logo { display: flex; align-items: center; gap: 10px; }
         .logo img { height: 40px; border-radius: 50% !important; }
         .logo-text { font-weight: bold; font-size: 1.2rem; }
 
         nav ul { display: flex; gap: 20px; list-style: none; align-items: center; }
-        nav a { text-decoration: none !important; font-weight: 500; color: #555 !important; font-size: 0.95rem;}
+        nav a { text-decoration: none !important; font-weight: 500; color: #1a1a1a !important; font-size: 0.95rem;}
         nav a:hover { color: #000 !important; }
 
         .header-search { margin-left: auto; display: flex; align-items: center; height: 36px; }
-        .header-search input { border: 1px solid #ccc !important; border-right: none !important; padding: 0 12px; height: 100%; outline: none; width: 200px; color: #333 !important; background: #fff !important; }
+        .header-search input { border: 1px solid #ccc !important; border-right: none !important; padding: 0 12px; height: 100%; outline: none; width: 200px; color: #1a1a1a !important; background: #fff !important; }
         .header-search button { background: #f5f5f5 !important; border: 1px solid #ccc !important; height: 100%; padding: 0 12px; cursor: pointer; }
 
         /* ================= 3. 搜索页面主体 ================= */
@@ -102,6 +109,7 @@
             transition: background 0.2s;
         }
         .search-button:hover { background: #333; }
+        .search-button:disabled { background: #999; cursor: not-allowed; }
 
         /* 搜索结果列表 (对齐首页文章列表) */
         .search-results { width: 100%; }
@@ -140,11 +148,26 @@
             line-height: 1.6; 
             display: -webkit-box;
             -webkit-line-clamp: 2;
+            line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-        
+
+        .result-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
         .result-date { color: #888; font-size: 0.85rem; }
+        .result-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+        .result-tag {
+            font-size: 0.75rem;
+            color: #666;
+            border: 1px solid #eaeaea;
+            padding: 1px 8px;
+            line-height: 1.6;
+        }
 
         /* 右侧图片 (对齐首页) */
         .result-image { 
@@ -152,6 +175,7 @@
             height: 110px; 
             flex-shrink: 0;
             border: 1px solid #eaeaea;
+            background: #f5f5f5;
         }
         .result-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -160,6 +184,18 @@
         .no-results-icon { font-size: 3rem; margin-bottom: 20px; opacity: 0.5; }
         .no-results-title { font-size: 1.5rem; margin-bottom: 10px; color: #000; font-weight: bold;}
         .no-results-text { font-size: 1rem; }
+
+        .retry-button {
+            margin-top: 16px;
+            padding: 10px 24px;
+            background: #000;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        .retry-button:hover { background: #333; }
 
         /* ================= 4. 页脚 ================= */
         footer {
@@ -179,6 +215,7 @@
             font-weight: bold; 
             padding: 0 4px; 
         }
+        .result-tag .highlight { padding: 0 2px; }
 
         /* ================= 6. 响应式 ================= */
         @media (max-width: 768px) {
@@ -188,7 +225,7 @@
             .search-form { flex-direction: column; border: none; }
             .search-input { border: 1px solid #ccc; margin-bottom: 10px; }
             .search-button { padding: 14px; }
-            
+
             .search-result-item { flex-direction: column-reverse; align-items: flex-start; }
             .result-image { width: 100%; height: 200px; margin-bottom: 15px; }
             .result-content { padding-right: 0; }
@@ -210,13 +247,13 @@
                 <ul>
                     <li><a href="index.html">文章|Article</a></li>
                     <li><a href="about.html">关于|About</a></li>
-<li><a href="https://zhr-0731.github.io/rss.html">订阅|RSS</li>
+                    <li><a href="rss.html">订阅|RSS</a></li>
                 </ul>
             </nav>
 
             <div class="header-search">
-                <input type="text" id="headerSearchQuery" placeholder="搜索文章..." autocomplete="off">
-                <button id="headerSearchSubmitBtn">🔍</button>
+                <input type="text" id="headerSearchQuery" placeholder="搜索文章..." autocomplete="off" aria-label="搜索文章">
+                <button type="button" id="headerSearchSubmitBtn" aria-label="提交搜索">🔍</button>
             </div>
         </div>
     </header>
@@ -227,7 +264,7 @@
         </div>
 
         <div class="search-box">
-            <form class="search-form" id="searchForm">
+            <form class="search-form" id="searchForm" role="search">
                 <input
                     type="text"
                     class="search-input"
@@ -235,14 +272,15 @@
                     name="q"
                     placeholder="输入关键词搜索文章..."
                     autocomplete="off"
+                    aria-label="搜索关键词"
                     value=""
                 >
-                <button type="submit" class="search-button">搜索</button>
+                <button type="submit" class="search-button" id="searchSubmitBtn">搜索</button>
             </form>
         </div>
 
         <div class="search-results" id="searchResults">
-            <div class="search-stats" id="searchStats">正在加载文章索引…</div>
+            <div class="search-stats" id="searchStats" aria-live="polite" aria-atomic="true">正在加载文章索引…</div>
             <div id="resultsList">
                 <div class="no-results">
                     <div class="no-results-icon">🔍</div>
@@ -258,7 +296,7 @@
             <div class="footer-inner">
                 <nav class="footer-nav">
                     <ul>
-                        <li><a href="https://github.com/zhr-0731" target="_blank">GitHub</a></li>
+                        <li><a href="https://github.com/zhr-0731" target="_blank" rel="noopener noreferrer">GitHub</a></li>
                     </ul>
                 </nav>
                 <div class="powered-by">基于 GitHub Pages</div>
@@ -267,70 +305,163 @@
     </footer>
 
     <script>
-        let articles = [];
+        'use strict';
 
+        /* ---------- 常量 ---------- */
+        const SEARCH_PAGE = 'search.html';
+        const DEFAULT_COVER = 'https://s41.ax1x.com/2025/12/06/pZmaGuR.png';
+
+        /* ---------- 状态 ---------- */
+        let articles = [];
+        let indexLoaded = false;
+        let isLoading = false;
+
+        let searchInput = null;
+        let searchForm = null;
+        let searchSubmitBtn = null;
+        let headerSearchInput = null;
+        let headerSearchBtn = null;
+
+        /* ---------- 工具函数 ---------- */
+
+        // HTML 转义
         function esc(s) {
             return String(s ?? '').replace(/[&<>"']/g, c => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             })[c]);
         }
 
+        // 读取 URL 查询参数
+        function getQueryParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // 判断当前是否已在搜索页
+        function isSearchPage() {
+            return /search(\.html)?$/i.test(window.location.pathname);
+        }
+
+        /* ---------- 高亮：先匹配原始文本，再分段转义 ---------- */
+        function highlightText(text, keyword) {
+            const raw = String(text ?? '');
+            if (!keyword) return esc(raw);
+
+            const re = new RegExp(
+                keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+                'gi'
+            );
+
+            let out = '';
+            let last = 0;
+            let m;
+            while ((m = re.exec(raw)) !== null) {
+                out += esc(raw.slice(last, m.index))
+                     + '<mark class="highlight">' + esc(m[0]) + '</mark>';
+                last = m.index + m[0].length;
+                if (m[0].length === 0) re.lastIndex++; // 防止零宽匹配死循环
+            }
+            out += esc(raw.slice(last));
+            return out;
+        }
+
+        /* ---------- 数据加载 ---------- */
         async function loadArticles() {
             const res = await fetch('articles.json', { cache: 'no-cache' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return await res.json();
         }
 
-        function getQueryParam(name) {
-            const urlParams = new URLSearchParams(window.location.search);
-            return urlParams.get(name);
+        /* ---------- 各状态渲染 ---------- */
+
+        function setStats(text) {
+            const el = document.getElementById('searchStats');
+            if (el) el.textContent = text;
         }
 
-        function highlightText(text, keyword) {
-            const safe = esc(text);
-            if (!keyword) return safe;
-            const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-            return safe.replace(regex, '<mark class="highlight">$1</mark>');
+        function renderLoadingState() {
+            setStats('正在加载文章索引…');
+            document.getElementById('resultsList').innerHTML = `
+                <div class="no-results">
+                    <div class="no-results-icon">⏳</div>
+                    <h3 class="no-results-title">正在加载文章索引</h3>
+                    <p class="no-results-text">请稍候…</p>
+                </div>`;
         }
 
-        function emptyState(keyword) {
-            const stats = document.getElementById('searchStats');
-            const list = document.getElementById('resultsList');
+        function renderEmptyState() {
+            setStats('输入关键词开始搜索');
+            document.getElementById('resultsList').innerHTML = `
+                <div class="no-results">
+                    <div class="no-results-icon">🔍</div>
+                    <h3 class="no-results-title">输入关键词搜索文章</h3>
+                    <p class="no-results-text">尝试搜索"GitHub"、"博客"、"生活"、"重庆"、"AI"等关键词</p>
+                </div>`;
+        }
+
+        function renderErrorState(message) {
+            setStats('文章索引加载失败');
+            document.getElementById('resultsList').innerHTML = `
+                <div class="no-results">
+                    <div class="no-results-icon">⚠️</div>
+                    <h3 class="no-results-title">索引加载失败</h3>
+                    <p class="no-results-text">${esc(message)}</p>
+                    <button type="button" class="retry-button" id="retryBtn">重新加载</button>
+                </div>`;
+            const retryBtn = document.getElementById('retryBtn');
+            if (retryBtn) retryBtn.addEventListener('click', initIndex);
+        }
+
+        /* ---------- 搜索主流程 ---------- */
+        function performSearch(keyword, options) {
+            const { pushHistory = true } = options || {};
+
+            // 空关键词：清理状态 + 清掉 URL 里的 q
             if (!keyword) {
-                stats.textContent = '输入关键词开始搜索';
-                list.innerHTML = `
-                    <div class="no-results">
-                        <div class="no-results-icon">🔍</div>
-                        <h3 class="no-results-title">输入关键词搜索文章</h3>
-                        <p class="no-results-text">尝试搜索"GitHub"、"博客"、"生活"、"重庆"、"AI"等关键词</p>
-                    </div>`;
-            }
-        }
-
-        function performSearch(keyword) {
-            if (!keyword) {
-                emptyState('');
+                if (pushHistory) {
+                    const cleanUrl = window.location.pathname;
+                    if (window.location.pathname + window.location.search !== cleanUrl) {
+                        window.history.replaceState({}, '', cleanUrl);
+                    }
+                }
+                renderEmptyState();
                 return;
             }
 
-            const newUrl = `${window.location.pathname}?q=${encodeURIComponent(keyword)}`;
-            window.history.pushState({ keyword }, '', newUrl);
+            // 写入历史记录（避免相同 URL 重复 push）
+            if (pushHistory) {
+                const newUrl = window.location.pathname + '?q=' + encodeURIComponent(keyword);
+                const currentUrl = window.location.pathname + window.location.search;
+                if (currentUrl !== newUrl) {
+                    window.history.pushState({ keyword }, '', newUrl);
+                }
+            }
 
+            // 索引尚未就绪
+            if (!indexLoaded) {
+                if (isLoading) {
+                    renderLoadingState();
+                } else {
+                    renderErrorState('文章索引尚未加载，请重新加载文章索引。');
+                }
+                return;
+            }
+
+            // 检索：标题 + 摘要 + 正文 + 标签
+            const kw = keyword.toLowerCase();
             const results = articles.filter(article => {
                 const haystack = [
                     article.title,
                     article.excerpt,
+                    article.content,
                     ...(article.tags || [])
                 ].join(' ').toLowerCase();
-                return haystack.includes(keyword.toLowerCase());
+                return haystack.includes(kw);
             });
 
-            const searchStats = document.getElementById('searchStats');
-            const resultsList = document.getElementById('resultsList');
-
             if (results.length === 0) {
-                searchStats.textContent = `没有找到与"${keyword}"相关的结果`;
-                resultsList.innerHTML = `
+                setStats(`没有找到与"${keyword}"相关的结果`);
+                document.getElementById('resultsList').innerHTML = `
                     <div class="no-results">
                         <div class="no-results-icon">🔎</div>
                         <h3 class="no-results-title">未找到相关文章</h3>
@@ -339,83 +470,131 @@
                 return;
             }
 
-            searchStats.textContent = `找到 ${results.length} 条与"${keyword}"相关的结果`;
-            resultsList.innerHTML = results.map(article => `
-                <div class="search-result-item">
-                    <div class="result-content">
-                        <a href="${esc(article.link)}" class="result-title">${highlightText(article.title, keyword)}</a>
-                        <div class="result-excerpt">${highlightText(article.excerpt, keyword)}</div>
-                        <div class="result-date">${esc(article.date)}</div>
+            setStats(`找到 ${results.length} 条与"${keyword}"相关的结果`);
+
+            document.getElementById('resultsList').innerHTML = results.map(article => {
+                const tagsHtml = (article.tags || [])
+                    .map(t => `<span class="result-tag">${highlightText(t, keyword)}</span>`)
+                    .join('');
+                const date = esc(article.date || '');
+
+                return `
+                    <div class="search-result-item">
+                        <div class="result-content">
+                            <a href="${esc(article.link)}" class="result-title">${highlightText(article.title, keyword)}</a>
+                            <div class="result-excerpt">${highlightText(article.excerpt, keyword)}</div>
+                            <div class="result-meta">
+                                <time class="result-date" datetime="${date}">${date}</time>
+                                ${tagsHtml ? `<div class="result-tags">${tagsHtml}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="result-image">
+                            <a href="${esc(article.link)}">
+                                <img src="${esc(article.image || DEFAULT_COVER)}"
+                                     alt="${esc(article.title || '')}"
+                                     loading="lazy">
+                            </a>
+                        </div>
                     </div>
-                    <div class="result-image">
-                        <a href="${esc(article.link)}">
-                            <img src="${esc(article.image || 'https://s41.ax1x.com/2025/12/06/pZmaGuR.png')}" alt="${esc(article.title)}">
-                        </a>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
-        document.addEventListener('DOMContentLoaded', async function() {
-            const searchForm = document.getElementById('searchForm');
-            const searchInput = document.getElementById('searchInput');
-            
-            // 同步顶部导航栏的搜索框
-            const headerSearchInput = document.getElementById('headerSearchQuery');
-            const headerSearchBtn = document.getElementById('headerSearchSubmitBtn');
-            
+        /* ---------- 索引初始化（首次加载 + 重试） ---------- */
+        async function initIndex() {
+            if (isLoading) return;
+            isLoading = true;
+            indexLoaded = false;
+            if (searchSubmitBtn) searchSubmitBtn.disabled = true;
+
+            renderLoadingState();
+
+            try {
+                articles = await loadArticles();
+                indexLoaded = true;
+                isLoading = false;
+                if (searchSubmitBtn) searchSubmitBtn.disabled = false;
+
+                // 重试时优先用输入框里的关键词，否则用 URL 上的 q
+                const keyword = (searchInput && searchInput.value.trim()) || getQueryParam('q') || '';
+                if (keyword) {
+                    if (searchInput) searchInput.value = keyword;
+                    if (headerSearchInput) headerSearchInput.value = keyword;
+                    performSearch(keyword, { pushHistory: false });
+                } else {
+                    renderEmptyState();
+                    setTimeout(() => searchInput && searchInput.focus(), 300);
+                }
+            } catch (err) {
+                console.error('加载 articles.json 失败:', err);
+                isLoading = false;
+                indexLoaded = false;
+                if (searchSubmitBtn) searchSubmitBtn.disabled = false;
+                renderErrorState('请确认根目录下存在 articles.json（' + err.message + '）');
+            }
+        }
+
+        /* ---------- 页面事件绑定 ---------- */
+        document.addEventListener('DOMContentLoaded', function() {
+            searchForm = document.getElementById('searchForm');
+            searchInput = document.getElementById('searchInput');
+            searchSubmitBtn = document.getElementById('searchSubmitBtn');
+            headerSearchInput = document.getElementById('headerSearchQuery');
+            headerSearchBtn = document.getElementById('headerSearchSubmitBtn');
+
+            /* 顶部导航搜索框：已在本页则直接搜索，否则跳转 */
             if (headerSearchBtn && headerSearchInput) {
-                headerSearchBtn.addEventListener('click', () => {
+                const go = () => {
                     const q = headerSearchInput.value.trim();
-                    if(q) window.location.href = `search.html?q=${encodeURIComponent(q)}`;
-                });
-                headerSearchInput.addEventListener('keypress', (e) => {
-                    if(e.key === 'Enter') {
-                        const q = headerSearchInput.value.trim();
-                        if(q) window.location.href = `search.html?q=${encodeURIComponent(q)}`;
+                    if (!q) return;
+                    if (isSearchPage()) {
+                        if (searchInput) searchInput.value = q;
+                        performSearch(q);
+                    } else {
+                        const url = new URL(SEARCH_PAGE, window.location.href);
+                        url.searchParams.set('q', q);
+                        window.location.href = url.href;
+                    }
+                };
+                headerSearchBtn.addEventListener('click', go);
+                headerSearchInput.addEventListener('keypress', e => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        go();
                     }
                 });
             }
 
-            try {
-                articles = await loadArticles();
-            } catch (err) {
-                console.error('加载 articles.json 失败:', err);
-                document.getElementById('searchStats').textContent = '文章索引加载失败';
-                document.getElementById('resultsList').innerHTML = `
-                    <div class="no-results">
-                        <div class="no-results-icon">⚠️</div>
-                        <h3 class="no-results-title">索引加载失败</h3>
-                        <p class="no-results-text">请确认根目录下存在 articles.json</p>
-                    </div>`;
-                return;
+            /* 主搜索表单提交 */
+            if (searchForm) {
+                searchForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const keyword = searchInput.value.trim();
+                    if (keyword) {
+                        performSearch(keyword);
+                    } else {
+                        // 清空关键词时也清掉 URL 中的 q
+                        performSearch('', { pushHistory: true });
+                    }
+                });
             }
 
-            const initialKeyword = getQueryParam('q');
-            if (initialKeyword) {
-                searchInput.value = initialKeyword;
-                performSearch(initialKeyword);
-            } else {
-                emptyState('');
-                setTimeout(() => searchInput.focus(), 300);
-            }
-
-            searchForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                const keyword = searchInput.value.trim();
-                if (keyword) performSearch(keyword);
-            });
-
+            /* 浏览器前进/后退：只重绘，不再 pushState（避免历史死循环） */
             window.addEventListener('popstate', function() {
                 const keyword = getQueryParam('q');
                 if (keyword) {
-                    searchInput.value = keyword;
-                    performSearch(keyword);
+                    if (searchInput) searchInput.value = keyword;
+                    if (headerSearchInput) headerSearchInput.value = keyword;
+                    performSearch(keyword, { pushHistory: false });
                 } else {
-                    searchInput.value = '';
-                    emptyState('');
+                    if (searchInput) searchInput.value = '';
+                    if (headerSearchInput) headerSearchInput.value = '';
+                    renderEmptyState();
                 }
             });
+
+            /* 启动 */
+            initIndex();
         });
     </script>
 </body>
