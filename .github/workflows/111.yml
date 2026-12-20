@@ -1,38 +1,94 @@
-name: Download Noto Serif SC & HarmonyOS Sans
+name: Convert zhr-0731.github.io to relative paths
 
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '预览模式（不建分支、不提交）'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - '**/*.htm'
+      - '**/*.md'
+      - '**/*.mdx'
+      - '**/*.js'
+      - '**/*.jsx'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.vue'
+      - '**/*.svelte'
+      - '**/*.css'
+      - '**/*.scss'
+      - '**/*.json'
+      - '**/*.xml'
+      - '**/*.svg'
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
-  download:
+  convert:
     runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Download HarmonyOS Sans SC
-        run: |
-          mkdir -p fonts
-          curl -fL -o fonts/HarmonyOS_Sans_SC_Regular.ttf \
-            "https://raw.githubusercontent.com/openharmony/resources/master/fonts/HarmonyOS_Sans_SC_Regular.ttf"
-          curl -fL -o fonts/HarmonyOS_Sans_SC_Bold.ttf \
-            "https://raw.githubusercontent.com/openharmony/resources/master/fonts/HarmonyOS_Sans_SC_Bold.ttf"
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-      - name: Download Noto Serif SC Variable
-        run: |
-          curl -fL -o "fonts/NotoSerifSC-VF.ttf" \
-            "https://github.com/googlefonts/noto-cjk/raw/main/Serif/Variable/TTF/Subset/NotoSerifSC-VF.ttf"
+      # ---------- 预览模式：只跑脚本，不建分支 ----------
+      - name: Preview conversion (dry run)
+        if: ${{ inputs.dry_run == true }}
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+          DRY_RUN: '1'
+        run: python scripts/convert_domain_to_relative.py
 
-      - name: Commit & push
+      # ---------- 正式模式：建分支 → 转换 → 提交 → 推分支 → 开 PR ----------
+      - name: Convert in new branch and open PR
+        if: ${{ inputs.dry_run != true }}
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+          DRY_RUN: '0'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_BRANCH: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add fonts/
-          if git diff --cached --quiet; then
-            echo "无变化"
-          else
-            git commit -m "chore: download Noto Serif SC & HarmonyOS Sans fonts"
-            git push
+          set -e
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # 1) 先在新分支上操作（若当前分支就是目标分支则直接复用）
+          BRANCH="chore/convert-domain-to-relative-${RUN_ID}"
+          git checkout -b "$BRANCH"
+
+          # 2) 在分支内执行转换
+          python scripts/convert_domain_to_relative.py
+
+          # 3) 没改动就早退
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "没有需要提交的改动，跳过建 PR。"
+            exit 0
           fi
+
+          # 4) 提交并推送分支
+          git add -A
+          git commit -m "chore: convert zhr-0731.github.io to relative paths"
+          git push origin "$BRANCH"
+
+          # 5) 开 PR（已存在则忽略）
+          gh pr create \
+            --base "$BASE_BRANCH" \
+            --head "$BRANCH" \
+            --title "chore: convert zhr-0731.github.io to relative paths" \
+            --body "自动将仓库中的 \`zhr-0731.github.io\` 绝对 URL 转换为相对路径，请 review 后再合并。" \
+          || echo "PR 已存在或创建失败，请手动检查。"
