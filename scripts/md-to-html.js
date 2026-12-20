@@ -288,11 +288,11 @@ function renderTemplate({
                 <span class="navigation-label">上一篇</span>
                 <h4 class="navigation-title">${prev.title}</h4>
             </a>
-            <a class="navigation-item navigation-next" href="https://zhr-0731.github.io/index.html">
+            <a class="navigation-item navigation-next" href="../">
                 <span class="navigation-label">返回首页</span>
                 <h4 class="navigation-title">浏览更多文章</h4>
             </a>`
-    : `            <a class="navigation-item navigation-previous" href="https://zhr-0731.github.io/index.html">
+    : `            <a class="navigation-item navigation-previous" href="../">
                 <span class="navigation-label">返回首页</span>
                 <h4 class="navigation-title">浏览更多文章</h4>
             </a>`;
@@ -446,9 +446,9 @@ ${navigationHtml}
         <!-- 许可证信息 -->
         <div class="footer-license container" xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
             <p class="license-line">
-                <a property="dct:title" rel="cc:attributionURL" href="https://zhr-0731.github.io" target="_blank" rel="noopener noreferrer">zhr的博客</a>
+                <a property="dct:title" rel="cc:attributionURL" href="../" target="_blank" rel="noopener noreferrer">zhr的博客</a>
                 © 2026 by
-                <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://zhr-0731.github.io" target="_blank" rel="noopener noreferrer">zhr-0731</a>
+                <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="../" target="_blank" rel="noopener noreferrer">zhr-0731</a>
                 is licensed under
                 <a rel="license" class="license-link"
                    href="https://creativecommons.org/licenses/by-nc/4.0/"

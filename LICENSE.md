@@ -1,7 +1,7 @@
 # 许可协议
 
 一、博客文章、图片（不包含他人图片）、视频内容
-[zhr的博客](https://zhr-0731.github.io) © 2026 by [zhr-0731](https://zhr-0731.github.io) is licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/).
+[zhr的博客](./) © 2026 by [zhr-0731](./) is licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/).
 
 [![CC](https://mirrors.creativecommons.org/presskit/icons/cc.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![BY](https://mirrors.creativecommons.org/presskit/icons/by.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
