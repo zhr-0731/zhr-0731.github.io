@@ -3,15 +3,18 @@
 convert_domain_to_relative.py
 
 将仓库中所有指向 zhr-0731.github.io 的绝对 URL 转换为相对路径。
+- 支持子目录 HTML（根据当前文件位置自动计算 ../）
+- 根目录 index.html（/index.html 或 /）会转换为目录形式（./、../、../../ 等，以 / 结尾）
+- 保留 ?query 和 #hash
 
 环境变量：
-    REPO_NAME    当前仓库名（由 workflow 自动注入）。
-                 若等于 zhr-0731.github.io 视为用户根站点，否则视为项目站点。
+    REPO_NAME    当前仓库名（由 workflow 注入）。若等于 zhr-0731.github.io 视为根站点，否则视为项目站点。
     REPO_PREFIX  手动指定站点前缀（如 /my-repo），优先于 REPO_NAME。
     SITE_ROOT    若 Pages 从 docs/ 等子目录部署，指定该目录。
     DRY_RUN      设为 1/true 时只打印，不修改文件。
 """
 from __future__ import annotations
+
 import os
 import re
 import sys
@@ -50,7 +53,6 @@ SKIP_DIRS = {
     "vendor", ".venv", "venv", "__pycache__",
 }
 
-# 匹配 https://、http://、// 开头的域名；path 部分排除空白与常见分隔符
 URL_RE = re.compile(
     r"(?:https?:)?//"
     + re.escape(DOMAIN)
@@ -79,17 +81,33 @@ def to_relative(from_file: Path, abs_path: str) -> str:
         except ValueError:
             pass
 
-    from_parts = list(from_file.parent.parts)          # [] 或 ["posts"] 等
+    from_parts = list(from_file.parent.parts)
     target_parts = [s for s in abs_path.split("/") if s]
 
+    force_trailing_slash = abs_path.endswith("/")
+
+    # 根目录 index.html -> 目录形式（以 / 结尾）
+    if target_parts == ["index.html"]:
+        target_parts = []
+        force_trailing_slash = True
+
+    # 找公共前缀
     i = 0
     while i < len(from_parts) and i < len(target_parts) and from_parts[i] == target_parts[i]:
         i += 1
 
     parts = [".."] * (len(from_parts) - i) + target_parts[i:]
-    rel = "./" if not parts else "./" + "/".join(parts)
-    if abs_path.endswith("/") and not rel.endswith("/"):
-        rel += "/"
+
+    if not parts:
+        rel = "./"
+    else:
+        if parts[0] == "..":
+            rel = "/".join(parts)
+        else:
+            rel = "./" + "/".join(parts)
+        if force_trailing_slash and not rel.endswith("/"):
+            rel += "/"
+
     return rel
 
 
@@ -121,11 +139,22 @@ def process_file(path: Path) -> int:
         return rel + query + hash_
 
     new_text = URL_RE.sub(repl, original)
-    if count and new_text != original:
-        if not DRY_RUN:
-            path.write_text(new_text, encoding="utf-8")
-        tag = "[dry-run] " if DRY_RUN else ""
-        print(f"{tag}{path}: {count} 处替换")
+
+    if count:
+        # 警告：含 <base href>，相对路径语义会被改写
+        if re.search(
+            r'<base\s+[^>]*href\s*=\s*["\'][^"\']*["\']',
+            new_text,
+            re.IGNORECASE,
+        ):
+            print(f"⚠  {path} 包含 <base href=...>，请人工检查相对路径是否有效")
+
+        if new_text != original:
+            if not DRY_RUN:
+                path.write_text(new_text, encoding="utf-8")
+            tag = "[dry-run] " if DRY_RUN else ""
+            print(f"{tag}{path}: {count} 处替换")
+
     return count
 
 
