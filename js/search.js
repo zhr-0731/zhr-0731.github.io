@@ -7,7 +7,7 @@ window.BlogSearch = (function () {
         function performSearch() {
             const query = searchInput.value.trim();
             if (query) {
-                window.location.href = 'https://zhr-0731.github.io/search.html?q=' + encodeURIComponent(query);
+                window.location.href = '../search.html?q=' + encodeURIComponent(query);
             }
         }
         searchBtn.addEventListener('click', performSearch);
