@@ -1,43 +1,38 @@
-name: Download LXGW WenKai Screen Font
+name: Download Noto Serif SC & HarmonyOS Sans
 
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: '字体版本号 (留空则下载最新版)'
-        required: false
-        default: 'latest'
 
 permissions:
   contents: write
 
 jobs:
-  download-font:
+  download:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Download font file
+      - name: Download HarmonyOS Sans SC
         run: |
           mkdir -p fonts
-          if [ "${{ github.event.inputs.version }}" = "latest" ] || [ -z "${{ github.event.inputs.version }}" ]; then
-            URL="https://github.com/lxgw/LxgwWenKai-Screen/releases/latest/download/LXGWWenKaiScreen.ttf"
-          else
-            URL="https://github.com/lxgw/LxgwWenKai-Screen/releases/download/${{ github.event.inputs.version }}/LXGWWenKaiScreen.ttf"
-          fi
-          echo "Downloading from: $URL"
-          curl -fL --retry 3 -o fonts/LXGWWenKaiScreen.ttf "$URL"
-          ls -lh fonts/
+          curl -fL -o fonts/HarmonyOS_Sans_SC_Regular.ttf \
+            "https://raw.githubusercontent.com/openharmony/resources/master/fonts/HarmonyOS_Sans_SC_Regular.ttf"
+          curl -fL -o fonts/HarmonyOS_Sans_SC_Bold.ttf \
+            "https://raw.githubusercontent.com/openharmony/resources/master/fonts/HarmonyOS_Sans_SC_Bold.ttf"
 
-      - name: Commit and push if changed
+      - name: Download Noto Serif SC Variable
+        run: |
+          curl -fL -o "fonts/NotoSerifSC-VF.ttf" \
+            "https://github.com/googlefonts/noto-cjk/raw/main/Serif/Variable/TTF/Subset/NotoSerifSC-VF.ttf"
+
+      - name: Commit & push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add fonts/LXGWWenKaiScreen.ttf
+          git add fonts/
           if git diff --cached --quiet; then
-            echo "字体文件无变化，无需提交。"
+            echo "无变化"
           else
-            git commit -m "chore: update LXGW WenKai Screen font (${{ github.event.inputs.version }})"
+            git commit -m "chore: download Noto Serif SC & HarmonyOS Sans fonts"
             git push
           fi
