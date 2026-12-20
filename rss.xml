@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="https://zhr-0731.github.io/pretty-feed.xsl"?>
+<?xml-stylesheet type="text/xsl" href="./pretty-feed.xsl"?>
 <rss xmlns:creativeCommons="http://backend.userland.com/creativeCommonsRssModule" version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
     <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
     <copyright>© 2026 zhr-0731. Licensed under CC BY-NC 4.0</copyright>
     <title>zhr的博客</title>
-    <link>https://zhr-0731.github.io</link>
+    <link>./</link>
     <description>一些杂谈</description>
     <language>zh-CN</language>
 
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[全平台订阅指南 · newsletter]]></title>
-        <link>https://zhr-0731.github.io/post/post8.html</link>
+        <link>./post/post8.html</link>
         <description><![CDATA[通过邮件订阅我的newsletter，每周精选文章、生活随笔，直接送到你的收件箱。]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post8.html</guid>
+        <guid isPermaLink="true">./post/post8.html</guid>
         <pubDate>Mon, 02 Mar 2026 02:59:58 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[订阅]]></category><category><![CDATA[指南]]></category>
@@ -61,7 +61,7 @@
 <p style="margin-top: 40px;">期待在邮件里与你相遇，分享生活的美好与思考。</p>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -77,9 +77,9 @@
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[千万人中的“哈希碰撞”]]></title>
-        <link>https://zhr-0731.github.io/post/post11.html</link>
+        <link>./post/post11.html</link>
         <description><![CDATA[但当千万人中的两个人，虽输入了不同的人生轨迹，却得到相同的输出，两段精神代码相互碰撞，便产生了共鸣。没有早一步，没有晚一步，时机刚刚好。]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post11.html</guid>
+        <guid isPermaLink="true">./post/post11.html</guid>
         <pubDate>Fri, 18 Dec 2026 11:25:16 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[思想]]></category><category><![CDATA[文化]]></category><category><![CDATA[生活]]></category>
@@ -92,7 +92,7 @@
 <p>在这个万物互联的时代，我们每天接收着海量的数据与无效的连接，但真正的同频共振依然稀缺。愿我们都能怀揣一颗温热的心，在喧嚣的底噪中，去发现、去听见、去感受。当那串独属于你的哈希值跨越茫茫人海抵达时，请微笑着完成那一次灵魂的握手协议。没有早一步，也没有晚一步，刚巧，你也在这里。</p>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -108,9 +108,9 @@
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[使用GitHub Pages搭建个人博客]]></title>
-        <link>https://zhr-0731.github.io/post/post.html</link>
+        <link>./post/post.html</link>
         <description><![CDATA[详细讲解如何使用GitHub Pages免费部署个人博客网站，包含HTML、CSS和GitHub配置]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post.html</guid>
+        <guid isPermaLink="true">./post/post.html</guid>
         <pubDate>Sat, 03 Jan 2026 02:10:24 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[技术]]></category><category><![CDATA[GitHub]]></category>
@@ -164,7 +164,7 @@ yourusername.github.io</code></pre>
 <p>GitHub Pages 是搭建个人博客的理想选择，它免费、稳定、易于使用。配合本文提供的模板，你可以快速拥有一个功能完整的个人博客。</p>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -180,9 +180,9 @@ yourusername.github.io</code></pre>
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[张家小樵夫]]></title>
-        <link>https://zhr-0731.github.io/post/post6.html</link>
+        <link>./post/post6.html</link>
         <description><![CDATA[快要过年了，我央求妈妈带我去乡下姑姑家。帮姑姑砍柴的经历，让我成了“张家小樵夫”，也懂得了劳动创造美好生活的道理。]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post6.html</guid>
+        <guid isPermaLink="true">./post/post6.html</guid>
         <pubDate>Sun, 01 Mar 2026 02:17:23 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[生活]]></category><category><![CDATA[随笔]]></category>
@@ -200,7 +200,7 @@ yourusername.github.io</code></pre>
 <!-- 原模板中的重庆图片和视频已全部移除，仅保留文字内容 -->
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -216,9 +216,9 @@ yourusername.github.io</code></pre>
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[当 Token 成为了货架上的商品]]></title>
-        <link>https://zhr-0731.github.io/post/post10.html</link>
+        <link>./post/post10.html</link>
         <description><![CDATA[Token首次以“消费品”的形态摆上了大众货架，这是否说明，AI使用门槛降低了或者付费习惯性质被曾改变了？]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post10.html</guid>
+        <guid isPermaLink="true">./post/post10.html</guid>
         <pubDate>Sat, 21 Nov 2026 14:56:08 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[AI]]></category><category><![CDATA[科技]]></category><category><![CDATA[商业]]></category>
@@ -235,7 +235,7 @@ yourusername.github.io</code></pre>
 <p>最后，算力普惠的终点，不是“人人囤Token”，而是按需按场景按原价持续消费。当需求稳定化、常态化，算力服务才算完成商品化。“3, 2, 1, 上Token”只是口号；3, 2, 1后还愿不愿意上，AI付费习惯是否成立的真实考题。</p>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -251,9 +251,9 @@ yourusername.github.io</code></pre>
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[21世纪，人与AI的命题，怎么破？]]></title>
-        <link>https://zhr-0731.github.io/post/post9.html</link>
+        <link>./post/post9.html</link>
         <description><![CDATA[人能否在技术中介化一切的进程中，继续作为目的、主体和责任者存在，使科技成为扩展自由的条件，而不是反过来把人改造成技术的条件、函数和燃料？]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post9.html</guid>
+        <guid isPermaLink="true">./post/post9.html</guid>
         <pubDate>Sat, 17 Oct 2026 11:58:37 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[AI]]></category><category><![CDATA[科技]]></category><category><![CDATA[社会]]></category>
@@ -267,7 +267,7 @@ yourusername.github.io</code></pre>
 <p>2026.10.17</p>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -283,9 +283,9 @@ yourusername.github.io</code></pre>
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[去了一趟重庆 #1]]></title>
-        <link>https://zhr-0731.github.io/post/post4.html</link>
+        <link>./post/post4.html</link>
         <description><![CDATA[2月，我终于有了机会，和同学去重庆看看。这是一个充满惊喜和美食的城市。]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post4.html</guid>
+        <guid isPermaLink="true">./post/post4.html</guid>
         <pubDate>Sat, 03 Jan 2026 02:11:11 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[旅行]]></category><category><![CDATA[城市]]></category>
@@ -347,7 +347,7 @@ yourusername.github.io</code></pre>
 </figure>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -363,9 +363,9 @@ yourusername.github.io</code></pre>
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[全平台订阅指南 · RSS]]></title>
-        <link>https://zhr-0731.github.io/post/post7.html</link>
+        <link>./post/post7.html</link>
         <description><![CDATA[开放、自由的互联网需要RSS。通过RSS定制你的信息流，不受算法控制。本指南介绍如何在全平台订阅本博客。]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post7.html</guid>
+        <guid isPermaLink="true">./post/post7.html</guid>
         <pubDate>Sun, 01 Mar 2026 09:12:20 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[教程]]></category><category><![CDATA[RSS]]></category>
@@ -378,10 +378,10 @@ yourusername.github.io</code></pre>
 <p>在算法推荐主宰视野的今天，RSS 依然保持着自己的初心：你选择什么，就看到什么。没有信息茧房，没有广告轰炸，只有你主动订阅的内容。本博客一直提供全文 RSS 输出，现在我把订阅方式整理出来，无论你使用电脑、手机还是命令行，都能第一时间收到更新。</p>
 <h2>📡 本博客 RSS 地址</h2>
 <p>将以下链接复制到任何 RSS 阅读器中即可订阅：</p>
-<pre><code>https://zhr-0731.github.io/rss.xml</code></pre>
+<pre><code>./rss.xml</code></pre>
 <p>你也可以直接点击下方图片（模拟添加订阅）：</p>
 <figure class="article-image">
-<img alt="RSS地址示意图" src="https://zhr-0731.github.io/rss.xml"/>
+<img alt="RSS地址示意图" src="./rss.xml"/>
 </figure>
 <h2>💻 桌面端订阅指南</h2>
 <p><strong>Windows / macOS / Linux</strong> 平台均有优秀的原生阅读器：</p>
@@ -431,7 +431,7 @@ https://raw.github.com/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code
 </figure>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -447,9 +447,9 @@ https://raw.github.com/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[四季的花]]></title>
-        <link>https://zhr-0731.github.io/post/post3.html</link>
+        <link>./post/post3.html</link>
         <description><![CDATA[花，是四季的讯号，每当花一开，人们便知道一个新的季节又到了。]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post3.html</guid>
+        <guid isPermaLink="true">./post/post3.html</guid>
         <pubDate>Sat, 03 Jan 2026 02:10:57 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[生活]]></category><category><![CDATA[感悟]]></category>
@@ -469,7 +469,7 @@ https://raw.github.com/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code
 </blockquote>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -485,9 +485,9 @@ https://raw.github.com/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[去了一趟重庆 #2]]></title>
-        <link>https://zhr-0731.github.io/post/post5.html</link>
+        <link>./post/post5.html</link>
         <description><![CDATA[2月，我终于有了机会，和同学去重庆看看。这是一个充满惊喜和美食的城市。]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post5.html</guid>
+        <guid isPermaLink="true">./post/post5.html</guid>
         <pubDate>Sat, 10 Jan 2026 08:41:03 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[旅行]]></category><category><![CDATA[城市]]></category>
@@ -545,7 +545,7 @@ https://raw.github.com/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code
                 山城重庆，希望我能再去一次。</p>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -561,9 +561,9 @@ https://raw.github.com/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[走出书本，对生活更有体会]]></title>
-        <link>https://zhr-0731.github.io/post/post2.html</link>
+        <link>./post/post2.html</link>
         <description><![CDATA[书本中的世界固然是精彩的，但书本外的世界会更丰富。读过书后再走出书本，对生活会有更深的体会。]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post2.html</guid>
+        <guid isPermaLink="true">./post/post2.html</guid>
         <pubDate>Sat, 03 Jan 2026 02:10:40 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[生活]]></category><category><![CDATA[感悟]]></category>
@@ -578,7 +578,7 @@ https://raw.github.com/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code
 <p>全信书不如无书，走出书本，更是读书人必备的一项技能。只有走出了书本，世界的美好才会更形象地展现在眼前。</p>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
@@ -595,9 +595,9 @@ https://raw.github.com/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code
     <item>
         <creativeCommons:license>https://creativecommons.org/licenses/by-nc/4.0/</creativeCommons:license>
         <title><![CDATA[地铁上的厨师帽：法律、公平与生命]]></title>
-        <link>https://zhr-0731.github.io/post/post12.html</link>
+        <link>./post/post12.html</link>
         <description><![CDATA[梁杰财本来已经买好返程的机票，但他没有登上飞机。他的厨师帽永远地落在了纽约的地铁座位上。]]></description>
-        <guid isPermaLink="true">https://zhr-0731.github.io/post/post12.html</guid>
+        <guid isPermaLink="true">./post/post12.html</guid>
         <pubDate>Sat, 19 Dec 2026 11:14:17 -0000</pubDate>
         <dc:creator>zhr</dc:creator>
         <category><![CDATA[华人]]></category><category><![CDATA[司法]]></category><category><![CDATA[哀悼]]></category>
@@ -612,7 +612,7 @@ https://raw.github.com/zhr-0731/zhr-0731.github.io/refs/heads/main/rss.xml</code
 <h1>PROTECT ASIAN LIVES</h1>
     <hr style="margin-top: 30px; border: 0; border-top: 1px solid rgba(128, 128, 128, 0.3);">
     <div style="font-size: 0.85em; color: #888; text-align: center; margin-top: 20px;">
-        <p style="margin: 5px 0;">本文由 <a href="https://zhr-0731.github.io" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
+        <p style="margin: 5px 0;">本文由 <a href="./" style="color: inherit; text-decoration: underline;">zhr-0731</a> 创作，采用 <a href="https://creativecommons.org/licenses/by-nc/4.0/" style="color: inherit; text-decoration: underline;">CC BY-NC 4.0</a> 许可协议。</p>
         <div style="margin: 10px 0;">
             <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">
                 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="width: 24px; height: 24px; margin: 0 4px; filter: invert(0.6); display: inline-block; vertical-align: middle;">
