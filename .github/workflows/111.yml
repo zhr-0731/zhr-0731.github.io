@@ -1,94 +1,71 @@
-name: Convert zhr-0731.github.io to relative paths
+name: Delete selected old branches
 
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: '预览模式（不建分支、不提交）'
+        description: '预览模式（只打印不删除）'
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths:
-      - '**/*.html'
-      - '**/*.htm'
-      - '**/*.md'
-      - '**/*.mdx'
-      - '**/*.js'
-      - '**/*.jsx'
-      - '**/*.ts'
-      - '**/*.tsx'
-      - '**/*.vue'
-      - '**/*.svelte'
-      - '**/*.css'
-      - '**/*.scss'
-      - '**/*.json'
-      - '**/*.xml'
-      - '**/*.svg'
+      branches:
+        description: '要删除的分支（每行一个）'
+        type: string
+        default: |
+          add-search-to-posts
+          chore/convert-domain-to-relative-50570268399
+          new-style-test
+          zhr-0731-patch-1
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
-  convert:
+  delete-branches:
     runs-on: ubuntu-latest
-    if: github.actor != 'github-actions[bot]'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      # ---------- 预览模式：只跑脚本，不建分支 ----------
-      - name: Preview conversion (dry run)
-        if: ${{ inputs.dry_run == true }}
+      - name: Delete branches
         env:
-          REPO_NAME: ${{ github.event.repository.name }}
-          DRY_RUN: '1'
-        run: python scripts/convert_domain_to_relative.py
-
-      # ---------- 正式模式：建分支 → 转换 → 提交 → 推分支 → 开 PR ----------
-      - name: Convert in new branch and open PR
-        if: ${{ inputs.dry_run != true }}
-        env:
-          REPO_NAME: ${{ github.event.repository.name }}
-          DRY_RUN: '0'
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BASE_BRANCH: ${{ github.ref_name }}
-          RUN_ID: ${{ github.run_id }}
+          DRY_RUN: ${{ inputs.dry_run == true && '1' || '0' }}
+          BRANCHES_INPUT: ${{ inputs.branches }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          set -e
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set -euo pipefail
+          git fetch --prune origin
 
-          # 1) 先在新分支上操作（若当前分支就是目标分支则直接复用）
-          BRANCH="chore/convert-domain-to-relative-${RUN_ID}"
-          git checkout -b "$BRANCH"
+          # 保护分支：默认分支 / main / 保留的 timestampgit
+          PROTECTED=("$DEFAULT_BRANCH" "main" "timestampgit")
 
-          # 2) 在分支内执行转换
-          python scripts/convert_domain_to_relative.py
+          echo "$BRANCHES_INPUT" | while IFS= read -r raw; do
+            branch="$(echo "$raw" | xargs)"
+            [ -z "$branch" ] && continue
 
-          # 3) 没改动就早退
-          if git diff --quiet && git diff --cached --quiet; then
-            echo "没有需要提交的改动，跳过建 PR。"
-            exit 0
-          fi
+            skip=0
+            for p in "${PROTECTED[@]}"; do
+              if [ "$branch" = "$p" ]; then
+                skip=1
+              fi
+            done
+            if [ "$skip" -eq 1 ]; then
+              echo "跳过保护/保留分支: $branch"
+              continue
+            fi
 
-          # 4) 提交并推送分支
-          git add -A
-          git commit -m "chore: convert zhr-0731.github.io to relative paths"
-          git push origin "$BRANCH"
+            if ! git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+              echo "分支不存在，跳过: $branch"
+              continue
+            fi
 
-          # 5) 开 PR（已存在则忽略）
-          gh pr create \
-            --base "$BASE_BRANCH" \
-            --head "$BRANCH" \
-            --title "chore: convert zhr-0731.github.io to relative paths" \
-            --body "自动将仓库中的 \`zhr-0731.github.io\` 绝对 URL 转换为相对路径，请 review 后再合并。" \
-          || echo "PR 已存在或创建失败，请手动检查。"
+            if [ "$DRY_RUN" = "1" ]; then
+              echo "[dry-run] 将删除: $branch"
+            else
+              echo "删除分支: $branch"
+              git push origin --delete "$branch"
+            fi
+          done
+
+          echo "完成。"
