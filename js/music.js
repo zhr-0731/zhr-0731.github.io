@@ -13,7 +13,7 @@ window.BlogMusic = (function () {
         // 主源 (HTTPS m3u8)
         const primarySrc = "https://rscdn.ajmide.com/r_1700/nglive_1700.m3u8";
         // 备用源 (HTTPS mp3)
-        const fallbackSrc = "https://zhr-0731.github.io/Music-file/Reach%20Me%20-%20Track%20in%20Time%20(%E7%BA%AF%E9%92%A2%E7%90%B4).mp3";
+        const fallbackSrc = "../Music-file/Reach%20Me%20-%20Track%20in%20Time%20(%E7%BA%AF%E9%92%A2%E7%90%B4).mp3";
 
         function setupAutoplay() {
             const playPromise = backgroundMusic.play();
