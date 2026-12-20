@@ -356,9 +356,9 @@ function renderTemplate({
 
                 <nav>
                     <ul>
-${musicPlayerNavHtml}                        <li><a href="https://zhr-0731.github.io/index.html">文章|Article</a></li>
-                        <li><a href="https://zhr-0731.github.io/about.html">关于|About</a></li>
-                        <li><a href="https://zhr-0731.github.io/rss.html">订阅|RSS</a></li>
+${musicPlayerNavHtml}                        <li><a href="/">文章|Article</a></li>
+                        <li><a href="/about.html">关于|About</a></li>
+                        <li><a href="/rss.html">订阅|RSS</a></li>
                     </ul>
                 </nav>
 
