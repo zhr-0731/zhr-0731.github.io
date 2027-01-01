@@ -230,7 +230,7 @@
                     <!-- 新闻项将通过JavaScript动态插入 -->
                 </div>
             </div>
-            <a href="https://zhr-0731.github.io" id="home-button">返回首页</a>
+            <a href="./" id="home-button">返回首页</a>
         </div>
         
         <!-- 背景图片 - 使用您提供的URL -->
@@ -331,17 +331,17 @@
                     } else {
                         // 如果API请求失败，使用默认新闻
                         newsItems = [
-                            {title: "欢迎访问我的GitHub主页", url: "https://zhr-0731.github.io"},
-                            {title: "页面未找到，请检查URL是否正确", url: "https://zhr-0731.github.io"},
-                            {title: "您可以点击下方按钮返回首页", url: "https://zhr-0731.github.io"}
+                            {title: "欢迎访问我的GitHub主页", url: "./"},
+                            {title: "页面未找到，请检查URL是否正确", url: "./"},
+                            {title: "您可以点击下方按钮返回首页", url: "./"}
                         ];
                     }
                 } catch (error) {
                     console.error('获取新闻失败:', error);
                     newsItems = [
-                        {title: "无法获取实时新闻", url: "https://zhr-0731.github.io"},
-                        {title: "请检查网络连接", url: "https://zhr-0731.github.io"},
-                        {title: "点击返回首页按钮继续浏览", url: "https://zhr-0731.github.io"}
+                        {title: "无法获取实时新闻", url: "./"},
+                        {title: "请检查网络连接", url: "./"},
+                        {title: "点击返回首页按钮继续浏览", url: "./"}
                     ];
                 }
                 
